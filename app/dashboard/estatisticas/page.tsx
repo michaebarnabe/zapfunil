@@ -5,6 +5,8 @@ import { BarChart2, MousePointerClick, Link2, TrendingUp } from 'lucide-react'
 import { identificarOrigem } from '@/lib/utils'
 import type { Metadata } from 'next'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Estatísticas',
 }

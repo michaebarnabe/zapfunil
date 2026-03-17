@@ -6,6 +6,8 @@ import { CheckCircle, Zap, ShieldCheck, CreditCard } from 'lucide-react'
 import Link from 'next/link'
 import { BotaoCancelarPlano } from '@/components/dashboard/BotaoCancelarPlano'
 
+export const dynamic = 'force-dynamic'
+
 export default async function PlanoPage() {
   const sessao = await obterSessao()
   const isPro = sessao?.plano === 'pro'

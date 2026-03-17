@@ -10,6 +10,8 @@ import { QRCodeDisplay } from '@/components/dashboard/QRCodeDisplay'
 import { CopyButton } from '@/components/dashboard/CopyButton'
 import type { Metadata } from 'next'
 
+export const dynamic = 'force-dynamic'
+
 interface PageProps {
   params: Promise<{ id: string }>
 }

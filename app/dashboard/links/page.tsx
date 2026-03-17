@@ -7,6 +7,8 @@ import Link from 'next/link'
 import { formatarData } from '@/lib/utils'
 import type { Metadata } from 'next'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Meus Links',
 }
