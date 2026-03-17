@@ -112,9 +112,10 @@ export function identificarOrigem(referrer: string | null): string {
  * Prioridade: NEXT_PUBLIC_APP_URL > VERCEL_URL (automático) > localhost (dev)
  */
 export function gerarUrlZapFunil(slug: string): string {
-  const baseUrl =
+  const baseUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
     'http://localhost:3000'
+  ).replace(/\/$/, '') // remove trailing slash para evitar //slug
   return `${baseUrl}/${slug}`
 }

@@ -146,9 +146,9 @@ export default function CriarLinkPage() {
               {form.slug && (
                 <div className="mt-2 flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm">
                   <span className="text-gray-500">Seu link:</span>
-                  <span className="font-medium text-brand-700">
-                    zapfunil.com/<strong>{form.slug}</strong>
-                  </span>
+                    <span className="font-medium text-brand-700">
+                      {typeof window !== 'undefined' ? window.location.host : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com').replace(/^https?:\/\//, '').replace(/\/$/, '')}/<strong>{form.slug}</strong>
+                    </span>
                 </div>
               )}
             </div>

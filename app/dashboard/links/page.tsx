@@ -85,7 +85,7 @@ export default async function LinksPage() {
                       </span>
                     </div>
                     <p className="text-sm text-gray-400 truncate">
-                      zapfunil.com/<span className="text-brand-600 font-medium">{link.slug}</span>
+                      {new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span>
                     </p>
                     <p className="text-xs text-gray-300 mt-0.5">{formatarData(link.data_criacao)}</p>
                   </div>

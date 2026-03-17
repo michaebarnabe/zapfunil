@@ -175,7 +175,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                     value={form.slug}
                     onChange={(e) => atualizar('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                     error={erros.slug}
-                    hint={`Seu link será: zapfunil.com/${form.slug}`}
+                    hint={`Seu link será: ${(process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/${form.slug}`}
                   />
                 </div>
                 <Button 
@@ -250,7 +250,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                    <div>
                       <p className="font-bold text-red-900">Excluir este link permanentemente</p>
                       <p className="text-xs text-red-700 mt-1 max-w-md leading-relaxed">
-                        Ao excluir, o link **zapfunil.com/{form.slug}** deixará de funcionar imediatamente e todos os relatórios de cliques serão apagados para sempre.
+                         Ao excluir, o link <strong>{(process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')}/{form.slug}</strong> deixará de funcionar imediatamente e todos os relatórios de cliques serão apagados para sempre.
                       </p>
                    </div>
                 </div>
