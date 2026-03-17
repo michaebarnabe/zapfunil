@@ -1,0 +1,42 @@
+import { z } from 'zod'
+
+// Schema de criação de usuário
+export const schemaCadastro = z.object({
+  nome: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres').max(100),
+  email: z.string().email('E-mail inválido'),
+  senha: z.string()
+    .min(6, 'Senha deve ter pelo menos 6 caracteres')
+    .max(100),
+  confirmarSenha: z.string(),
+}).refine((data) => data.senha === data.confirmarSenha, {
+  message: 'As senhas não conferem',
+  path: ['confirmarSenha'],
+})
+
+// Schema de login
+export const schemaLogin = z.object({
+  email: z.string().email('E-mail inválido'),
+  senha: z.string().min(1, 'Informe a senha'),
+})
+
+// Schema de criação de link
+export const schemaCriarLink = z.object({
+  nome_link: z.string()
+    .min(2, 'Nome deve ter pelo menos 2 caracteres')
+    .max(100, 'Nome muito longo'),
+  slug: z.string()
+    .min(2, 'Link deve ter pelo menos 2 caracteres')
+    .max(50, 'Link muito longo')
+    .regex(/^[a-z0-9-]+$/, 'Use apenas letras minúsculas, números e hífens'),
+  numero_whatsapp: z.string()
+    .min(10, 'Número inválido')
+    .max(20, 'Número inválido')
+    .regex(/^[\d\s()+.-]+$/, 'Número de telefone inválido'),
+  mensagem: z.string()
+    .min(5, 'Mensagem deve ter pelo menos 5 caracteres')
+    .max(500, 'Mensagem muito longa (máx. 500 caracteres)'),
+})
+
+export type CadastroInput = z.infer<typeof schemaCadastro>
+export type LoginInput = z.infer<typeof schemaLogin>
+export type CriarLinkInput = z.infer<typeof schemaCriarLink>

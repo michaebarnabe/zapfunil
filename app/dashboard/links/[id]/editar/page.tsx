@@ -1,0 +1,272 @@
+'use client'
+
+import { useState, useEffect, use } from 'react'
+import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/Button'
+import { Input, TextArea } from '@/components/ui/Input'
+import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { schemaCriarLink } from '@/lib/validations'
+import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
+import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle } from 'lucide-react'
+
+interface PageProps {
+  params: Promise<{ id: string }>
+}
+
+export default function EditarLinkPage({ params }: PageProps) {
+  const router = useRouter()
+  // Next.js 15: params é uma Promise
+  const resolvedParams = use(params)
+  const id = resolvedParams.id
+  
+  const [form, setForm] = useState({
+    nome_link: '',
+    slug: '',
+    numero_whatsapp: '',
+    mensagem: '',
+  })
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
+  const [fetching, setFetching] = useState(true)
+  const [erroGeral, setErroGeral] = useState('')
+
+  useEffect(() => {
+    async function carregarLink() {
+      try {
+        const resp = await fetch(`/api/links/${id}`)
+        if (!resp.ok) throw new Error('Falha ao carregar')
+        const data = await resp.json()
+        setForm({
+          nome_link: data.nome_link,
+          slug: data.slug,
+          numero_whatsapp: data.numero_whatsapp,
+          mensagem: data.mensagem,
+        })
+      } catch (err) {
+        setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
+      } finally {
+        setFetching(false)
+      }
+    }
+    if (id) carregarLink()
+  }, [id])
+
+  function atualizar(campo: string, valor: string) {
+    setForm((prev) => ({ ...prev, [campo]: valor }))
+    setErros((prev) => ({ ...prev, [campo]: '' }))
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setErroGeral('')
+
+    const resultado = schemaCriarLink.safeParse(form)
+    if (!resultado.success) {
+      const fieldErrors: Record<string, string> = {}
+      resultado.error.errors.forEach((err) => {
+        if (err.path[0]) fieldErrors[String(err.path[0])] = err.message
+      })
+      setErros(fieldErrors)
+      return
+    }
+
+    setLoading(true)
+    try {
+      const resp = await fetch(`/api/links/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+
+      if (!resp.ok) {
+        const data = await resp.json()
+        setErroGeral(data.mensagem || 'Erro ao atualizar link')
+        return
+      }
+
+      router.push(`/dashboard/links/${id}`)
+      router.refresh()
+    } catch {
+      setErroGeral('Erro de conexão. Tente novamente.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleExcluir() {
+    // Pedir confirmação dupla para segurança
+    const confirmou = confirm('TEM CERTEZA? Essa ação é IRREVERSÍVEL e apagará todas as estatísticas de cliques deste link.')
+    if (!confirmou) return
+
+    setExcluindo(true)
+    setErroGeral('')
+
+    try {
+      console.log('Solicitando exclusão do link:', id)
+      
+      const resp = await fetch(`/api/links/${id}`, { 
+        method: 'DELETE',
+        // Removido Content-Type pois não há body no DELETE
+      })
+      
+      const data = await resp.json()
+      
+      if (!resp.ok) {
+        throw new Error(data.mensagem || 'Falha ao processar exclusão no servidor')
+      }
+
+      // Redirecionamento suave usando o router do Next.js
+      router.push('/dashboard/links')
+      router.refresh()
+    } catch (err: any) {
+      console.error('Erro na interface ao excluir:', err)
+      setErroGeral(err.message || 'Não foi possível excluir o link. Verifique sua conexão.')
+      setExcluindo(false)
+    }
+
+  }
+
+  if (fetching) return <div className="p-12 text-center text-gray-500 animate-pulse">Buscando configurações do link...</div>
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-8 animate-fade-in pb-20">
+      {/* Header */}
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="sm" onClick={() => router.back()}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Editar link</h1>
+          <p className="text-gray-500 text-sm">Atualize ou remova este redirecionamento</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {erroGeral && (
+          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-600 flex gap-2 items-center">
+            <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+            {erroGeral}
+          </div>
+        )}
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Link2 className="h-5 w-5 text-brand-500" />
+              <h2 className="font-semibold text-gray-900">Configurações Gerais</h2>
+            </div>
+          </CardHeader>
+          <CardBody className="space-y-4">
+            <Input
+              id="nome-link"
+              label="Nome do link"
+              value={form.nome_link}
+              onChange={(e) => atualizar('nome_link', e.target.value)}
+              error={erros.nome_link}
+            />
+
+            <div>
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <Input
+                    id="slug"
+                    label="URL personalizada"
+                    value={form.slug}
+                    onChange={(e) => atualizar('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                    error={erros.slug}
+                    hint={`Seu link será: zapfunil.com/${form.slug}`}
+                  />
+                </div>
+                <Button 
+                  type="button" 
+                  variant="secondary" 
+                  className="mb-6 h-10 px-3 text-xs flex gap-1 border-gray-200 hover:bg-brand-50"
+                  onClick={() => {
+                    const prefix = Math.random().toString(36).substring(2, 5)
+                    atualizar('slug', `${prefix}-${form.slug || 'link'}`)
+                  }}
+                >
+                  <Sparkles className="h-3 w-3 text-brand-500" />
+                  + Prefixo
+                </Button>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Phone className="h-5 w-5 text-[#25D366]" />
+              <h2 className="font-semibold text-gray-900">Destino WhatsApp</h2>
+            </div>
+          </CardHeader>
+          <CardBody className="space-y-4">
+            <Input
+              id="numero-whatsapp"
+              label="Número do WhatsApp"
+              value={form.numero_whatsapp}
+              onChange={(e) => atualizar('numero_whatsapp', e.target.value)}
+              error={erros.numero_whatsapp}
+            />
+
+            <TextArea
+              id="mensagem"
+              label="Mensagem automática"
+              value={form.mensagem}
+              onChange={(e) => atualizar('mensagem', e.target.value)}
+              error={erros.mensagem}
+              rows={4}
+            />
+          </CardBody>
+        </Card>
+
+        <div className="flex gap-3 justify-end">
+          <Button type="button" variant="ghost" onClick={() => router.back()}>
+            Cancelar
+          </Button>
+          <Button type="submit" loading={loading} id="btn-salvar-edicao">
+            <Save className="h-4 w-4" />
+            Salvar alterações
+          </Button>
+        </div>
+      </form>
+
+      {/* Zona de Perigo */}
+      <div className="pt-12 border-t border-gray-200">
+        <div className="mb-4">
+           <h3 className="text-lg font-bold text-gray-900">Zona de Perigo</h3>
+           <p className="text-sm text-gray-500 underline decoration-red-200">Atenção com as ações abaixo</p>
+        </div>
+        
+        <Card className="border-red-200 bg-red-50/30 overflow-hidden shadow-sm">
+          <CardBody className="p-6">
+             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="flex gap-3">
+                   <div className="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <Trash2 className="h-5 w-5 text-red-600" />
+                   </div>
+                   <div>
+                      <p className="font-bold text-red-900">Excluir este link permanentemente</p>
+                      <p className="text-xs text-red-700 mt-1 max-w-md leading-relaxed">
+                        Ao excluir, o link **zapfunil.com/{form.slug}** deixará de funcionar imediatamente e todos os relatórios de cliques serão apagados para sempre.
+                      </p>
+                   </div>
+                </div>
+                <Button 
+                  type="button" 
+                  onClick={handleExcluir} 
+                  loading={excluindo}
+                  className="bg-red-600 hover:bg-red-700 text-white border-transparent shadow-md shadow-red-200"
+                  id="btn-excluir-link-real"
+                >
+                  Excluir agora
+                </Button>
+             </div>
+          </CardBody>
+        </Card>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,142 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { obterSessao } from '@/lib/auth'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { schemaCriarLink } from '@/lib/validations'
+import { formatarNumeroWhatsApp } from '@/lib/utils'
+
+// GET /api/links/[id] — busca um link específico
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const sessao = await obterSessao()
+    if (!sessao) return NextResponse.json({ mensagem: 'Não autorizado' }, { status: 401 })
+
+    const { id } = await params
+    const supabase = createServerSupabaseClient()
+
+    const { data: link, error } = await supabase
+      .from('links')
+      .select('*')
+      .eq('id', id)
+      .eq('usuario_id', sessao.userId)
+      .single()
+
+    if (error || !link) {
+      return NextResponse.json({ mensagem: 'Link não encontrado' }, { status: 404 })
+    }
+
+    return NextResponse.json(link)
+  } catch (error) {
+    console.error('[GET /api/links/[id]]', error)
+    return NextResponse.json({ mensagem: 'Erro interno' }, { status: 500 })
+  }
+}
+
+// PATCH /api/links/[id] — atualiza um link
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const sessao = await obterSessao()
+    if (!sessao) return NextResponse.json({ mensagem: 'Não autorizado' }, { status: 401 })
+
+    const { id } = await params
+    const body = await request.json()
+
+    // Validação
+    const resultado = schemaCriarLink.safeParse(body)
+    if (!resultado.success) {
+      return NextResponse.json(
+        { mensagem: 'Dados inválidos', erros: resultado.error.errors },
+        { status: 400 }
+      )
+    }
+
+    const { nome_link, slug, numero_whatsapp, mensagem } = resultado.data
+    const supabase = createServerSupabaseClient()
+
+    // Verifica se slug novo já existe (e não é o dele mesmo)
+    const { data: existente } = await supabase
+      .from('links')
+      .select('id')
+      .eq('slug', slug.toLowerCase())
+      .neq('id', id)
+      .single()
+
+    if (existente) {
+      return NextResponse.json(
+        { mensagem: 'Este slug já está sendo usado por outro link' },
+        { status: 409 }
+      )
+    }
+
+    // Atualiza
+    const { data: atualizado, error } = await supabase
+      .from('links')
+      .update({
+        nome_link,
+        slug: slug.toLowerCase(),
+        numero_whatsapp: formatarNumeroWhatsApp(numero_whatsapp),
+        mensagem,
+      })
+      .eq('id', id)
+      .eq('usuario_id', sessao.userId)
+      .select()
+      .single()
+
+    if (error) throw error
+
+    return NextResponse.json(atualizado)
+  } catch (error) {
+    console.error('[PATCH /api/links/[id]]', error)
+    return NextResponse.json({ mensagem: 'Erro ao atualizar link' }, { status: 500 })
+  }
+}
+
+// DELETE /api/links/[id] — exclui um link
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const sessao = await obterSessao()
+    if (!sessao) return NextResponse.json({ mensagem: 'Não autorizado' }, { status: 401 })
+
+    const { id } = await params
+    console.log('[API DELETE] Iniciando exclusão do link:', id, 'usuário:', sessao.userId)
+    
+    const supabase = createServerSupabaseClient()
+
+    // O cascade no banco de dados cuidará de deletar os cliques relacionados
+    const { data: deletados, error } = await supabase
+      .from('links')
+      .delete()
+      .eq('id', id)
+      .eq('usuario_id', sessao.userId)
+      .select()
+
+    if (error) {
+      console.error('[API DELETE] Erro Supabase:', error)
+      return NextResponse.json({ mensagem: `Erro no banco: ${error.message}` }, { status: 500 })
+    }
+
+    if (!deletados || deletados.length === 0) {
+      return NextResponse.json({ 
+        mensagem: 'Link não encontrado ou você não tem permissão para excluí-lo' 
+      }, { status: 404 })
+    }
+
+    console.log('[API DELETE] Link excluído com sucesso:', id)
+    return NextResponse.json({ 
+      mensagem: 'Link excluído com sucesso', 
+      deletado: deletados[0] 
+    })
+  } catch (err: any) {
+    console.error('[API DELETE] Erro catastrófico:', err)
+    return NextResponse.json({ mensagem: 'Erro interno ao processar a exclusão' }, { status: 500 })
+  }
+}
+

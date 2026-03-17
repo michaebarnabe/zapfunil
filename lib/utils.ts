@@ -1,0 +1,116 @@
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+/**
+ * Combina classes Tailwind de forma segura (sem conflitos)
+ */
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+/**
+ * Formata número de WhatsApp para o padrão internacional (somente dígitos)
+ * Ex: (11) 99999-9999 → 5511999999999
+ */
+export function formatarNumeroWhatsApp(numero: string): string {
+  const apenasDigitos = numero.replace(/\D/g, '')
+  
+  // Já tem código do país
+  if (apenasDigitos.startsWith('55') && apenasDigitos.length >= 12) {
+    return apenasDigitos
+  }
+  
+  // Adiciona código do Brasil
+  return `55${apenasDigitos}`
+}
+
+/**
+ * Gera a URL completa do WhatsApp com mensagem pré-preenchida
+ */
+export function gerarUrlWhatsApp(numero: string, mensagem: string): string {
+  const numeroFormatado = formatarNumeroWhatsApp(numero)
+  const mensagemCodificada = encodeURIComponent(mensagem)
+  return `https://wa.me/${numeroFormatado}?text=${mensagemCodificada}`
+}
+
+/**
+ * Valida se um slug é válido (apenas letras minúsculas, números e hífens)
+ */
+export function validarSlug(slug: string): boolean {
+  return /^[a-z0-9-]+$/.test(slug) && slug.length >= 2 && slug.length <= 50
+}
+
+/**
+ * Normaliza um slug (remove acentos, converte para minúsculo, substitui espaços)
+ */
+export function normalizarSlug(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9-\s]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 50)
+}
+
+/**
+ * Formata data para PT-BR
+ */
+export function formatarData(data: string): string {
+  return new Date(data).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+/**
+ * Identifica a origem (referrer) de forma amigável
+ */
+export function identificarOrigem(referrer: string | null): string {
+  if (!referrer) return 'Direto'
+  
+  // Fontes internas registradas (como QR Code via params)
+  if (referrer.startsWith('internal:')) {
+    const source = referrer.split(':')[1]
+    if (source === 'qr') return 'QR Code'
+    return source.charAt(0).toUpperCase() + source.slice(1)
+  }
+
+  const origens: Record<string, string> = {
+    'instagram.com': 'Instagram',
+    'facebook.com': 'Facebook',
+    'twitter.com': 'Twitter / X',
+    't.co': 'Twitter / X',
+    'linkedin.com': 'LinkedIn',
+    'tiktok.com': 'TikTok',
+    'google.com': 'Google',
+    'youtube.com': 'YouTube',
+    'whatsapp.com': 'WhatsApp',
+    'wa.me': 'WhatsApp',
+  }
+  
+  try {
+    const url = new URL(referrer)
+    const hostname = url.hostname.replace('www.', '')
+    
+    for (const [dominio, nome] of Object.entries(origens)) {
+      if (hostname.includes(dominio)) return nome
+    }
+    
+    return hostname
+  } catch {
+    return referrer // Fallback para a string original se não for URL
+  }
+}
+
+/**
+ * Gera a URL pública de um link ZapFunil
+ */
+export function gerarUrlZapFunil(slug: string): string {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  return `${baseUrl}/${slug}`
+}

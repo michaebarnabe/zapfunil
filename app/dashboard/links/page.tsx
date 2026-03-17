@@ -1,0 +1,116 @@
+import { obterSessao } from '@/lib/auth'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { Card, CardBody } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Link2, Plus, MousePointerClick, ExternalLink, Copy } from 'lucide-react'
+import Link from 'next/link'
+import { formatarData } from '@/lib/utils'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Meus Links',
+}
+
+export default async function LinksPage() {
+  const sessao = await obterSessao()
+  const supabase = createServerSupabaseClient()
+
+  const { data: links } = await supabase
+    .from('links')
+    .select(`
+      *,
+      cliques(count)
+    `)
+    .eq('usuario_id', sessao!.userId)
+    .order('data_criacao', { ascending: false })
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Meus Links</h1>
+          <p className="text-gray-500 mt-1">{links?.length || 0} link{(links?.length || 0) !== 1 ? 's' : ''} criado{(links?.length || 0) !== 1 ? 's' : ''}</p>
+        </div>
+        <Link href="/dashboard/links/criar">
+          <Button id="btn-novo-link">
+            <Plus className="h-4 w-4" />
+            Novo link
+          </Button>
+        </Link>
+      </div>
+
+      {/* Lista */}
+      {!links || links.length === 0 ? (
+        <Card>
+          <CardBody className="text-center py-16">
+            <div className="mx-auto h-16 w-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
+              <Link2 className="h-8 w-8 text-gray-400" />
+            </div>
+            <h3 className="font-semibold text-gray-900 mb-1">Nenhum link criado ainda</h3>
+            <p className="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
+              Crie seu primeiro link de WhatsApp com mensagem automática
+            </p>
+            <Link href="/dashboard/links/criar">
+              <Button>
+                <Plus className="h-4 w-4" />
+                Criar primeiro link
+              </Button>
+            </Link>
+          </CardBody>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {links.map((link) => {
+            const zapUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/${link.slug}`
+            const totalCliques = (link as any).cliques?.[0]?.count || 0
+
+            return (
+              <Card key={link.id} className="hover:shadow-md transition-shadow">
+                <CardBody className="flex items-center gap-4">
+                  {/* Ícone */}
+                  <div className="h-12 w-12 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
+                    <Link2 className="h-6 w-6 text-brand-500" />
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <h3 className="font-semibold text-gray-900 truncate">{link.nome_link}</h3>
+                      <span className={`badge-${link.ativo ? 'ativo' : 'inativo'}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                        {link.ativo ? 'Ativo' : 'Inativo'}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-400 truncate">
+                      zapfunil.com/<span className="text-brand-600 font-medium">{link.slug}</span>
+                    </p>
+                    <p className="text-xs text-gray-300 mt-0.5">{formatarData(link.data_criacao)}</p>
+                  </div>
+
+                  {/* Cliques */}
+                  <div className="text-center flex-shrink-0 px-4">
+                    <div className="flex items-center gap-1.5 text-gray-900">
+                      <MousePointerClick className="h-4 w-4 text-brand-500" />
+                      <span className="text-xl font-bold">{totalCliques}</span>
+                    </div>
+                    <p className="text-xs text-gray-400">cliques</p>
+                  </div>
+
+                  {/* Ações */}
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <Link href={`/dashboard/links/${link.id}`}>
+                      <Button size="sm" variant="secondary" id={`btn-ver-link-${link.id}`}>
+                        Ver detalhes
+                      </Button>
+                    </Link>
+                  </div>
+                </CardBody>
+              </Card>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
