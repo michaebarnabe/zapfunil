@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp } from '@/lib/utils'
 
+export const dynamic = 'force-dynamic'
+
 /**
  * ROTA DE REDIRECIONAMENTO DINÂMICO
  * 
