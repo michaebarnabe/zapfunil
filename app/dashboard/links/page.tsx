@@ -4,7 +4,7 @@ import { Card, CardBody } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Link2, Plus, MousePointerClick, ExternalLink, Copy } from 'lucide-react'
 import Link from 'next/link'
-import { formatarData } from '@/lib/utils'
+import { formatarData, gerarUrlZapFunil } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -64,7 +64,7 @@ export default async function LinksPage() {
       ) : (
         <div className="space-y-3">
           {links.map((link) => {
-            const zapUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/${link.slug}`
+            const zapUrl = gerarUrlZapFunil(link.slug)
             const totalCliques = (link as any).cliques?.[0]?.count || 0
 
             return (

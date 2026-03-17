@@ -44,7 +44,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
     .order('data_clique', { ascending: false })
     .limit(20)
 
-  const zapUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/${link.slug}`
+  const zapUrl = gerarUrlZapFunil(link.slug)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   const qrValue = `${gerarUrlZapFunil(link.slug)}?src=qr`
 

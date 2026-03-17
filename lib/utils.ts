@@ -109,8 +109,12 @@ export function identificarOrigem(referrer: string | null): string {
 
 /**
  * Gera a URL pública de um link ZapFunil
+ * Prioridade: NEXT_PUBLIC_APP_URL > VERCEL_URL (automático) > localhost (dev)
  */
 export function gerarUrlZapFunil(slug: string): string {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
+    'http://localhost:3000'
   return `${baseUrl}/${slug}`
 }
