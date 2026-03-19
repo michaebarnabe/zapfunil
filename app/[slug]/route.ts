@@ -1,16 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp } from '@/lib/utils'
+import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
 
 export const dynamic = 'force-dynamic'
 
 /**
  * ROTA DE REDIRECIONAMENTO DINÂMICO
- * 
+ *
  * Quando alguém acessa zapfunil.com/seulink:
  * 1. Busca o link pelo slug no banco
- * 2. Registra o clique (data, hora, referrer, IP)
- * 3. Redireciona para WhatsApp com mensagem pré-preenchida
+ * 2. Calcula intention_score e detecta device_type
+ * 3. Registra o clique enriquecido (fire-and-forget)
+ * 4. Redireciona para WhatsApp com mensagem pré-preenchida
  */
 export async function GET(
   request: NextRequest,
@@ -35,29 +37,31 @@ export async function GET(
     .single()
 
   if (error || !link) {
-    // Link não encontrado — redireciona para home com erro
     return NextResponse.redirect(new URL('/?link=nao-encontrado', request.url))
   }
 
-  // Registra o clique assincronamente
+  // ─── Dados do clique ─────────────────────────────────────────────
   const realReferrer = request.headers.get('referer') || null
   const searchParams = request.nextUrl.searchParams
   const utmSource = searchParams.get('utm_source') || searchParams.get('src')
-  
-  // Define o referrer amigável para as estatísticas
+
   let referrer = realReferrer
   if (utmSource) {
-    // Se for 'qr', a função identificarOrigem em lib/utils vai converter para 'QR Code'
     referrer = `internal:${utmSource.toLowerCase()}`
   }
 
-  
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-             request.headers.get('x-real-ip') ||
-             null
+  const ip        = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+                    request.headers.get('x-real-ip') ||
+                    null
   const userAgent = request.headers.get('user-agent') || null
 
-  // Fire-and-forget: registra clique sem bloquear o redirecionamento
+  // ─── Analytics Intelligence ──────────────────────────────────────
+  // cliquesIpCount = 1 por padrão; score mais preciso pode ser recalculado offline
+  const device_type     = detectarDevice(userAgent)
+  const scoreResult     = calcularScore({ deviceType: device_type, cliquesIpCount: 1 })
+  const intention_score = scoreResult.score
+
+  // Fire-and-forget: não bloqueia o redirecionamento
   supabase
     .from('cliques')
     .insert({
@@ -65,14 +69,15 @@ export async function GET(
       referrer,
       ip,
       user_agent: userAgent,
+      device_type,
+      intention_score,
     })
-    .then(({ error }) => {
-      if (error) console.error('[SLUG] Erro ao registrar clique:', error)
+    .then(({ error: err }) => {
+      if (err) console.error('[SLUG] Erro ao registrar clique:', err)
     })
 
   // Gera URL do WhatsApp com mensagem pré-preenchida
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
 
-  // Redireciona! (302 = temporário, bom para rastreamento)
   return NextResponse.redirect(whatsappUrl, { status: 302 })
 }

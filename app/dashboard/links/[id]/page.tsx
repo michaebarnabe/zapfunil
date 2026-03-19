@@ -3,11 +3,15 @@ import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { Card, CardBody, CardHeader } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Link2, MousePointerClick, QrCode, Copy, ExternalLink, ArrowLeft } from 'lucide-react'
+import { Link2, MousePointerClick, QrCode, ExternalLink, ArrowLeft, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { formatarData, gerarUrlWhatsApp, identificarOrigem, gerarUrlZapFunil } from '@/lib/utils'
 import { QRCodeDisplay } from '@/components/dashboard/QRCodeDisplay'
 import { CopyButton } from '@/components/dashboard/CopyButton'
+import { ScoreIntencaoCard } from '@/components/analytics/ScoreIntencaoCard'
+import { HeatmapCard } from '@/components/analytics/HeatmapCard'
+import { CanaisQualidadeCard } from '@/components/analytics/CanaisQualidadeCard'
+import { PerfilClienteCard } from '@/components/analytics/PerfilClienteCard'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -132,6 +136,20 @@ export default async function LinkDetailPage({ params }: PageProps) {
               </div>
             </CardBody>
           </Card>
+
+          {/* Analytics Intelligence */}
+          <div>
+            <h2 className="font-semibold text-gray-800 flex items-center gap-2 mb-4">
+              <Sparkles className="h-4 w-4 text-brand-500" />
+              Analytics Intelligence
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <ScoreIntencaoCard linkId={id} />
+              <HeatmapCard linkId={id} />
+              <CanaisQualidadeCard linkId={id} />
+              <PerfilClienteCard linkId={id} />
+            </div>
+          </div>
 
           {/* Cliques recentes */}
           <Card>

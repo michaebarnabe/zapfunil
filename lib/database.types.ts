@@ -16,27 +16,39 @@ export type Database = {
     Tables: {
       cliques: {
         Row: {
+          cliques_ip_count: number
           data_clique: string
+          device_type: 'mobile' | 'tablet' | 'desktop' | null
           id: string
+          intention_score: number | null
           ip: string | null
           link_id: string
           referrer: string | null
+          tempo_pagina: number | null
           user_agent: string | null
         }
         Insert: {
+          cliques_ip_count?: number
           data_clique?: string
+          device_type?: 'mobile' | 'tablet' | 'desktop' | null
           id?: string
+          intention_score?: number | null
           ip?: string | null
           link_id: string
           referrer?: string | null
+          tempo_pagina?: number | null
           user_agent?: string | null
         }
         Update: {
+          cliques_ip_count?: number
           data_clique?: string
+          device_type?: 'mobile' | 'tablet' | 'desktop' | null
           id?: string
+          intention_score?: number | null
           ip?: string | null
           link_id?: string
           referrer?: string | null
+          tempo_pagina?: number | null
           user_agent?: string | null
         }
         Relationships: [
