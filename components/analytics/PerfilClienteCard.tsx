@@ -91,7 +91,7 @@ export function PerfilClienteCard({ linkId }: { linkId: string }) {
             </div>
 
             {/* Insights */}
-            {data.insights.length > 0 && (
+            {(data.insights?.length ?? 0) > 0 && (
               <div className="space-y-2 border-t border-gray-50 pt-4">
                 <p className="text-xs font-semibold text-gray-500 flex items-center gap-1">
                   <Lightbulb className="h-3 w-3 text-brand-500" />

@@ -35,7 +35,7 @@ export function HeatmapCard({ linkId }: { linkId: string }) {
       .finally(() => setLoading(false))
   }, [linkId])
 
-  const max = data ? Math.max(...data.matriz.flat()) : 0
+  const max = data?.matriz?.length ? Math.max(...data.matriz.flat()) : 0
   const dias = data?.dias_label ?? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
   return (
@@ -53,7 +53,7 @@ export function HeatmapCard({ linkId }: { linkId: string }) {
               <div key={i} className="h-5 bg-gray-100 rounded" />
             ))}
           </div>
-        ) : !data || data.total_cliques === 0 ? (
+        ) : !data || !data.matriz?.length || data.total_cliques === 0 ? (
           <p className="text-sm text-gray-400 py-4 text-center">Sem dados suficientes para o heatmap.</p>
         ) : (
           <div className="space-y-4">
