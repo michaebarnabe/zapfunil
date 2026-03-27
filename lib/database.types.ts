@@ -14,6 +14,41 @@ export type Database = {
   }
   public: {
     Tables: {
+      domains: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          user_id: string
+          verification_token: string
+          verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          user_id: string
+          verification_token: string
+          verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          user_id?: string
+          verification_token?: string
+          verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domains_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "usuarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cliques: {
         Row: {
           cliques_ip_count: number
@@ -65,6 +100,7 @@ export type Database = {
         Row: {
           ativo: boolean
           data_criacao: string
+          domain_id: string | null
           id: string
           mensagem: string
           nome_link: string
@@ -75,6 +111,7 @@ export type Database = {
         Insert: {
           ativo?: boolean
           data_criacao?: string
+          domain_id?: string | null
           id?: string
           mensagem: string
           nome_link: string
@@ -85,6 +122,7 @@ export type Database = {
         Update: {
           ativo?: boolean
           data_criacao?: string
+          domain_id?: string | null
           id?: string
           mensagem?: string
           nome_link?: string

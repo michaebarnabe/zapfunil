@@ -40,13 +40,19 @@ export default async function LinkDetailPage({ params }: PageProps) {
 
   if (!link) notFound()
 
-  // Busca cliques recentes
+  // Busca cliques recentes (apenas os últimos 20 para exibição)
   const { data: cliques } = await supabase
     .from('cliques')
     .select('*')
     .eq('link_id', id)
     .order('data_clique', { ascending: false })
     .limit(20)
+
+  // Busca total real de cliques (sem limite)
+  const { count: totalCliques } = await supabase
+    .from('cliques')
+    .select('*', { count: 'exact', head: true })
+    .eq('link_id', id)
 
   const zapUrl = gerarUrlZapFunil(link.slug)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
@@ -157,7 +163,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
               <h2 className="font-semibold text-gray-900 flex items-center gap-2">
                 <MousePointerClick className="h-4 w-4 text-brand-500" />
                 Cliques recentes
-                <span className="ml-auto text-sm font-normal text-gray-400">{cliques?.length || 0} registros</span>
+                <span className="ml-auto text-sm font-normal text-gray-400">últimos {cliques?.length || 0} de {totalCliques ?? 0}</span>
               </h2>
             </CardHeader>
             {!cliques || cliques.length === 0 ? (
@@ -237,7 +243,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
           <Card>
             <CardBody>
               <div className="text-center">
-                <p className="text-4xl font-bold text-gray-900">{cliques?.length || 0}</p>
+                <p className="text-4xl font-bold text-gray-900">{totalCliques ?? 0}</p>
                 <p className="text-sm text-gray-500 mt-1">total de cliques</p>
               </div>
             </CardBody>

@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     .from('links')
     .select('id')
     .eq('id', linkId)
-    .eq('user_id', sessao.userId)
+    .eq('usuario_id', sessao.userId)
     .single()
 
   if (!link) {
