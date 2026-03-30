@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { LogOut, Bell, User } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 
 interface HeaderProps {
   usuarioNome: string

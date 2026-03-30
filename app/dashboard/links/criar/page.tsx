@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/Button'
-import { Input, TextArea } from '@/components/ui/Input'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Button } from '@/components/ui/button'
+import { Input, TextArea } from '@/components/ui/input'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
 import { Link2, MessageSquare, Phone, Sparkles, ExternalLink } from 'lucide-react'

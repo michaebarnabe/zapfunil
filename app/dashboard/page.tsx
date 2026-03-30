@@ -1,10 +1,10 @@
 import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { ReferrerStats } from '@/components/dashboard/ReferrerStats'
 import { Link2, MousePointerClick, TrendingUp, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { gerarUrlZapFunil } from '@/lib/utils'
 import type { Metadata } from 'next'
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Globe, Instagram, Facebook, Link2, Share2 } from 'lucide-react'
 
 interface Referrer {

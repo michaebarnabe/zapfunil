@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Target, Smartphone, Monitor, Tablet } from 'lucide-react'
 
 interface ScoreData {

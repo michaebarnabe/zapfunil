@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Users, Lightbulb, Smartphone, Monitor } from 'lucide-react'
 
 interface PerfilData {

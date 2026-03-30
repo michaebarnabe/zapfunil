@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Card, CardBody } from '@/components/ui/Card'
-import { Button } from '@/components/ui/Button'
+import { Card, CardBody } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { ShieldCheck, ArrowRight, CreditCard, Lock } from 'lucide-react'
 
 export default function CheckoutPage() {

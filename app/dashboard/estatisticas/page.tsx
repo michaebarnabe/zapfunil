@@ -1,6 +1,6 @@
 import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { Card, CardBody, CardHeader } from '@/components/ui/Card'
+import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { BarChart2, MousePointerClick, Link2, TrendingUp } from 'lucide-react'
 import { identificarOrigem, gerarUrlZapFunil } from '@/lib/utils'
 import type { Metadata } from 'next'

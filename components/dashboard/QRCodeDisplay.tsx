@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import QRCode from 'qrcode'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/components/ui/button'
 import { Download } from 'lucide-react'
 
 interface QRCodeDisplayProps {
