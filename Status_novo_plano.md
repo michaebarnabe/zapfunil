@@ -33,3 +33,11 @@ O sistema foi migrado para um modelo binÃ¡rio de acesso (Trial ou PRO), eliminan
 
 ## HistÃ³rico
 - **31/03/2026**: ImplementaÃ§Ã£o do Grace Period, remoÃ§Ã£o dos limites de 3 links e limpeza total de referÃªncias a plano grÃ¡tis. Sistema 100% alinhado ao modelo Trial/PRO.
+---
+
+## ??? Domínios Personalizados (PRO/TRIAL)
+
+- **Roteamento Inteligente:** Suporta múltiplos domínios via middleware rewrite para /api/redirect.
+- **Segurança de Acesso:** O redirecionamento é interrompido imediatamente se o plano (ou Trial) do proprietário expirar.
+- **Configuração Guiada:** Interface de tutorial DNS premiun com blocos de código e botões de cópia.
+- **Verificação DNS:** Integração com dns.resolveTxt para validar a propriedade do domínio em tempo real.

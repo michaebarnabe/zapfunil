@@ -27,14 +27,34 @@ export async function GET(request: NextRequest) {
 
   const supabase = createServerSupabaseClient()
 
-  // Busca domínio verificado
+  // Busca domínio verificado e status do plano do usuário
   const { data: dominio } = await supabase
     .from('domains')
-    .select('id, verified')
+    .select(`
+      id, 
+      verified,
+      user_id,
+      usuarios (
+        plano,
+        trial_expires_at,
+        pro_expires_at
+      )
+    `)
     .eq('domain', host.toLowerCase())
-    .single()
+    .single() as any
 
-  if (!dominio || !dominio.verified) {
+  if (!dominio || !dominio.verified || !dominio.usuarios) {
+    return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+  }
+
+  // Verifica se o plano do dono do domínio está ativo
+  const user = dominio.usuarios
+  const isPro = user.plano === 'pro'
+  const isTrialValido = user.trial_expires_at ? new Date(user.trial_expires_at) > new Date() : false
+  const temAcesso = isPro || isTrialValido
+
+  if (!temAcesso) {
+    console.warn(`[REDIRECT] Bloqueado: Plano expirado para o domínio ${host}`)
     return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
   }
 

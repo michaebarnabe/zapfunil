@@ -114,8 +114,8 @@ export default function DominiosPage() {
       if (res.ok) {
         carregarDados()
       } else if (data.token) {
-        setDominioTutorial(data.token.includes('=') ? '' : '')
-        alert(data.mensagem + '\n\nToken: ' + data.token)
+        setDominioTutorial(domains.find(d => d.id === id)?.domain || '')
+        setShowTutorial(true)
       } else {
         alert(data.mensagem)
       }
@@ -173,47 +173,52 @@ export default function DominiosPage() {
         </p>
       </div>
 
-      {/* Trial expiring / expired warning */}
+      {/* Trial Expired Warning */}
       {diasRestantes !== null && diasRestantes <= 0 && !isPro && (
-        <Card className="border-orange-200 bg-orange-50">
-          <CardBody className="flex items-center justify-between py-4">
-            <div className="flex items-center gap-3">
-              <AlertTriangle className="h-5 w-5 text-orange-600" />
+        <Card className="border-red-200 bg-red-50/50 backdrop-blur-sm">
+          <CardBody className="flex items-center justify-between py-5">
+            <div className="flex items-center gap-4">
+              <div className="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
               <div>
-                <p className="font-medium text-orange-900">Seu período de teste expirou</p>
-                <p className="text-sm text-orange-700">
-                  Ative o plano PRO para continuar usando domínios personalizados
+                <p className="font-bold text-red-900">Acesso TRIAL Expirado</p>
+                <p className="text-sm text-red-700">
+                  Ative o plano PRO para continuar usando seus domínios personalizados.
                 </p>
               </div>
             </div>
             <Button 
-              variant="secondary"
+              className="bg-red-600 hover:bg-red-700 text-white border-none shadow-lg shadow-red-200"
               onClick={() => router.push('/dashboard/plano')}
             >
-              Ativar plano
+              Fazer Upgrade Agora
             </Button>
           </CardBody>
         </Card>
       )}
 
-      {/* Trial active info */}
+      {/* Trial Active Warning */}
       {diasRestantes !== null && diasRestantes > 0 && isPro && (
-        <Card className="border-amber-200 bg-amber-50">
-          <CardBody className="flex items-center justify-between py-4">
-            <div className="flex items-center gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-600" />
+        <Card className="border-brand-200 bg-brand-50/50 backdrop-blur-sm">
+          <CardBody className="flex items-center justify-between py-5">
+            <div className="flex items-center gap-4">
+              <div className="h-10 w-10 rounded-full bg-brand-100 flex items-center justify-center text-brand-600">
+                <Sparkles className="h-6 w-6" />
+              </div>
               <div>
-                <p className="font-medium text-amber-900">Período de teste ativo</p>
-                <p className="text-sm text-amber-700">
-                  Você tem {diasRestantes} dias restantes do trial PRO
+                <p className="font-bold text-brand-900">Período TRIAL Ativo</p>
+                <p className="text-sm text-brand-700">
+                  Você tem <strong>{diasRestantes} {diasRestantes === 1 ? 'dia' : 'dias'}</strong> de uso PRO liberado.
                 </p>
               </div>
             </div>
             <Button 
-              variant="secondary"
+              variant="outline"
+              className="border-brand-200 text-brand-700 hover:bg-brand-100"
               onClick={() => router.push('/dashboard/plano')}
             >
-              Ativar agora
+              Garantir Plano PRO
             </Button>
           </CardBody>
         </Card>
@@ -330,18 +335,20 @@ export default function DominiosPage() {
 
 {/* Info adicional para trial expirado */}
       {diasRestantes !== null && diasRestantes <= 0 && !isPro && (
-        <Card>
-          <CardBody className="text-center py-8">
-            <Globe className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="font-semibold text-gray-900 mb-2">
-              Ative o plano PRO para continuar usando
+        <Card className="border-dashed border-2 border-brand-200">
+          <CardBody className="text-center py-12">
+            <div className="h-16 w-16 bg-brand-50 rounded-full flex items-center justify-center text-brand-500 mx-auto mb-4">
+              <Globe className="h-8 w-8" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">
+              Domínios Bloqueados
             </h3>
-            <p className="text-gray-500 mb-4 max-w-md mx-auto">
-              Seu período de teste expirou. Ative agora para continuar usando domínios personalizados.
+            <p className="text-gray-500 mb-6 max-w-sm mx-auto">
+              Seu período de teste expirou e seus domínios personalizados não estão mais redirecionando. 
+              Ative o plano PRO para normalizar o serviço imediatamente.
             </p>
-            <Button onClick={() => router.push('/dashboard/plano')}>
-              <Globe className="h-4 w-4 mr-2" />
-              Ativar plano PRO
+            <Button onClick={() => router.push('/dashboard/plano')} size="lg" className="px-8">
+              Ativar Plano PRO Agora
             </Button>
           </CardBody>
         </Card>

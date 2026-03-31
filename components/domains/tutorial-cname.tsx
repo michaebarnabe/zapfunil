@@ -105,80 +105,130 @@ export function TutorialCNAME({ dominio, onContratarSuporte }: TutorialCNAMEProp
         </div>
 
         {/* Passo a passo */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           {steps.map((step, index) => (
             <div 
               key={step.id}
-              className="border border-gray-200 rounded-lg overflow-hidden"
+              className={`border rounded-2xl overflow-hidden transition-all duration-300 ${
+                expandedSection === step.id 
+                  ? 'border-brand-300 ring-4 ring-brand-500/10 shadow-sm transition-all duration-300' 
+                  : 'border-gray-100 hover:border-brand-200'
+              }`}
             >
               <button
                 onClick={() => toggleSection(step.id)}
-                className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center justify-between p-5 text-left transition-colors bg-white group"
               >
-                <div className="flex items-center gap-3">
-                  <Badge 
-                    variant={expandedSection === step.id ? 'success' : 'default'}
-                    className={expandedSection === step.id ? 'bg-brand-600' : ''}
-                  >
+                <div className="flex items-center gap-4">
+                  <div className={`h-8 w-8 rounded-xl flex items-center justify-center font-bold text-sm transition-all duration-300 ${
+                    expandedSection === step.id 
+                      ? 'bg-brand-600 text-white rotate-12 scale-110 shadow-lg shadow-brand-200' 
+                      : 'bg-gray-100 text-gray-500 group-hover:bg-brand-50 group-hover:text-brand-600'
+                  }`}>
                     {index + 1}
-                  </Badge>
-                  <span className="font-medium text-gray-900">{step.title}</span>
+                  </div>
+                  <span className={`font-bold transition-colors ${
+                    expandedSection === step.id ? 'text-gray-900' : 'text-gray-600 group-hover:text-brand-700'
+                  }`}>
+                    {step.title}
+                  </span>
                 </div>
-                {expandedSection === step.id ? (
-                  <ChevronUp className="h-5 w-5 text-gray-400" />
-                ) : (
-                  <ChevronDown className="h-5 w-5 text-gray-400" />
-                )}
+                <div className={`p-1.5 rounded-lg transition-all duration-300 ${
+                  expandedSection === step.id ? 'bg-brand-50 text-brand-600 rotate-180' : 'bg-gray-50 text-gray-400'
+                }`}>
+                  <ChevronDown className="h-5 w-5" />
+                </div>
               </button>
 
               {expandedSection === step.id && (
-                <div className="px-4 pb-4 pt-0 space-y-3">
-                  <p className="text-sm text-gray-600">{step.description}</p>
+                <div className="px-5 pb-6 pt-0 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <p className="text-sm text-gray-600 leading-relaxed font-medium">{step.description}</p>
                   
                   {step.action && (
                     <a
                       href={step.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-brand-600 hover:text-brand-700 font-medium"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-black hover:bg-brand-100 transition-all active:scale-95"
                     >
                       {step.action}
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
 
-                  {step.record && (
-                    <div className="bg-gray-900 rounded-lg p-3 font-mono text-sm">
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-400">Registro:</span>
-                        <button
-                          onClick={() => copyToClipboard(step.record!, index)}
-                          className="text-gray-400 hover:text-white transition-colors"
-                          title="Copiar"
-                        >
-                          {copiedStep === index ? (
-                            <CheckCircle2 className="h-4 w-4 text-green-400" />
-                          ) : (
-                            <Copy className="h-4 w-4" />
-                          )}
-                        </button>
+                  {step.id === 'cname' && dominio && (
+                    <div className="space-y-4 pt-1">
+                      <div className="bg-gray-900 rounded-2xl p-5 font-mono text-sm shadow-2xl shadow-black/10">
+                        <div className="space-y-4">
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Tipo de Registro</span>
+                            </div>
+                            <p className="text-brand-400 font-bold">CNAME</p>
+                          </div>
+                          <div className="h-px bg-white/5" />
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Host / Nome</span>
+                              <button
+                                onClick={() => copyToClipboard(dominio.split('.')[0], 101)}
+                                className="text-gray-500 hover:text-white transition-colors p-1"
+                              >
+                                {copiedStep === 101 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                              </button>
+                            </div>
+                            <p className="text-white font-bold">{dominio.split('.')[0]}</p>
+                          </div>
+                          <div className="h-px bg-white/5" />
+                          <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Aponta para / Valor</span>
+                              <button
+                                onClick={() => copyToClipboard('zapfunil.com', 102)}
+                                className="text-gray-500 hover:text-white transition-colors p-1"
+                              >
+                                {copiedStep === 102 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                              </button>
+                            </div>
+                            <p className="text-white font-bold text-lg">zapfunil.com</p>
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-green-400 mt-1">{step.record}</p>
                     </div>
                   )}
 
-                  {step.value && step.id === 'txt' && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                      <p className="text-xs text-amber-800 font-medium">
-                        ⚠️ Este token será gerado automaticamente após adicionar o domínio
-                      </p>
+                  {step.id === 'txt' && (
+                    <div className="bg-brand-900 rounded-2xl p-5 font-mono text-sm shadow-2xl shadow-brand-900/10">
+                      <div className="space-y-4">
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[10px] uppercase font-black tracking-widest text-brand-400">Tipo</span>
+                          </div>
+                          <p className="text-white font-bold">TXT</p>
+                        </div>
+                        <div className="h-px bg-white/5" />
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[10px] uppercase font-black tracking-widest text-brand-400">Host / Nome</span>
+                          </div>
+                          <p className="text-white font-bold">@ ou deixar vazio</p>
+                        </div>
+                        <div className="h-px bg-white/5" />
+                        <div className="p-3 bg-white/5 rounded-xl border border-white/5">
+                           <p className="text-[10px] text-brand-300 mb-1.5 font-bold italic">⚠️ O token de verificação aparece na sua lista de domínios logo acima caso ele falhe ao verificar.</p>
+                        </div>
+                      </div>
                     </div>
                   )}
 
                   {step.id === 'propagacao' && (
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
-                      <div className="h-2 w-2 rounded-full bg-yellow-400 animate-pulse" />
-                      <span>Em média: 5-30 minutos (pode variar)</span>
+                    <div className="flex items-center gap-3 p-4 bg-yellow-50 rounded-2xl border border-yellow-100">
+                      <div className="flex-shrink-0 h-10 w-10 bg-yellow-400/20 rounded-xl flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 text-yellow-600 animate-spin" />
+                      </div>
+                      <p className="text-xs text-yellow-800 font-bold leading-relaxed">
+                        Em média leva de 5 a 30 minutos, mas em alguns provedores pode levar até 24 horas. Seja paciente!
+                      </p>
                     </div>
                   )}
                 </div>
