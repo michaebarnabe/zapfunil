@@ -10,6 +10,7 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ExternalLink,
+  Loader2,
   ChevronDown,
   ChevronUp,
   HelpCircle
@@ -17,10 +18,15 @@ import {
 
 interface TutorialCNAMEProps {
   dominio?: string
+  token?: string
   onContratarSuporte?: () => void
 }
 
-export function TutorialCNAME({ dominio, onContratarSuporte }: TutorialCNAMEProps) {
+export function TutorialCNAME({ 
+  dominio, 
+  token,
+  onContratarSuporte 
+}: TutorialCNAMEProps) {
   const [copiedStep, setCopiedStep] = useState<number | null>(null)
   const [expandedSection, setExpandedSection] = useState<string | null>('dns')
 
@@ -49,8 +55,8 @@ export function TutorialCNAME({ dominio, onContratarSuporte }: TutorialCNAMEProp
       id: 'txt',
       title: 'Adicione o registro TXT de verificação',
       description: 'Este registro serve para comprovarmos que você é o dono do domínio',
-      record: dominio ? `@ → ${dominio}` : '@ → zapfunil-verification=xxx',
-      value: dominio || 'zapfunil-verification=SEU_TOKEN'
+      record: token ? `@ → ${token}` : '@ → zapfunil-verification=xxx',
+      value: token || 'zapfunil-verification=SEU_TOKEN'
     },
     {
       id: 'propagacao',
@@ -214,8 +220,19 @@ export function TutorialCNAME({ dominio, onContratarSuporte }: TutorialCNAMEProp
                           <p className="text-white font-bold">@ ou deixar vazio</p>
                         </div>
                         <div className="h-px bg-white/5" />
-                        <div className="p-3 bg-white/5 rounded-xl border border-white/5">
-                           <p className="text-[10px] text-brand-300 mb-1.5 font-bold italic">⚠️ O token de verificação aparece na sua lista de domínios logo acima caso ele falhe ao verificar.</p>
+                        <div>
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[10px] uppercase font-black tracking-widest text-brand-400">Valor / Token</span>
+                            <button
+                              onClick={() => token && copyToClipboard(token, 103)}
+                              className="text-brand-300 hover:text-white transition-colors p-1"
+                            >
+                              {copiedStep === 103 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                            </button>
+                          </div>
+                          <p className="text-white font-bold break-all text-xs">
+                            {token || 'Aguarde...'}
+                          </p>
                         </div>
                       </div>
                     </div>

@@ -17,7 +17,8 @@ import {
   AlertTriangle,
   Loader2,
   ExternalLink,
-  Mail
+  Mail,
+  Sparkles
 } from 'lucide-react'
 
 interface Domain {
@@ -41,6 +42,7 @@ export default function DominiosPage() {
   const [loadingExcluir, setLoadingExcluir] = useState<Record<string, boolean>>({})
   const [showTutorial, setShowTutorial] = useState(false)
   const [dominioTutorial, setDominioTutorial] = useState('')
+  const [tokenTutorial, setTokenTutorial] = useState('')
 
   useEffect(() => {
     carregarDados()
@@ -92,6 +94,7 @@ export default function DominiosPage() {
 
       setNovoDominio('')
       setDominioTutorial(data.domain)
+      setTokenTutorial(data.verification_token)
       setShowTutorial(true)
       carregarDados()
     } catch (error) {
@@ -114,7 +117,9 @@ export default function DominiosPage() {
       if (res.ok) {
         carregarDados()
       } else if (data.token) {
-        setDominioTutorial(domains.find(d => d.id === id)?.domain || '')
+        const d = domains.find(d => d.id === id)
+        setDominioTutorial(d?.domain || '')
+        setTokenTutorial(data.token)
         setShowTutorial(true)
       } else {
         alert(data.mensagem)
@@ -214,7 +219,7 @@ export default function DominiosPage() {
               </div>
             </div>
             <Button 
-              variant="outline"
+              variant="secondary"
               className="border-brand-200 text-brand-700 hover:bg-brand-100"
               onClick={() => router.push('/dashboard/plano')}
             >
@@ -304,6 +309,7 @@ export default function DominiosPage() {
                     size="sm"
                     onClick={() => {
                       setDominioTutorial(domain.domain)
+                      setTokenTutorial(domain.verification_token)
                       setShowTutorial(true)
                     }}
                   >
@@ -329,6 +335,7 @@ export default function DominiosPage() {
       {showTutorial && isPro && (
         <TutorialCNAME 
           dominio={dominioTutorial} 
+          token={tokenTutorial}
           onContratarSuporte={contratarSuporte}
         />
       )}

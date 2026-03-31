@@ -36,30 +36,33 @@ export async function POST(
       return NextResponse.json({ mensagem: 'Domínio já está verificado', verified: true })
     }
 
-    // Consulta registros TXT no DNS
-    let txtRecords: string[][] = []
-    try {
-      txtRecords = await dns.resolveTxt(dominio.domain)
-    } catch {
-      return NextResponse.json(
-        {
-          mensagem: 'Não foi possível consultar o DNS para este domínio. Verifique se o domínio existe e tente novamente.',
-          verified: false,
-        },
-        { status: 400 }
-      )
-    }
+    // Tenta consultar registros TXT no domínio atual e em seus pais (apex)
+    const partes = dominio.domain.split('.')
+    let tokenEncontrado = false
+    let erroDNS = ''
 
-    // Achata os registros e verifica se o token está presente
-    const todosOsRegistros = txtRecords.flat()
-    const tokenEncontrado = todosOsRegistros.some(
-      (registro) => registro === dominio.verification_token
-    )
+    // Tenta validar no domínio completo e vai subindo até o apex (ex: zap.exemplo.com -> exemplo.com)
+    // Paramos quando sobrarem apenas 2 partes (exemplo.com) ou menos
+    for (let i = 0; i <= partes.length - 2; i++) {
+      const dominioAtual = partes.slice(i).join('.')
+      try {
+        const txtRecords = await dns.resolveTxt(dominioAtual)
+        const todosOsRegistros = txtRecords.flat()
+        if (todosOsRegistros.some((registro) => registro === dominio.verification_token)) {
+          tokenEncontrado = true
+          break
+        }
+      } catch (err: any) {
+        // Se falhar a consulta inicial do domínio completo, guardamos o erro
+        if (i === 0) erroDNS = 'Não foi possível consultar o DNS para este domínio. Verifique se ele existe.'
+        continue
+      }
+    }
 
     if (!tokenEncontrado) {
       return NextResponse.json(
         {
-          mensagem: `Registro TXT não encontrado. Adicione o seguinte TXT no DNS do domínio "${dominio.domain}" e aguarde a propagação (pode levar até 24h):`,
+          mensagem: erroDNS || `Registro TXT não encontrado. Verifique se adicionou o token no local correto (seja no subdomínio ou na raiz @).`,
           token: dominio.verification_token,
           verified: false,
         },
