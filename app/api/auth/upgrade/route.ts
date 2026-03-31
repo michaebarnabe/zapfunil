@@ -11,10 +11,18 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    // Atualiza o plano no banco
+    // Atualiza o plano no banco com 30 dias de expiração (para simular ciclo de renovação)
+    const proExpiresAt = new Date()
+    proExpiresAt.setDate(proExpiresAt.getDate() + 30)
+
     const { error } = await supabase
       .from('usuarios')
-      .update({ plano: 'pro' })
+      .update({ 
+        plano: 'pro',
+        pro_expires_at: proExpiresAt.toISOString(),
+        trial_expires_at: null,
+        cancela_ao_final: false
+      })
       .eq('id', sessao.userId)
 
     if (error) {
@@ -25,7 +33,10 @@ export async function POST(request: NextRequest) {
     // Atualiza o plano na sessão por segurança (re-criando o cookie)
     await criarSessao({
       ...sessao,
-      plano: 'pro'
+      plano: 'pro',
+      pro_expires_at: proExpiresAt.toISOString(),
+      trial_expires_at: null,
+      cancela_ao_final: false
     })
 
     return NextResponse.json({ mensagem: 'Upgrade realizado com sucesso' })

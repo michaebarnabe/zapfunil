@@ -35,6 +35,7 @@ export const schemaCriarLink = z.object({
   mensagem: z.string()
     .min(5, 'Mensagem deve ter pelo menos 5 caracteres')
     .max(500, 'Mensagem muito longa (máx. 500 caracteres)'),
+  domain_id: z.string().optional().default(''),
 })
 
 export type CadastroInput = z.infer<typeof schemaCadastro>

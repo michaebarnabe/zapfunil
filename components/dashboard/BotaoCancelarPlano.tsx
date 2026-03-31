@@ -6,15 +6,13 @@ import { Button } from '@/components/ui/button'
 import { AlertCircle } from 'lucide-react'
 
 interface BotaoCancelarPlanoProps {
-  totalLinks: number
+  totalLinks: number // Mantido por compatibilidade de tipos, mas ignorado
 }
 
-export function BotaoCancelarPlano({ totalLinks }: BotaoCancelarPlanoProps) {
+export function BotaoCancelarPlano({ }: BotaoCancelarPlanoProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
-
-  const temExcesso = totalLinks > 3
 
   async function handleCancelar() {
     setLoading(true)
@@ -22,7 +20,7 @@ export function BotaoCancelarPlano({ totalLinks }: BotaoCancelarPlanoProps) {
       const resp = await fetch('/api/auth/cancelar', { method: 'POST' })
       if (!resp.ok) throw new Error()
       
-      router.refresh() // Atualiza UI com novo plano
+      router.refresh() // Atualiza UI com novo status de cancelamento agendado
       setShowConfirm(false)
     } catch {
       alert('Erro ao cancelar plano. Tente novamente.')
@@ -37,20 +35,20 @@ export function BotaoCancelarPlano({ totalLinks }: BotaoCancelarPlanoProps) {
         <div className="flex gap-3">
           <AlertCircle className="h-6 w-6 text-red-500 flex-shrink-0" />
           <div className="space-y-1">
-            <h4 className="font-bold text-red-900">Tem certeza?</h4>
-            <p className="text-sm text-red-700">
-               {temExcesso 
-                 ? `Atenção: Você tem ${totalLinks} links criados. No plano grátis o limite é 3. Você não poderá criar novos links até excluir os excedentes.` 
-                 : 'Seu plano voltará a ser o Grátis e seu limite de 3 links será restaurado.'}
+            <h4 className="font-bold text-red-900">Confirmar cancelamento?</h4>
+            <p className="text-sm text-red-700 leading-relaxed">
+              Ao confirmar, sua assinatura não será renovada no próximo ciclo. 
+              <br /><br />
+              <span className="font-bold text-red-900">Importante:</span> Você continuará com acesso total a todas as ferramentas PRO até o final do período de 30 dias já pago.
             </p>
           </div>
         </div>
         <div className="flex gap-2">
            <Button variant="ghost" className="bg-white border-red-200 text-red-500 hover:bg-red-100" onClick={handleCancelar} loading={loading}>
-              Sim, encerrar plano Pro
+              Sim, confirmar cancelamento
            </Button>
            <Button variant="secondary" onClick={() => setShowConfirm(false)}>
-              Manter meu Pro
+              Não, manter meu Pro
            </Button>
         </div>
       </div>
@@ -58,8 +56,8 @@ export function BotaoCancelarPlano({ totalLinks }: BotaoCancelarPlanoProps) {
   }
 
   return (
-    <Button variant="ghost" className="w-full text-red-500 hover:bg-red-50" onClick={() => setShowConfirm(true)}>
-       Cancelar Assinatura
+    <Button variant="ghost" className="w-full text-red-500 hover:bg-red-50 border border-red-100 mt-4 h-12 rounded-2xl" onClick={() => setShowConfirm(true)}>
+       Cancelar Assinatura PRO
     </Button>
   )
 }

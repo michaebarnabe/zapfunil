@@ -1,14 +1,19 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
-import { Link2, MessageSquare, Phone, Sparkles, ExternalLink } from 'lucide-react'
-import type { Metadata } from 'next'
+import { Link2, MessageSquare, Phone, Sparkles, ExternalLink, Globe, AlertCircle } from 'lucide-react'
+
+interface Domain {
+  id: string
+  domain: string
+  verified: boolean
+}
 
 export default function CriarLinkPage() {
   const router = useRouter()
@@ -17,10 +22,39 @@ export default function CriarLinkPage() {
     slug: '',
     numero_whatsapp: '',
     mensagem: '',
+    domain_id: '',
   })
+  const [domains, setDomains] = useState<Domain[]>([])
+  const [isPro, setIsPro] = useState(false)
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [erroGeral, setErroGeral] = useState('')
+
+  useEffect(() => {
+    carregarDados()
+  }, [])
+
+  async function carregarDados() {
+    try {
+      const [domainsRes, usuarioRes] = await Promise.all([
+        fetch('/api/domains'),
+        fetch('/api/auth/me')
+      ])
+      
+      const domainsData = await domainsRes.json()
+      const usuarioData = await usuarioRes.json()
+      
+      if (domainsData.domains) {
+        setDomains(domainsData.domains.filter((d: Domain) => d.verified))
+      }
+      
+      if (usuarioData.usuario) {
+        setIsPro(usuarioData.usuario.isPro)
+      }
+    } catch (error) {
+      console.error('Erro ao carregar dados:', error)
+    }
+  }
 
   function atualizar(campo: string, valor: string) {
     setForm((prev) => ({ ...prev, [campo]: valor }))
@@ -33,6 +67,13 @@ export default function CriarLinkPage() {
     }
   }
 
+  const defaultHost = typeof window !== 'undefined' 
+    ? window.location.host 
+    : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  
+  const selectedDomain = domains.find(d => d.id === form.domain_id)
+  const host = selectedDomain ? selectedDomain.domain : defaultHost
+  
   const previewUrl = form.numero_whatsapp && form.mensagem
     ? gerarUrlWhatsApp(form.numero_whatsapp, form.mensagem)
     : null
@@ -147,10 +188,50 @@ export default function CriarLinkPage() {
                 <div className="mt-2 flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm">
                   <span className="text-gray-500">Seu link:</span>
                     <span className="font-medium text-brand-700">
-                      {typeof window !== 'undefined' ? window.location.host : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com').replace(/^https?:\/\//, '').replace(/\/$/, '')}/<strong>{form.slug}</strong>
+                      {host}/<strong>{form.slug}</strong>
                     </span>
                 </div>
               )}
+
+            {/* Seletor de domínio personalizado */}
+            {isPro && domains.length > 0 && (
+              <div className="pt-2">
+                <label className="text-sm font-medium text-gray-700 block mb-1.5">
+                  Domínio personalizado
+                </label>
+                <select
+                  value={form.domain_id}
+                  onChange={(e) => atualizar('domain_id', e.target.value)}
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-900 hover:border-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                >
+                  <option value="">Domínio padrão (zapfunil.com)</option>
+                  {domains.map((domain) => (
+                    <option key={domain.id} value={domain.id}>
+                      {domain.domain}
+                    </option>
+                  ))}
+                </select>
+                {form.domain_id && (
+                  <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                    <Globe className="h-3 w-3" />
+                    Usando domínio personalizado
+                  </p>
+                )}
+              </div>
+            )}
+
+            {!isPro && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => router.push('/dashboard/dominios')}
+                  className="text-xs text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                >
+                  <AlertCircle className="h-3 w-3" />
+                  Use domínio personalizado (plano PRO)
+                </button>
+              </div>
+            )}
             </div>
           </CardBody>
         </Card>

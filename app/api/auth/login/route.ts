@@ -54,6 +54,7 @@ export async function POST(request: NextRequest) {
       email: usuario.email,
       nome: usuario.nome,
       plano: usuario.plano,
+      trial_expires_at: usuario.trial_expires_at,
     })
 
     return NextResponse.json({

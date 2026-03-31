@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button'
 
 interface HeaderProps {
   usuarioNome: string
+  usuarioPlano: string
 }
 
-export function DashboardHeader({ usuarioNome }: HeaderProps) {
+export function DashboardHeader({ usuarioNome, usuarioPlano }: HeaderProps) {
   const router = useRouter()
 
   async function handleLogout() {
@@ -25,7 +26,7 @@ export function DashboardHeader({ usuarioNome }: HeaderProps) {
         </div>
         <div>
           <p className="text-sm font-medium text-gray-900">{usuarioNome}</p>
-          <p className="text-xs text-gray-400">Plano Grátis</p>
+          <p className="text-xs text-brand-600 font-bold uppercase tracking-wider">{usuarioPlano}</p>
         </div>
       </div>
 

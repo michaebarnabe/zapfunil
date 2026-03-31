@@ -1,12 +1,39 @@
 import { cookies } from 'next/headers'
 
 const SESSION_COOKIE = 'zapfunil_session'
+const TRIAL_DAYS = 14
 
 export interface SessionData {
   userId: string
   email: string
   nome: string
   plano: string
+  trial_expires_at?: string | null
+  pro_expires_at?: string | null
+  cancela_ao_final?: boolean
+  isTrialActive?: boolean
+}
+
+export function isTrialValido(trialExpiresAt: string | null | undefined): boolean {
+  if (!trialExpiresAt) return false
+  const expires = new Date(trialExpiresAt)
+  const now = new Date()
+  return expires > now
+}
+
+export function getDiasRestantesTrial(trialExpiresAt: string | null | undefined): number {
+  if (!trialExpiresAt) return 0
+  const expires = new Date(trialExpiresAt)
+  const now = new Date()
+  const diffTime = expires.getTime() - now.getTime()
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  return Math.max(0, diffDays)
+}
+
+export function getTrialExpirationDate(): string {
+  const date = new Date()
+  date.setDate(date.getDate() + TRIAL_DAYS)
+  return date.toISOString()
 }
 
 /**

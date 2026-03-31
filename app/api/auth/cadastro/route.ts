@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { criarSessao } from '@/lib/auth'
+import { criarSessao, getTrialExpirationDate } from '@/lib/auth'
 import { schemaCadastro } from '@/lib/validations'
 import { createHash } from 'crypto'
 
@@ -38,13 +38,16 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cria usuário
+    // Cria usuário com trial PRO de 14 dias
+    const trialExpiresAt = getTrialExpirationDate()
     const { data: novoUsuario, error } = await supabase
       .from('usuarios')
       .insert({
         nome: nome.trim(),
         email: email.toLowerCase(),
         senha_hash: hashSenha(senha),
+        plano: 'free',
+        trial_expires_at: trialExpiresAt,
       })
       .select()
       .single()
@@ -57,12 +60,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cria sessão automaticamente
+    // Cria sessão automaticamente com trial
     await criarSessao({
       userId: novoUsuario.id,
       email: novoUsuario.email,
       nome: novoUsuario.nome,
-      plano: 'gratis',
+      plano: novoUsuario.plano,
+      trial_expires_at: novoUsuario.trial_expires_at,
     })
 
     return NextResponse.json(

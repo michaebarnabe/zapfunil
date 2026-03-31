@@ -10,21 +10,11 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = createServerSupabaseClient()
-
-    // Busca contagem de links ativos
-    const { count } = await supabase
-      .from('links')
-      .select('*', { count: 'exact', head: true })
-      .eq('usuario_id', sessao.userId)
-
-    // Se tiver mais que 3 links, retornamos um erro informativo (ou deixamos o usuário decidir)
-    // No caso, vamos permitir cancelar, mas o sistema vai bloquear a criação de novos links.
-    // O usuário sugeriu um aviso. Vamos retornar a contagem para o frontend decidir o aviso.
-
-    // Atualiza o plano no banco
+    
+    // Marcar cancelamento ao final do período (grace period)
     const { error } = await supabase
       .from('usuarios')
-      .update({ plano: 'gratis' })
+      .update({ cancela_ao_final: true })
       .eq('id', sessao.userId)
 
     if (error) {
@@ -32,15 +22,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ mensagem: 'Erro ao cancelar plano' }, { status: 500 })
     }
 
-    // Atualiza a sessão
+    // Atualiza a sessão mantendo o plano PRO mas com a flag de cancelamento
     await criarSessao({
       ...sessao,
-      plano: 'gratis'
+      cancela_ao_final: true
     })
 
     return NextResponse.json({ 
-      mensagem: 'Plano cancelado com sucesso',
-      totalLinks: count || 0
+      mensagem: 'Cancelamento agendado com sucesso. Você manterá o acesso PRO até o final do ciclo atual.'
     })
   } catch (error) {
     console.error('[POST /api/auth/cancelar]', error)

@@ -77,13 +77,13 @@ export default function CadastroPage() {
               Zap<span className="text-brand-500">Funil</span>
             </span>
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">Crie sua conta grátis</h1>
-          <p className="text-gray-500 mt-1">Comece a converter leads no WhatsApp hoje</p>
+          <h1 className="text-2xl font-bold text-gray-900">Comece seu teste grátis</h1>
+          <p className="text-gray-500 mt-1">14 dias de acesso PRO completo</p>
         </div>
 
         {/* Benefícios */}
         <div className="flex justify-center gap-4 mb-6 text-xs text-gray-500">
-          {['Grátis para começar', '3 links inclusos', 'Sem cartão'].map((b) => (
+          {['14 dias de Trial', 'Acesso PRO total', 'Sem cartão'].map((b) => (
             <span key={b} className="flex items-center gap-1">
               <CheckCircle className="h-3 w-3 text-brand-500" />
               {b}
@@ -165,7 +165,7 @@ export default function CadastroPage() {
               loading={loading}
               id="btn-cadastro"
             >
-              {loading ? 'Criando conta...' : 'Criar conta grátis'}
+              {loading ? 'Criando conta...' : 'Começar meu teste PRO'}
             </Button>
 
             <p className="text-center text-xs text-gray-400">

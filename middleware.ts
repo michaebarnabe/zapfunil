@@ -53,10 +53,32 @@ export function middleware(request: NextRequest) {
 
   // Protege rotas do dashboard
   const rotaProtegida = ROTAS_PROTEGIDAS.some((r) => pathname.startsWith(r))
-  if (rotaProtegida && !estaAutenticado) {
-    const url = new URL('/login', request.url)
-    url.searchParams.set('redirect', pathname)
-    return NextResponse.redirect(url)
+  if (rotaProtegida) {
+    if (!estaAutenticado) {
+      const url = new URL('/login', request.url)
+      url.searchParams.set('redirect', pathname)
+      return NextResponse.redirect(url)
+    }
+
+    // Se autenticado, verifica acesso Trial/PRO
+    try {
+      const decoded = Buffer.from(sessaoCookie.value, 'base64').toString('utf-8')
+      const sessao = JSON.parse(decoded)
+      
+      const isPro = sessao.plano === 'pro'
+      const trialExpiresAt = sessao.trial_expires_at
+      const isTrialValido = trialExpiresAt ? new Date(trialExpiresAt) > new Date() : false
+      
+      const temAcesso = isPro || isTrialValido
+      const isPaginaPlano = pathname === '/dashboard/plano' || pathname === '/dashboard/plano/checkout'
+
+      // Se não tem acesso e tenta acessar algo que não seja a página de upgrade
+      if (!temAcesso && !isPaginaPlano) {
+        return NextResponse.redirect(new URL('/dashboard/plano', request.url))
+      }
+    } catch (e) {
+      console.error('[Middleware] Erro ao validar trial:', e)
+    }
   }
 
   // Redireciona usuário já autenticado das páginas de auth

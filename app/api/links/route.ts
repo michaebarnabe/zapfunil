@@ -64,20 +64,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Verifica limite do plano grátis (3 links)
-    if (sessao.plano !== 'pro') {
-      const { count } = await supabase
-        .from('links')
-        .select('*', { count: 'exact', head: true })
-        .eq('usuario_id', sessao.userId)
-
-      if ((count || 0) >= 3) {
-        return NextResponse.json(
-          { mensagem: 'Você atingiu o limite de 3 links no plano gratuito. Faça upgrade para criar mais.' },
-          { status: 403 }
-        )
-      }
-    }
+    // No novo modelo Trial/PRO, quem tem acesso ao dashboard pode criar links ilimitados.
+    // O bloqueio de acesso global é feito pelo middleware.
 
     // Cria link
     const { data: novoLink, error } = await supabase

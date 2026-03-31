@@ -149,6 +149,9 @@ export type Database = {
           plano: string
           senha_hash: string
           stripe_customer_id: string | null
+          trial_expires_at: string | null
+          pro_expires_at: string | null
+          cancela_ao_final: boolean | null
         }
         Insert: {
           data_criacao?: string
@@ -158,6 +161,9 @@ export type Database = {
           plano?: string
           senha_hash: string
           stripe_customer_id?: string | null
+          trial_expires_at?: string | null
+          pro_expires_at?: string | null
+          cancela_ao_final?: boolean | null
         }
         Update: {
           data_criacao?: string
@@ -167,6 +173,9 @@ export type Database = {
           plano?: string
           senha_hash?: string
           stripe_customer_id?: string | null
+          trial_expires_at?: string | null
+          pro_expires_at?: string | null
+          cancela_ao_final?: boolean | null
         }
         Relationships: []
       }

@@ -57,7 +57,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up delay-200 opacity-0 fill-mode-forwards">
                 <Link href="/cadastro">
                   <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg shadow-xl shadow-brand-500/20 hover:scale-105 transition-transform">
-                    Começar agora grátis
+                    Começar teste PRO grátis
                     <ArrowRight className="h-5 w-5" />
                   </Button>
                 </Link>
@@ -69,8 +69,8 @@ export default function HomePage() {
               </div>
 
               <div className="mt-8 flex items-center justify-center gap-6 text-xs text-gray-400 animate-fade-in delay-500 opacity-0 fill-mode-forwards">
-                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Grátis para sempre</span>
-                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Setup instantâneo</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> 14 dias de Trial</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Acesso PRO Total</span>
                 <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Sem cartão</span>
               </div>
             </div>
@@ -253,54 +253,38 @@ export default function HomePage() {
               <p className="text-xl text-gray-500 max-w-2xl mx-auto leading-relaxed">Assine o plano ideal para a sua estrutura atual e evolua com a gente.</p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-5xl mx-auto">
-              {/* Plano Grátis */}
-              <div className="rounded-[2.5rem] border border-gray-200 bg-white p-12 shadow-sm hover:shadow-lg transition-all animate-slide-up delay-100 opacity-0 fill-mode-forwards">
-                <div className="mb-8">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Plano Grátis</h3>
-                  <p className="text-gray-500">Para começar a validação</p>
-                </div>
-                <div className="text-5xl font-black text-gray-900 mb-8 tracking-tighter">R$ 0<span className="text-lg font-medium text-gray-400">/mês</span></div>
-                <ul className="space-y-4 mb-10">
-                  {['3 links ativos', '500 cliques/mês', 'QR Code padrão ZapFunil', 'Estatísticas de origem básicas'].map(f => (
-                    <li key={f} className="flex items-center gap-3 text-gray-600">
-                      <div className="h-5 w-5 rounded-full bg-brand-50 flex items-center justify-center">
-                        <CheckCircle className="h-4 w-4 text-brand-500" />
-                      </div>
-                      <span className="font-medium text-sm md:text-base">{f}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/cadastro" className="block">
-                  <Button variant="ghost" className="w-full h-14 text-lg font-bold border-gray-200 hover:bg-gray-50">Começar grátis</Button>
-                </Link>
-              </div>
-
-              {/* Plano Pro */}
-              <div className="rounded-[2.5rem] border-4 border-brand-500 bg-white p-12 relative shadow-2xl shadow-brand-500/20 transform md:scale-105 active:scale-100 transition-all animate-slide-up delay-200 opacity-0 fill-mode-forwards">
+            <div className="max-w-2xl mx-auto">
+              {/* Plano Pro Unico */}
+              <div className="rounded-[2.5rem] border-4 border-brand-500 bg-white p-12 relative shadow-2xl shadow-brand-500/20 transform hover:scale-[1.02] transition-all animate-slide-up delay-200 opacity-0 fill-mode-forwards">
                 <div className="absolute -top-6 left-1/2 -translate-x-1/2">
                   <span className="inline-flex items-center rounded-full bg-brand-500 px-6 py-2 text-sm font-black uppercase tracking-widest text-white shadow-xl">
-                    FOCO EM VENDAS
+                    OFERTA VITALÍCIA
                   </span>
                 </div>
-                <div className="mb-8">
-                  <h3 className="text-2xl font-bold text-gray-900 mb-2">Plano Pro</h3>
+                <div className="mb-8 text-center">
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">ZapFunil PRO</h3>
                   <p className="text-gray-500">Links ilimitados e sem barreiras</p>
                 </div>
-                <div className="text-5xl font-black text-gray-900 mb-8 tracking-tighter">R$ 29<span className="text-lg font-medium text-gray-400">/mês</span></div>
-                <ul className="space-y-4 mb-10">
-                  {['Links ilimitados', 'Cliques ilimitados', 'QR Code personalizado', 'Analytics de origem avançado', 'Suporte VIP via WhatsApp', 'Relatórios para clientes'].map(f => (
+                <div className="text-center mb-8">
+                  <div className="text-sm text-gray-400 line-through">R$ 59,90</div>
+                  <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 39,90<span className="text-lg font-medium text-gray-400">/mês</span></div>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+                  {['Links ilimitados', 'Cliques ilimitados', 'QR Code personalizado', 'Analytics de origem', 'Suporte WhatsApp', 'Relatórios p/ clientes', 'Domínio Próprio', 'Pixels de Rastreio'].map(f => (
                     <li key={f} className="flex items-center gap-3 text-gray-900">
-                      <div className="h-5 w-5 rounded-full bg-brand-500 flex items-center justify-center">
+                      <div className="h-5 w-5 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0">
                         <CheckCircle className="h-4 w-4 text-white" />
                       </div>
-                      <span className="font-bold text-sm md:text-base">{f}</span>
+                      <span className="font-bold text-sm">{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block">
-                  <Button className="w-full h-14 text-lg font-black shadow-lg shadow-brand-500/30">Assinar agora o Pro</Button>
+                  <Button className="w-full h-16 text-xl font-black shadow-lg shadow-brand-500/30">
+                    Começar Teste PRO Grátis
+                  </Button>
                 </Link>
+                <p className="text-center mt-4 text-xs text-gray-400 italic">Trial de 14 dias inclusos. Cancele quando quiser.</p>
               </div>
             </div>
           </div>
@@ -320,7 +304,7 @@ export default function HomePage() {
             </p>
             <Link href="/cadastro">
               <Button variant="secondary" size="lg" className="h-16 px-10 text-xl font-black shadow-2xl">
-                Criar minha conta grátis
+                Iniciar Teste PRO Grátis
                 <ArrowRight className="h-6 w-6 ml-2" />
               </Button>
             </Link>
