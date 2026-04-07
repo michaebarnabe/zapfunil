@@ -7,7 +7,7 @@ import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
-import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle } from 'lucide-react'
+import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, Zap } from 'lucide-react'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -25,6 +25,8 @@ export default function EditarLinkPage({ params }: PageProps) {
     numero_whatsapp: '',
     mensagem: '',
     categoria: '',
+    pixel_meta_id: '',
+    pixel_google_id: '',
   })
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -44,6 +46,8 @@ export default function EditarLinkPage({ params }: PageProps) {
           numero_whatsapp: data.numero_whatsapp,
           mensagem: data.mensagem,
           categoria: data.categoria || '',
+          pixel_meta_id: data.pixel_meta_id || '',
+          pixel_google_id: data.pixel_google_id || '',
         })
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
@@ -240,6 +244,36 @@ export default function EditarLinkPage({ params }: PageProps) {
               onChange={(e) => atualizar('mensagem', e.target.value)}
               error={erros.mensagem}
               rows={4}
+            />
+          </CardBody>
+        </Card>
+
+        {/* Pixel de Rastreamento */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-amber-500" />
+              <h2 className="font-semibold text-gray-900">Pixels de Rastreamento</h2>
+              <span className="ml-auto text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-600 px-2 py-0.5 rounded-full uppercase tracking-tight">Opcional</span>
+            </div>
+          </CardHeader>
+          <CardBody className="space-y-4">
+            <p className="text-xs text-gray-400">Cole seus IDs de pixel para disparar eventos de conversão antes de abrir o WhatsApp. Ideal para otimizar campanhas de tráfego pago.</p>
+            <Input
+              id="pixel-meta"
+              label="Pixel do Meta (Facebook/Instagram)"
+              placeholder="Ex: 1234567890123456"
+              value={form.pixel_meta_id}
+              onChange={(e) => atualizar('pixel_meta_id', e.target.value)}
+              hint="Apenas o ID numérico do Pixel, encontrado no Gerenciador de Eventos"
+            />
+            <Input
+              id="pixel-google"
+              label="Tag do Google Ads (Conversion ID)"
+              placeholder="Ex: AW-1234567890"
+              value={form.pixel_google_id}
+              onChange={(e) => atualizar('pixel_google_id', e.target.value)}
+              hint="Encontrado no código de conversão: gtag('config', 'AW-XXXXXXXXXX')"
             />
           </CardBody>
         </Card>
