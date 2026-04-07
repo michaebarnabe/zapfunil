@@ -180,23 +180,25 @@ export default async function DashboardPage() {
         ) : (
           <div className="divide-y divide-gray-50">
             {links.slice(0, 5).map((link) => (
-              <div key={link.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50/50 transition-colors">
+              <div key={link.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-gray-50/50 transition-colors gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-9 w-9 rounded-lg bg-brand-50 flex items-center justify-center flex-shrink-0">
                     <Link2 className="h-4 w-4 text-brand-500" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{link.nome_link}</p>
-                    <p className="text-xs text-gray-400">{new URL(gerarUrlZapFunil(link.slug)).host}/<span className="text-brand-600">{link.slug}</span></p>
+                    <p className="text-sm font-bold text-gray-900 truncate">{link.nome_link}</p>
+                    <p className="text-xs text-gray-400 truncate break-all">
+                      {new URL(gerarUrlZapFunil(link.slug)).host}/<span className="text-brand-600">{link.slug}</span>
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-gray-900">{(link as any).cliques?.[0]?.count || 0}</p>
-                    <p className="text-xs text-gray-400">cliques</p>
+                <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0 w-full sm:w-auto">
+                  <div className="text-left sm:text-right">
+                    <p className="text-sm font-bold text-gray-900">{(link as any).cliques?.[0]?.count || 0}</p>
+                    <p className="text-[10px] text-gray-400 uppercase tracking-wider">cliques</p>
                   </div>
                   <Link href={`/dashboard/links/${link.id}`}>
-                    <Button size="sm" variant="ghost" className="text-xs">Ver Detalhes</Button>
+                    <Button size="sm" variant="ghost" className="text-xs font-semibold h-8">Ver Detalhes</Button>
                   </Link>
                 </div>
               </div>

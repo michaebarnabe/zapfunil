@@ -68,41 +68,42 @@ export default async function LinksPage() {
             const totalCliques = (link as any).cliques?.[0]?.count || 0
 
             return (
-              <Card key={link.id} className="hover:shadow-md transition-shadow">
-                <CardBody className="flex items-center gap-4">
-                  {/* Ícone */}
-                  <div className="h-12 w-12 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
-                    <Link2 className="h-6 w-6 text-brand-500" />
-                  </div>
-
-                  {/* Info */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <h3 className="font-semibold text-gray-900 truncate">{link.nome_link}</h3>
-                      <span className={`badge-${link.ativo ? 'ativo' : 'inativo'}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-green-500' : 'bg-gray-400'}`}></span>
-                        {link.ativo ? 'Ativo' : 'Inativo'}
-                      </span>
+              <Card key={link.id} className="hover:shadow-md transition-shadow overflow-hidden">
+                <CardBody className="flex flex-col sm:flex-row items-start sm:items-center gap-4 py-4 sm:py-5">
+                  {/* Ícone e Info Principal */}
+                  <div className="flex items-center gap-3 flex-1 min-w-0 w-full">
+                    <div className="h-12 w-12 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
+                      <Link2 className="h-6 w-6 text-brand-500" />
                     </div>
-                    <p className="text-sm text-gray-400 truncate">
-                      {new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span>
-                    </p>
-                    <p className="text-xs text-gray-300 mt-0.5">{formatarData(link.data_criacao)}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                        <h3 className="font-bold text-gray-900 truncate">{link.nome_link}</h3>
+                        <span className={`badge-${link.ativo ? 'ativo' : 'inativo'}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                          {link.ativo ? 'Ativo' : 'Inativo'}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-500 truncate break-all">
+                        {new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span>
+                      </p>
+                      <p className="text-[10px] text-gray-400 mt-1 uppercase font-medium tracking-wider">
+                        Criado em {formatarData(link.data_criacao)}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Cliques */}
-                  <div className="text-center flex-shrink-0 px-4">
-                    <div className="flex items-center gap-1.5 text-gray-900">
+                  {/* Cliques e Ações (Separados no mobile para melhor encaixe) */}
+                  <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-gray-50">
+                    <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 bg-gray-50 rounded-lg">
                       <MousePointerClick className="h-4 w-4 text-brand-500" />
-                      <span className="text-xl font-bold">{totalCliques}</span>
+                      <div className="flex flex-col sm:items-center">
+                        <span className="text-lg font-bold text-gray-900 leading-none">{totalCliques}</span>
+                        <span className="text-[9px] text-gray-400 uppercase tracking-tighter">cliques</span>
+                      </div>
                     </div>
-                    <p className="text-xs text-gray-400">cliques</p>
-                  </div>
 
-                  {/* Ações */}
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <Link href={`/dashboard/links/${link.id}`}>
-                      <Button size="sm" variant="secondary" id={`btn-ver-link-${link.id}`}>
+                    <Link href={`/dashboard/links/${link.id}`} className="flex-shrink-0">
+                      <Button size="sm" variant="secondary" className="text-xs h-9" id={`btn-ver-link-${link.id}`}>
                         Ver detalhes
                       </Button>
                     </Link>
