@@ -103,8 +103,17 @@ export async function GET(
     if (err) console.error('[SLUG] Erro ao registrar clique:', err)
   })()
 
-  // Gera URL do WhatsApp com mensagem pré-preenchida
-  const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
+  // ─── Redirect ─────────────────────────────────────────────────────
+  // Se o link tem pixel configurado, passa pela página intersticial
+  // que dispara os eventos de conversão antes de abrir o WhatsApp
+  const linkAny = link as any
+  const temPixel = linkAny.pixel_meta_id || linkAny.pixel_google_id
+  if (temPixel) {
+    const intersticialUrl = new URL(`/r/${slug}`, request.url)
+    return NextResponse.redirect(intersticialUrl, { status: 302 })
+  }
 
+  // Sem pixel: redirecionamento direto para máxima velocidade
+  const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   return NextResponse.redirect(whatsappUrl, { status: 302 })
 }
