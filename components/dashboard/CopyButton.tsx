@@ -7,9 +7,10 @@ import { Copy, Check } from 'lucide-react'
 interface CopyButtonProps {
   text: string
   id?: string
+  className?: string
 }
 
-export function CopyButton({ text, id }: CopyButtonProps) {
+export function CopyButton({ text, id, className }: CopyButtonProps) {
   const [copiado, setCopiado] = useState(false)
 
   async function copiar() {
@@ -23,6 +24,7 @@ export function CopyButton({ text, id }: CopyButtonProps) {
       size="sm"
       variant={copiado ? 'primary' : 'secondary'}
       onClick={copiar}
+      className={className}
       id={id}
     >
       {copiado ? (
