@@ -61,25 +61,47 @@ export async function GET(
   const scoreResult     = calcularScore({ deviceType: device_type, cliquesIpCount: 1 })
   const intention_score = scoreResult.score
 
-  // Fire-and-forget: não bloqueia o redirecionamento
-  supabase
-    .from('cliques')
-    .insert({
-      link_id: link.id,
-      referrer,
-      ip,
-      user_agent: userAgent,
-      device_type,
-      intention_score,
-      utm_source,
-      utm_medium,
-      utm_campaign,
-      utm_content,
-      utm_term
-    })
-    .then(({ error: err }) => {
-      if (err) console.error('[SLUG] Erro ao registrar clique:', err)
-    })
+  // ─── Analytics Geo-IP (Opcional) ──────────────────────────────────
+  const buscarLocalizacao = async (userIp: string | null) => {
+    try {
+      if (!userIp || userIp === '::1' || userIp === '127.0.0.1' || userIp.startsWith('192.168.')) {
+        return { cidade: 'Desenvolvimento', estado: 'Local' }
+      }
+      const res = await fetch(`http://ip-api.com/json/${userIp}?fields=status,city,regionName`)
+      const data = await res.json()
+      if (data.status === 'success') {
+        return { cidade: data.city, estado: data.regionName }
+      }
+    } catch (e) {
+      console.error('[GEOLOCALIZACAO] Erro:', e)
+    }
+    return { cidade: null, estado: null }
+  }
+
+  // Fire-and-forget: registra o clique e a localização
+  (async () => {
+    const loc = await buscarLocalizacao(ip)
+    
+    const { error: err } = await supabase
+      .from('cliques')
+      .insert({
+        link_id: link.id,
+        referrer,
+        ip,
+        user_agent: userAgent,
+        device_type,
+        intention_score,
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        utm_content,
+        utm_term,
+        cidade: loc.cidade,
+        estado: loc.estado
+      })
+    
+    if (err) console.error('[SLUG] Erro ao registrar clique:', err)
+  })()
 
   // Gera URL do WhatsApp com mensagem pré-preenchida
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)

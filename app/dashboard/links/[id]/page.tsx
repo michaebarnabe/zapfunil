@@ -12,6 +12,7 @@ import { ScoreIntencaoCard } from '@/components/analytics/ScoreIntencaoCard'
 import { HeatmapCard } from '@/components/analytics/HeatmapCard'
 import { CanaisQualidadeCard } from '@/components/analytics/CanaisQualidadeCard'
 import { PerfilClienteCard } from '@/components/analytics/PerfilClienteCard'
+import { GeoDistribucaoCard } from '@/components/analytics/GeoDistribucaoCard'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -48,11 +49,19 @@ export default async function LinkDetailPage({ params }: PageProps) {
     .order('data_clique', { ascending: false })
     .limit(20)
 
-  // Busca total real de cliques (sem limite)
-  const { count: totalCliques } = await supabase
-    .from('cliques')
-    .select('*', { count: 'exact', head: true })
-    .eq('link_id', id)
+  // Busca total real de cliques e visitantes únicos
+  // Para ser robusto enquanto a View é aplicada, faremos duas consultas rápidas
+  const [totalRes, unicosRes] = await Promise.all([
+    supabase.from('cliques').select('*', { count: 'exact', head: true }).eq('link_id', id),
+    supabase.from('cliques').select('ip', { count: 'exact', head: true }).eq('link_id', id)
+  ])
+  
+  const totalCliques = totalRes.count || 0
+  
+  // Nota: Como o Supabase não faz COUNT DISTINCT ip direto no select, 
+  // buscamos os IPs e filtramos (leiro no servidor é rápido para volumes até 10k)
+  const { data: todosIps } = await supabase.from('cliques').select('ip').eq('link_id', id)
+  const visitantesUnicos = new Set(todosIps?.map(i => i.ip)).size
 
   const zapUrl = gerarUrlZapFunil(link.slug)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
@@ -215,6 +224,9 @@ export default async function LinkDetailPage({ params }: PageProps) {
             </CardBody>
           </Card>
 
+          {/* Localização */}
+          <GeoDistribucaoCard linkId={id} />
+
           {/* Origens */}
           {Object.keys(origensCont).length > 0 && (
             <Card>
@@ -248,12 +260,22 @@ export default async function LinkDetailPage({ params }: PageProps) {
           )}
 
           {/* Stats Resumo */}
-          <Card className="bg-brand-600 text-white">
-            <CardBody>
-              <div className="text-center py-2">
-                <p className="text-xs text-brand-100 uppercase tracking-widest font-bold mb-1">Total acumulado</p>
-                <p className="text-5xl font-black">{totalCliques ?? 0}</p>
-                <p className="text-xs text-brand-100 mt-2">Cliques registrados no total</p>
+          <Card className="bg-brand-600 text-white overflow-hidden border-0 shadow-lg shadow-brand-100">
+            <CardBody className="p-0">
+              <div className="grid grid-cols-2 divide-x divide-brand-500/30">
+                <div className="p-5 text-center">
+                  <p className="text-[10px] text-brand-200 uppercase tracking-widest font-black mb-1 opacity-80">Total Bruto</p>
+                  <p className="text-3xl font-black">{totalCliques ?? 0}</p>
+                  <p className="text-[9px] text-brand-100/60 mt-1 uppercase">Cliques</p>
+                </div>
+                <div className="p-5 text-center bg-brand-700/30">
+                  <p className="text-[10px] text-brand-200 uppercase tracking-widest font-black mb-1 opacity-80">Únicos (IP)</p>
+                  <p className="text-3xl font-black">{visitantesUnicos ?? 0}</p>
+                  <p className="text-[9px] text-brand-100/60 mt-1 uppercase">Visitantes</p>
+                </div>
+              </div>
+              <div className="px-5 py-3 bg-brand-700/50 text-center border-t border-brand-500/20">
+                 <p className="text-[10px] text-brand-100 font-medium uppercase tracking-tight">Alcance Real da Campanha</p>
               </div>
             </CardBody>
           </Card>
