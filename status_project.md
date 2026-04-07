@@ -16,7 +16,7 @@ Este documento serve como a fonte da verdade para o estado atual do desenvolvime
 - [x] **Dashboard de Links:** Listagem, criação e edição de links rastreáveis.
 - [x] **Autenticação SaaS:** Login/Cadastro via Supabase Auth (Magic Links e Senha).
 - [x] **QR Codes:** Geração automática de QR Codes rastreáveis para cada link.
-- [x] **Domínio Personalizado (PRO):** Configure seu próprio domínio (ex: link.suaempresa.com) via CNAME. Inclui tutorial passo a passo e suporte especializado. Limite de 5 domínios por usuário PRO.
+- [ ] **Domínio Personalizado (PRO):** [PAUSADO] Configuração de domínio próprio via CNAME. Funcionalidade oculta temporariamente para simplificação do MVP.
 
 ---
 

@@ -1,122 +1,67 @@
 # ⚡ ZapFunil
 
-**ZapFunil** é um SaaS de criação e rastreamento de links inteligentes para WhatsApp. Crie links personalizados, adicione múltiplos números com distribuição automática de contatos (funil), e acompanhe as estatísticas de cliques em tempo real.
+**ZapFunil** não é apenas um encurtador de links; é uma plataforma de **Analytics Intelligence** para WhatsApp. Transformamos cliques em dados acionáveis, ajudando empresas a entenderem o comportamento, a intenção e a qualidade do tráfego que chega ao seu time de vendas.
 
 ---
 
-## 🚀 Funcionalidades
+## 🚀 Funcionalidades Geniais
 
-- **Links inteligentes** — Crie links de WhatsApp com slug personalizado
-- **Múltiplos números** — Distribua os contatos entre vários números automaticamente
-- **QR Code** — QR Code gerado automaticamente para cada link
-- **Estatísticas** — Rastreamento de cliques com origem, data e gráficos
-- **Plano Gratuito / PRO** — Limite de 3 links no plano gratuito; links ilimitados no PRO
-- **Dashboard completo** — Interface moderna para gerenciar todos os links
+### 🧠 Analytics Intelligence
+Nossa inteligência transforma dados brutos em insights estratégicos:
+- **Intention Score (0-100)**: Algoritmo próprio que mede a qualidade do lead baseado em comportamento, dispositivo e recorrência.
+- **Heatmap 24/7**: Visualize os picos de tráfego por dia e hora para otimizar suas campanhas.
+- **Ranking de Canais**: Identificação precisa da origem do tráfego (Direct, Social, Search).
+- **Perfil do Cliente (ICP)**: Resumo automático do perfil técnico e comportamental dos seus usuários.
+
+### 🔗 Gestão de Links & Performance
+- **Redirecionamento Inteligente**: Links ultra-rápidos com slugs personalizados.
+- **Múltiplos Destinos**: (Roadmap) Distribuição de leads entre membros da equipe.
+- **QR Codes Inteligentes**: Gerados automaticamente com rastreio de origem.
+- **Custom Domains (PRO)**: Use o seu próprio domínio (ex: `link.suaempresa.com.br`) via configuração CNAME/TXT ou Cloudflare.
 
 ---
 
-## 🛠️ Tech Stack
+## 💰 Modelo SaaS (Trial/PRO)
+
+O ZapFunil opera em um sistema de assinatura simplificado:
+- **Trial PRO (3 dias)**: Acesso total a todas as ferramentas de inteligência logo no cadastro.
+- **Plano Único PRO**: Links ilimitados, domínios customizados e analytics avançado por um preço fixo.
+- **Grace Period**: Se você cancelar, mantém o acesso até o último dia da sua renovação atual.
+
+---
+
+## 🛠️ Stack Tecnológica
 
 | Camada | Tecnologia |
 |--------|-----------|
-| **Frontend** | [Next.js 14](https://nextjs.org) (App Router) + TypeScript |
-| **Estilização** | Tailwind CSS |
-| **Banco de dados** | [Supabase](https://supabase.com) (PostgreSQL) |
-| **Autenticação** | Supabase Auth (Magic Link / Email) |
-| **Deploy** | [Vercel](https://vercel.com) |
+| **Frontend** | [Next.js 15](https://nextjs.org) + [React 19](https://react.dev) |
+| **Estilização** | Tailwind CSS + Lucide Icons |
+| **Banco de Dados** | [Supabase](https://supabase.com) (PostgreSQL) |
+| **Autenticação** | Supabase Auth (Email & Senha / Magic Links) |
+| **Infraestrutura** | Vercel (Edge Functions) |
 
 ---
 
-## 📁 Estrutura do Projeto
+## 🗺️ Roadmap de Evolução
 
-```
-zapfunil/
-├── app/
-│   ├── (auth)/          # Páginas de login/cadastro
-│   ├── dashboard/       # Área logada
-│   │   ├── links/       # CRUD de links
-│   │   ├── estatisticas/# Análise de cliques
-│   │   └── plano/       # Gerenciamento de assinatura
-│   ├── [slug]/          # Rota pública de redirecionamento
-│   └── api/             # API Routes (Next.js)
-├── components/
-│   ├── ui/              # Componentes base (Button, Card, Input...)
-│   └── dashboard/       # Componentes específicos do dashboard
-├── lib/
-│   ├── auth.ts          # Helpers de autenticação
-│   ├── supabase.ts      # Cliente Supabase (server/client)
-│   └── utils.ts         # Utilitários gerais
-└── supabase/
-    └── schema.sql       # Schema completo do banco de dados
-```
+- [x] **Algoritmo de Score de Intenção**
+- [x] **Dashboard de Analytics Visual (Heatmap/ICP)**
+- [ ] **Integração Cloudflare Workers**: Proxy ultra-rápido para domínios de clientes.
+- [ ] **A/B Testing**: Teste diferentes mensagens para o mesmo slug.
+- [ ] **WhatsApp Contextual**: Iniciar conversas com o score do lead já visível.
+- [ ] **Pixels de Retargeting**: Integração nativa com Facebook e Google Pixels.
 
 ---
 
-## ⚙️ Como rodar localmente
+## ⚙️ Como Começar (Desenvolvimento)
 
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/michaebarnabe/zapfunil.git
-cd zapfunil
-```
-
-### 2. Instale as dependências
-
-```bash
-npm install
-```
-
-### 3. Configure as variáveis de ambiente
-
-Copie o arquivo de exemplo e preencha com suas credenciais do Supabase:
-
-```bash
-cp .env.example .env.local
-```
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://seu-projeto.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=sua-anon-key
-SUPABASE_SERVICE_ROLE_KEY=sua-service-role-key
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-### 4. Configure o banco de dados
-
-Execute o script em `supabase/schema.sql` no Editor SQL do seu projeto Supabase.
-
-### 5. Inicie o servidor de desenvolvimento
-
-```bash
-npm run dev
-```
-
-Acesse: [http://localhost:3000](http://localhost:3000)
-
----
-
-## 🌐 Deploy (Vercel)
-
-1. Importe o repositório no [Vercel](https://vercel.com/new)
-2. Configure as variáveis de ambiente (as mesmas do `.env.local`)
-3. Faça o deploy — o Vercel detecta Next.js automaticamente
-
----
-
-## 📊 Banco de Dados
-
-O schema possui as seguintes tabelas principais:
-
-- **`usuarios`** — Perfis dos usuários com plano (grátis/pro)
-- **`links`** — Links criados pelos usuários com slug e configurações
-- **`numeros`** — Números de WhatsApp associados a cada link
-- **`cliques`** — Registro de cada clique com metadados (IP, referrer, data)
-
-Consulte [`supabase/schema.sql`](./supabase/schema.sql) para o schema completo com RLS policies.
+1. **Instale as dependências**: `npm install`
+2. **Configure o `.env.local`**: Use o `.env.example` como base.
+3. **Configure o Supabase**: Execute as migrações SQL em `supabase/schema.sql`.
+4. **Rode o projeto**: `npm run dev`
 
 ---
 
 ## 📄 Licença
 
-MIT © [Michae Barnabé](https://github.com/michaebarnabe)
+MIT © [Michael Barnabé](https://github.com/michaebarnabe)
