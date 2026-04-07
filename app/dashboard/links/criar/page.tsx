@@ -8,6 +8,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
 import { Link2, MessageSquare, Phone, Sparkles, ExternalLink, Globe, AlertCircle, Zap } from 'lucide-react'
+import { PixelHelper } from '@/components/analytics/PixelHelper'
 
 interface Domain {
   id: string
@@ -317,6 +318,8 @@ export default function CriarLinkPage() {
               onChange={(e) => atualizar('pixel_meta_id', e.target.value)}
               hint="Apenas o ID numérico do Pixel, encontrado no Gerenciador de Eventos"
             />
+            <PixelHelper idValue={form.pixel_meta_id} type="meta" />
+            
             <Input
               id="pixel-google"
               label="Tag do Google Ads (Conversion ID)"
@@ -325,6 +328,7 @@ export default function CriarLinkPage() {
               onChange={(e) => atualizar('pixel_google_id', e.target.value)}
               hint="Encontrado no código de conversão: gtag('config', 'AW-XXXXXXXXXX')"
             />
+            <PixelHelper idValue={form.pixel_google_id} type="google" />
           </CardBody>
         </Card>
 
