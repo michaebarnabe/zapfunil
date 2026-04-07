@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria } = resultado.data
     const supabase = createServerSupabaseClient()
 
     // Verifica slug único
@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
         nome_link,
         numero_whatsapp: formatarNumeroWhatsApp(numero_whatsapp),
         mensagem,
+        categoria,
         ativo: true,
       })
       .select()

@@ -23,6 +23,7 @@ export default function CriarLinkPage() {
     numero_whatsapp: '',
     mensagem: '',
     domain_id: '',
+    categoria: '',
   })
   const [domains, setDomains] = useState<Domain[]>([])
   const [isPro, setIsPro] = useState(false)
@@ -194,6 +195,19 @@ export default function CriarLinkPage() {
               )}
 
               {/* Seletor de domínio removido temporariamente */}
+            </div>
+
+            {/* Categoria */}
+            <div className="pt-2">
+              <Input
+                id="categoria"
+                label="Categoria / Tag"
+                placeholder="Ex: Campanhas de Janeiro, Produto A, Lançamento"
+                value={form.categoria}
+                onChange={(e) => atualizar('categoria', e.target.value)}
+                error={erros.categoria}
+                hint="Use para agrupar e organizar seus links no dashboard"
+              />
             </div>
           </CardBody>
         </Card>

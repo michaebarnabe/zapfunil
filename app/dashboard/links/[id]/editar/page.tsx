@@ -24,6 +24,7 @@ export default function EditarLinkPage({ params }: PageProps) {
     slug: '',
     numero_whatsapp: '',
     mensagem: '',
+    categoria: '',
   })
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -42,6 +43,7 @@ export default function EditarLinkPage({ params }: PageProps) {
           slug: data.slug,
           numero_whatsapp: data.numero_whatsapp,
           mensagem: data.mensagem,
+          categoria: data.categoria || '',
         })
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
@@ -149,7 +151,6 @@ export default function EditarLinkPage({ params }: PageProps) {
             {erroGeral}
           </div>
         )}
-
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -175,7 +176,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                     value={form.slug}
                     onChange={(e) => atualizar('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                     error={erros.slug}
-                    hint={`Seu link será: ${(process.env.NEXT_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, '')}/${form.slug}`}
+                    hint={`Seu link será: ${(process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '')}/${form.slug}`}
                   />
                 </div>
                 <Button 
@@ -192,6 +193,27 @@ export default function EditarLinkPage({ params }: PageProps) {
                 </Button>
               </div>
             </div>
+          </CardBody>
+        </Card>
+
+        {/* Categoria */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-brand-500" />
+              <h2 className="font-semibold text-gray-900">Organização</h2>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <Input
+              id="categoria"
+              label="Categoria / Tag"
+              placeholder="Ex: Campanhas de Janeiro, Produto A, Lançamento"
+              value={form.categoria}
+              onChange={(e) => atualizar('categoria', e.target.value)}
+              error={erros.categoria}
+              hint="Use para agrupar e organizar seus links no dashboard"
+            />
           </CardBody>
         </Card>
 

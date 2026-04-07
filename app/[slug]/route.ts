@@ -41,14 +41,15 @@ export async function GET(
   }
 
   // ─── Dados do clique ─────────────────────────────────────────────
-  const realReferrer = request.headers.get('referer') || null
+  const referrer = request.headers.get('referer') || null
   const searchParams = request.nextUrl.searchParams
-  const utmSource = searchParams.get('utm_source') || searchParams.get('src')
-
-  let referrer = realReferrer
-  if (utmSource) {
-    referrer = `internal:${utmSource.toLowerCase()}`
-  }
+  
+  // Captura UTMs
+  const utm_source   = searchParams.get('utm_source') || searchParams.get('src')
+  const utm_medium   = searchParams.get('utm_medium')
+  const utm_campaign = searchParams.get('utm_campaign')
+  const utm_content  = searchParams.get('utm_content')
+  const utm_term     = searchParams.get('utm_term')
 
   const ip        = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
                     request.headers.get('x-real-ip') ||
@@ -56,7 +57,6 @@ export async function GET(
   const userAgent = request.headers.get('user-agent') || null
 
   // ─── Analytics Intelligence ──────────────────────────────────────
-  // cliquesIpCount = 1 por padrão; score mais preciso pode ser recalculado offline
   const device_type     = detectarDevice(userAgent)
   const scoreResult     = calcularScore({ deviceType: device_type, cliquesIpCount: 1 })
   const intention_score = scoreResult.score
@@ -71,6 +71,11 @@ export async function GET(
       user_agent: userAgent,
       device_type,
       intention_score,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      utm_content,
+      utm_term
     })
     .then(({ error: err }) => {
       if (err) console.error('[SLUG] Erro ao registrar clique:', err)

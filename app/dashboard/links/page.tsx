@@ -82,6 +82,11 @@ export default async function LinksPage() {
                           <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-green-500' : 'bg-gray-400'}`}></span>
                           {link.ativo ? 'Ativo' : 'Inativo'}
                         </span>
+                        {(link as any).categoria && (
+                          <span className="px-2 py-0.5 rounded-md bg-brand-50 border border-brand-100 text-[10px] font-bold text-brand-700 uppercase tracking-tighter">
+                            {(link as any).categoria}
+                          </span>
+                        )}
                       </div>
                       <p className="text-sm text-gray-500 truncate break-all">
                         {new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span>
