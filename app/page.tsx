@@ -50,7 +50,7 @@ export default function HomePage() {
 
               {/* Subtítulo */}
               <p className="text-xl md:text-2xl text-gray-500 mb-10 max-w-3xl mx-auto animate-slide-up delay-100 opacity-0 fill-mode-forwards leading-relaxed">
-                Crie links personalizados de WhatsApp com mensagens estratégicas, rastreie de onde vêm seus clientes (Instagram, Facebook, Google) e venda muito mais.
+                Pare de jogar dinheiro no escuro. Saiba exatamente qual anúncio traz lucro no seu WhatsApp e tenha as métricas necessárias para fechar mais vendas.
               </p>
 
               {/* CTA Buttons */}
@@ -270,7 +270,7 @@ export default function HomePage() {
                   <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 39,90<span className="text-lg font-medium text-gray-400">/mês</span></div>
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-                  {['Links ilimitados', 'Cliques ilimitados', 'QR Code personalizado', 'Analytics de origem', 'Suporte WhatsApp', 'Relatórios p/ clientes', 'Domínio Próprio', 'Pixels de Rastreio'].map(f => (
+                  {['Links ilimitados', 'Cliques ilimitados', 'QR Code personalizado', 'Analytics de origem', 'Suporte WhatsApp', 'Relatórios p/ clientes', 'Pixels de Rastreio'].map(f => (
                     <li key={f} className="flex items-center gap-3 text-gray-900">
                       <div className="h-5 w-5 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0">
                         <CheckCircle className="h-4 w-4 text-white" />

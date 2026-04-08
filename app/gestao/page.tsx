@@ -1,0 +1,532 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { 
+  Users, 
+  Zap, 
+  Clock, 
+  Search, 
+  Calendar, 
+  MoreVertical, 
+  ExternalLink,
+  ShieldCheck,
+  AlertTriangle,
+  ArrowRight,
+  Settings
+} from 'lucide-react'
+import Link from 'next/link'
+import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
+
+interface Cliente {
+  id: string
+  nome: string
+  email: string
+  telefone: string
+  role: string
+  data_criacao: string
+  plano: string
+  plano_expiracao?: string
+}
+
+export default function GestaoPage() {
+  const [loading, setLoading] = useState(true)
+  const [abaAtiva, setAbaAtiva] = useState<'clientes' | 'config'>('clientes')
+  const [clientes, setClientes] = useState<Cliente[]>([])
+  const [metricas, setMetricas] = useState({ total: 0, trials: 0, pros: 0, expirando: 0 })
+  const [busca, setBusca] = useState('')
+  
+    // Estados para Configurações Globais
+  const [config, setConfig] = useState<{ dominios: any[], whitelist: any[] }>({ dominios: [], whitelist: [] })
+  const [novoItem, setNovoItem] = useState({ type: '', value: '', label: '' })
+  const [editando, setEditando] = useState<Cliente | null>(null)
+  const [salvando, setSalvando] = useState(false)
+
+  const carregarDados = async () => {
+    try {
+      setLoading(true)
+      const res = await fetch('/api/gestao/clientes')
+      const data = await res.json()
+      if (data.usuarios) {
+        setClientes(data.usuarios)
+        setMetricas(data.metricas)
+      }
+
+      // Carrega configs globais
+      const resConfig = await fetch('/api/gestao/config')
+      const dataConfig = await resConfig.json()
+      setConfig(dataConfig)
+    } catch (err) {
+      console.error('Erro ao carregar dados de gestão')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    carregarDados()
+  }, [])
+
+  const handleSalvarConfig = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!novoItem.value) return
+
+    try {
+      const res = await fetch('/api/gestao/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(novoItem)
+      })
+      if (res.ok) {
+        toast.success('Item adicionado com sucesso')
+        setNovoItem({ type: '', value: '', label: '' })
+        carregarDados()
+      } else {
+        const d = await res.json()
+        toast.error(d.mensagem)
+      }
+    } catch (err) {
+      toast.error('Erro ao salvar')
+    }
+  }
+
+  const handleRemoverConfig = async (id: string, type: 'domain' | 'whitelist') => {
+    try {
+      const res = await fetch(`/api/gestao/config?id=${id}&type=${type}`, { method: 'DELETE' })
+      if (res.ok) {
+        toast.success('Item removido')
+        carregarDados()
+      }
+    } catch (err) {
+      toast.error('Erro ao remover')
+    }
+  }
+
+  const handleSalvarAlteracoes = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editando) return
+
+    setSalvando(true)
+    try {
+      const res = await fetch(`/api/gestao/clientes/${editando.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plano: editando.plano,
+          plano_expiracao: editando.plano_expiracao,
+          role: editando.role
+        })
+      })
+
+      if (res.ok) {
+        toast.success('Cliente atualizado com sucesso')
+        setEditando(null)
+        carregarDados()
+      } else {
+        const data = await res.json()
+        toast.error(data.mensagem)
+      }
+    } catch (err) {
+      toast.error('Erro ao salvar alterações')
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  const handleExcluirCliente = async (id: string) => {
+    if (!confirm('Tem certeza que deseja excluir permanentemente esta conta? Esta ação não pode ser desfeita.')) return
+
+    try {
+      const res = await fetch(`/api/gestao/clientes/${id}`, { method: 'DELETE' })
+      if (res.ok) {
+        toast.success('Conta excluída com sucesso')
+        setEditando(null)
+        carregarDados()
+      } else {
+        const data = await res.json()
+        toast.error(data.mensagem)
+      }
+    } catch (err) {
+      toast.error('Erro ao excluir conta')
+    }
+  }
+
+  const clientesFiltrados = clientes.filter(c => 
+    c.nome.toLowerCase().includes(busca.toLowerCase()) || 
+    c.email.toLowerCase().includes(busca.toLowerCase())
+  )
+
+  const formatarData = (data?: string) => {
+    if (!data) return '-'
+    // Corrige data para input date (YYYY-MM-DD)
+    if (data.includes('T')) return data.split('T')[0]
+    return data
+  }
+
+  const formatarDataExibicao = (data?: string) => {
+    if (!data) return '-'
+    return new Date(data).toLocaleDateString('pt-BR')
+  }
+
+  const getStatusPlano = (cliente: Cliente) => {
+    if (cliente.role === 'admin') return { label: 'Admin', color: 'bg-indigo-100 text-indigo-700' }
+    
+    const hoje = new Date()
+    const exp = cliente.plano_expiracao ? new Date(cliente.plano_expiracao) : null
+    
+    if (exp && exp < hoje) return { label: 'Expirado', color: 'bg-red-100 text-red-700' }
+    if (cliente.plano === 'pro') return { label: 'PRO Active', color: 'bg-emerald-100 text-emerald-700' }
+    
+    return { label: 'Trial', color: 'bg-amber-100 text-amber-700' }
+  }
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+      {/* Diálogo de Edição (Modal de Ações) */}
+      {editando && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+          <Card className="w-full max-w-md border-none shadow-2xl animate-in zoom-in-95 duration-200">
+            <CardHeader className="border-b border-gray-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-xl">Gerenciar Cliente</CardTitle>
+                  <CardDescription>{editando.nome}</CardDescription>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setEditando(null)}>×</Button>
+              </div>
+            </CardHeader>
+            <form onSubmit={handleSalvarAlteracoes}>
+              <CardContent className="pt-6 space-y-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Nível de Acesso</label>
+                  <select 
+                    value={editando.role}
+                    onChange={e => setEditando({...editando, role: e.target.value})}
+                    className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm focus:ring-2 focus:ring-brand-500"
+                  >
+                    <option value="user">Usuário Comum</option>
+                    <option value="admin">Administrador</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Plano</label>
+                    <select 
+                      value={editando.plano}
+                      onChange={e => setEditando({...editando, plano: e.target.value})}
+                      className="w-full h-10 px-3 rounded-xl border border-gray-200 bg-white text-sm focus:ring-2 focus:ring-brand-500"
+                    >
+                      <option value="trial">Trial</option>
+                      <option value="pro">Pro</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Expiração</label>
+                    <Input 
+                      type="date"
+                      value={formatarData(editando.plano_expiracao)}
+                      onChange={e => setEditando({...editando, plano_expiracao: e.target.value + 'T23:59:59Z'})}
+                    />
+                  </div>
+                </div>
+                
+                <div className="pt-4 mt-4 border-t border-gray-100">
+                   <Button 
+                    type="button" 
+                    variant="ghost" 
+                    className="w-full text-red-500 hover:bg-red-50 hover:text-red-700 gap-2"
+                    onClick={() => handleExcluirCliente(editando.id)}
+                   >
+                    Excluir Conta Permanentemente
+                   </Button>
+                </div>
+              </CardContent>
+              <CardFooter className="bg-gray-50/50 flex justify-end gap-3 border-t border-gray-100 py-4">
+                <Button variant="ghost" type="button" onClick={() => setEditando(null)}>Cancelar</Button>
+                <Button type="submit" disabled={salvando} className="gap-2">
+                  {salvando ? 'Salvando...' : 'Salvar Alterações'}
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Gestão do Sistema</h1>
+          <p className="text-gray-500">Controle de clientes, planos e métricas operacionais.</p>
+        </div>
+        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-xl border border-indigo-100">
+          <ShieldCheck className="h-5 w-5" />
+          <span className="font-semibold text-sm">Acesso Administrativo</span>
+        </div>
+      </div>
+
+      {/* Switch de Abas */}
+      <div className="flex gap-1 p-1 bg-gray-100 rounded-2xl w-fit">
+        <button 
+          onClick={() => setAbaAtiva('clientes')}
+          className={cn(
+            "px-6 py-2.5 rounded-xl text-sm font-bold transition-all",
+            abaAtiva === 'clientes' ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
+          )}
+        >
+          Clientes
+        </button>
+        <button 
+          onClick={() => setAbaAtiva('config')}
+          className={cn(
+            "px-6 py-2.5 rounded-xl text-sm font-bold transition-all",
+            abaAtiva === 'config' ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
+          )}
+        >
+          Configurações Globais
+        </button>
+      </div>
+
+      {abaAtiva === 'clientes' ? (
+        <>
+
+      {/* Cards de Métricas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="border-none shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wider">Total de Clientes</CardTitle>
+            <Users className="h-4 w-4 text-gray-400" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metricas.total}</div>
+            <p className="text-xs text-gray-400 mt-1">Usuários registrados no total</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wider">Assinantes PRO</CardTitle>
+            <Zap className="h-4 w-4 text-emerald-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metricas.pros}</div>
+            <p className="text-xs text-gray-400 mt-1">{((metricas.pros/metricas.total)*100 || 0).toFixed(1)}% de conversão</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wider">Período Trial</CardTitle>
+            <Clock className="h-4 w-4 text-amber-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metricas.trials}</div>
+            <p className="text-xs text-gray-400 mt-1">Utilizando trial de 14 dias</p>
+          </CardContent>
+        </Card>
+        <Card className="border-none shadow-sm border-l-4 border-amber-500">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-amber-700 uppercase tracking-wider">Expirando em Breve</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-amber-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-amber-700">{metricas.expirando}</div>
+            <p className="text-xs text-amber-600 mt-1">Expiram nos próximos 3 dias</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabela de Clientes */}
+      <Card className="border-none shadow-sm">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100">
+          <div>
+            <CardTitle className="text-lg">Clientes Detalhados</CardTitle>
+            <CardDescription>Gerencie datas de contratação e expiração por usuário.</CardDescription>
+          </div>
+          <div className="relative w-full md:w-72">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input 
+              value={busca}
+              onChange={e => setBusca(e.target.value)}
+              placeholder="Buscar por nome ou email..." 
+              className="pl-10"
+            />
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50/50 text-gray-400 text-[10px] uppercase font-bold tracking-wider">
+                <tr>
+                  <th className="px-6 py-4">Cliente</th>
+                  <th className="px-6 py-4">Criação</th>
+                  <th className="px-6 py-4">Plano</th>
+                  <th className="px-6 py-4">Expiração</th>
+                  <th className="px-6 py-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {loading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-32 mb-1"></div><div className="h-3 bg-gray-50 rounded w-48"></div></td>
+                      <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-20"></div></td>
+                      <td className="px-6 py-4"><div className="h-6 bg-gray-100 rounded-full w-24"></div></td>
+                      <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-20"></div></td>
+                      <td className="px-6 py-4 text-right"><div className="h-8 bg-gray-100 rounded aspect-square ml-auto"></div></td>
+                    </tr>
+                  ))
+                ) : clientesFiltrados.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                      Nenhum cliente encontrado com estes filtros.
+                    </td>
+                  </tr>
+                ) : (
+                  clientesFiltrados.map((cliente) => {
+                    const status = getStatusPlano(cliente)
+                    return (
+                      <tr key={cliente.id} className="hover:bg-gray-50/50 transition-colors group">
+                        <td className="px-6 py-4">
+                          <div className="font-semibold text-gray-900">{cliente.nome}</div>
+                          <div className="text-xs text-gray-500">{cliente.email}</div>
+                          {cliente.telefone && (
+                            <div className="text-[10px] text-brand-600 mt-1 flex items-center gap-1">
+                              <ExternalLink className="h-3 w-3" />
+                              {cliente.telefone}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-gray-600">
+                          {formatarDataExibicao(cliente.data_criacao)}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${status.color}`}>
+                            {status.label}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm font-medium">
+                          {cliente.plano_expiracao ? (
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-gray-400" />
+                              {formatarDataExibicao(cliente.plano_expiracao)}
+                            </div>
+                          ) : '-'}
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          <Button 
+                            variant="secondary" 
+                            size="sm" 
+                            className="gap-2 text-xs font-bold rounded-lg group-hover:bg-brand-50 group-hover:text-brand-700 opacity-60 group-hover:opacity-100 transition-all"
+                            onClick={() => setEditando(cliente)}
+                          >
+                            <Settings className="h-3.5 w-3.5" />
+                            Gerenciar
+                          </Button>
+                        </td>
+                      </tr>
+                    )
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Rodapé informativo */}
+      <div className="bg-brand-50 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 border border-brand-100">
+        <div className="flex gap-4">
+           <div className="h-12 w-12 flex-shrink-0 flex items-center justify-center rounded-2xl bg-brand-500 text-white shadow-lg shadow-brand-200">
+            <Zap className="h-6 w-6 fill-current" />
+          </div>
+          <div>
+             <h3 className="font-bold text-gray-900">Precisa de relatórios avançados?</h3>
+             <p className="text-sm text-gray-600">O painel de estatísticas globais mostra o desempenho de todos os links do sistema.</p>
+          </div>
+        </div>
+        <Link href="/dashboard/estatisticas">
+          <Button className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl gap-2 font-bold px-6">
+            Ver Estatísticas Globais
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+      </>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in slide-in-from-bottom-4 duration-500">
+          {/* Gerenciamento de Domínios */}
+          <Card className="border-none shadow-sm h-fit">
+            <CardHeader>
+              <CardTitle>Domínios do Sistema</CardTitle>
+              <CardDescription>Adicione espelhos oficiais que todos os usuários podem usar.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <form onSubmit={handleSalvarConfig} className="flex gap-2">
+                <Input 
+                  placeholder="ex: zf-funil.io" 
+                  value={novoItem.type === 'domain' ? novoItem.value : ''}
+                  onChange={e => setNovoItem({ type: 'domain', value: e.target.value.toLowerCase(), label: '' })}
+                />
+                <Button type="submit">Adicionar</Button>
+              </form>
+              <div className="space-y-2">
+                {config.dominios.map(d => (
+                  <div key={d.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 group">
+                    <div className="flex items-center gap-3">
+                      <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
+                      <span className="text-sm font-medium">{d.dominio}</span>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => handleRemoverConfig(d.id, 'domain')} className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                      Remover
+                    </Button>
+                  </div>
+                ))}
+                {config.dominios.length === 0 && <p className="text-center text-sm text-gray-400 py-4">Nenhum domínio extra cadastrado.</p>}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Whitelist Influencers */}
+          <Card className="border-none shadow-sm h-fit">
+            <CardHeader>
+              <CardTitle>Whitelist PRO (Influencers)</CardTitle>
+              <CardDescription>E-mails aprovados para receber 365 dias de PRO no cadastro.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <form onSubmit={handleSalvarConfig} className="space-y-3">
+                <Input 
+                   placeholder="E-mail do Influencer" 
+                   value={novoItem.type === 'whitelist' ? novoItem.value : ''}
+                   onChange={e => setNovoItem({ ...novoItem, type: 'whitelist', value: e.target.value.toLowerCase() })}
+                />
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="Origem (ex: Grupo Face)" 
+                    value={novoItem.type === 'whitelist' ? novoItem.label : ''}
+                    onChange={e => setNovoItem({ ...novoItem, label: e.target.value })}
+                  />
+                  <Button type="submit">Liberar PRO</Button>
+                </div>
+              </form>
+              <div className="space-y-2">
+                {config.whitelist.map(w => (
+                  <div key={w.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 group">
+                    <div>
+                      <div className="text-sm font-bold">{w.email}</div>
+                      <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">{w.origem || 'Sem origem'}</div>
+                    </div>
+                    <Button variant="ghost" size="sm" onClick={() => handleRemoverConfig(w.id, 'whitelist')} className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                       Remover
+                    </Button>
+                  </div>
+                ))}
+                {config.whitelist.length === 0 && <p className="text-center text-sm text-gray-400 py-4">Nenhum e-mail liberado ainda.</p>}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  )
+}
+

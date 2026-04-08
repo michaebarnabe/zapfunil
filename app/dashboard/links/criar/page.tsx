@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
-import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
+import { normalizarSlug, gerarUrlWhatsApp, cn } from '@/lib/utils'
 import { Link2, MessageSquare, Phone, Sparkles, ExternalLink, Globe, AlertCircle, Zap } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
@@ -27,8 +27,10 @@ export default function CriarLinkPage() {
     categoria: '',
     pixel_meta_id: '',
     pixel_google_id: '',
+    dominio_sistema_id: '',
   })
   const [domains, setDomains] = useState<Domain[]>([])
+  const [systemDomains, setSystemDomains] = useState<any[]>([])
   const [isPro, setIsPro] = useState(false)
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -40,18 +42,24 @@ export default function CriarLinkPage() {
 
   async function carregarDados() {
     try {
-      const [domainsRes, usuarioRes] = await Promise.all([
+      const [domainsRes, systemRes, usuarioRes] = await Promise.all([
         fetch('/api/domains'),
+        fetch('/api/dominios'),
         fetch('/api/auth/me')
       ])
-
+  
       const domainsData = await domainsRes.json()
+      const systemData = await systemRes.json()
       const usuarioData = await usuarioRes.json()
-
+  
       if (domainsData.domains) {
         setDomains(domainsData.domains.filter((d: Domain) => d.verified))
       }
 
+      if (systemData.dominios) {
+        setSystemDomains(systemData.dominios)
+      }
+  
       if (usuarioData.usuario) {
         setIsPro(usuarioData.usuario.isPro)
       }
@@ -73,10 +81,14 @@ export default function CriarLinkPage() {
 
   const defaultHost = typeof window !== 'undefined'
     ? window.location.host
-    : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com').replace(/^https?:\/\//, '').replace(/\/$/, '')
+    : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
 
-  const selectedDomain = domains.find(d => d.id === form.domain_id)
-  const host = selectedDomain ? selectedDomain.domain : defaultHost
+  const selectedCustomDomain = domains.find(d => d.id === form.domain_id)
+  const selectedSystemDomain = systemDomains.find(d => d.id === form.dominio_sistema_id)
+  
+  const host = selectedCustomDomain 
+    ? selectedCustomDomain.domain 
+    : (selectedSystemDomain ? selectedSystemDomain.dominio : defaultHost)
 
   const previewUrl = form.numero_whatsapp && form.mensagem
     ? gerarUrlWhatsApp(form.numero_whatsapp, form.mensagem)
@@ -197,7 +209,52 @@ export default function CriarLinkPage() {
                 </div>
               )}
 
-              {/* Seletor de domínio removido temporariamente */}
+              {/* Seletor de domínio */}
+              <div className="mt-4 space-y-2">
+                <label className="text-sm font-medium text-gray-700">Domínio do link</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => atualizar('dominio_sistema_id', '')}
+                    className={cn(
+                      "flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left",
+                      !form.dominio_sistema_id && !form.domain_id 
+                        ? "border-brand-500 bg-brand-50/50" 
+                        : "border-gray-100 bg-white hover:border-gray-200"
+                    )}
+                  >
+                    <div>
+                      <div className="font-bold text-sm">Padrão</div>
+                      <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">{defaultHost}</div>
+                    </div>
+                    {!form.dominio_sistema_id && !form.domain_id && <Sparkles className="h-4 w-4 text-brand-500" />}
+                  </button>
+
+                  {systemDomains.map(d => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        atualizar('dominio_sistema_id', d.id)
+                        atualizar('domain_id', '') // desmarca custom domain se houver
+                      }}
+                      className={cn(
+                        "flex items-center justify-between p-3 rounded-xl border-2 transition-all text-left",
+                        form.dominio_sistema_id === d.id 
+                          ? "border-brand-500 bg-brand-50/50" 
+                          : "border-gray-100 bg-white hover:border-gray-200"
+                      )}
+                    >
+                      <div>
+                        <div className="font-bold text-sm">Oficial</div>
+                        <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">{d.dominio}</div>
+                      </div>
+                      {form.dominio_sistema_id === d.id && <Zap className="h-4 w-4 text-emerald-500" />}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[10px] text-gray-400">Você pode escolher entre os domínios oficiais da plataforma para encurtar seus links.</p>
+              </div>
             </div>
 
             {/* Categoria */}

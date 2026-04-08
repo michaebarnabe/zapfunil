@@ -8,6 +8,8 @@ export interface SessionData {
   email: string
   nome: string
   plano: string
+  role: 'user' | 'admin'
+  telefone?: string | null
   trial_expires_at?: string | null
   pro_expires_at?: string | null
   cancela_ao_final?: boolean

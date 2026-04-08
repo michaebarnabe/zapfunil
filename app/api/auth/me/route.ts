@@ -18,6 +18,8 @@ export async function GET() {
         nome: sessao.nome,
         email: sessao.email,
         plano: sessao.plano,
+        role: sessao.role,
+        telefone: sessao.telefone,
         trial_expires_at: sessao.trial_expires_at,
         isPro,
         diasRestantesTrial: diasRestantes,

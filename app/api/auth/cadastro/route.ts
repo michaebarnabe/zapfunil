@@ -38,16 +38,29 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cria usuário com trial PRO de 14 dias
-    const trialExpiresAt = getTrialExpirationDate()
+    // Verifica se e-mail está na whitelist para PRO automático
+    const { data: whitelistEntry } = await (supabase
+      .from('whitelist_pro' as any)
+      .select('id')
+      .eq('email', email.toLowerCase())
+      .single() as any)
+
+    const isWhitelist = !!whitelistEntry
+    const trialExpiresAt = isWhitelist ? null : getTrialExpirationDate()
+    const proExpiresAt = isWhitelist ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString() : null
+    const planoInicial = isWhitelist ? 'pro' : 'free'
+
+    // Cria usuário
     const { data: novoUsuario, error } = await supabase
       .from('usuarios')
       .insert({
         nome: nome.trim(),
         email: email.toLowerCase(),
         senha_hash: hashSenha(senha),
-        plano: 'free',
+        plano: planoInicial,
         trial_expires_at: trialExpiresAt,
+        plano_expiracao: proExpiresAt,
+        assinatura_data: isWhitelist ? new Date().toISOString() : null
       })
       .select()
       .single()
@@ -66,6 +79,8 @@ export async function POST(request: NextRequest) {
       email: novoUsuario.email,
       nome: novoUsuario.nome,
       plano: novoUsuario.plano,
+      role: (novoUsuario as any).role || 'user',
+      telefone: (novoUsuario as any).telefone || null,
       trial_expires_at: novoUsuario.trial_expires_at,
     })
 

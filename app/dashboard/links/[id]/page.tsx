@@ -34,10 +34,14 @@ export default async function LinkDetailPage({ params }: PageProps) {
   // Busca o link (verifica pertence ao usuário)
   const { data: link } = await supabase
     .from('links')
-    .select('*')
+    .select(`
+      *,
+      dominios_sistema (dominio),
+      domains (domain)
+    `)
     .eq('id', id)
     .eq('usuario_id', sessao!.userId)
-    .single()
+    .single() as any // Cast temporal para evitar erro de tipo por falta de sync de schema
 
   if (!link) notFound()
 
@@ -63,9 +67,11 @@ export default async function LinkDetailPage({ params }: PageProps) {
   const { data: todosIps } = await supabase.from('cliques').select('ip').eq('link_id', id)
   const visitantesUnicos = new Set(todosIps?.map(i => i.ip)).size
 
-  const zapUrl = gerarUrlZapFunil(link.slug)
+  // Determina o host real para o preview
+  const domainLabel = link.dominios_sistema?.dominio || link.domains?.domain
+  const zapUrl = gerarUrlZapFunil(link.slug, domainLabel)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
-  const qrValue = `${gerarUrlZapFunil(link.slug)}?src=qr`
+  const qrValue = `${zapUrl}?src=qr`
 
   // Agrupar por origem
   const origensCont: Record<string, number> = {}

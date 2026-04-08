@@ -54,6 +54,8 @@ export async function POST(request: NextRequest) {
       email: usuario.email,
       nome: usuario.nome,
       plano: usuario.plano,
+      role: (usuario as any).role,
+      telefone: (usuario as any).telefone,
       trial_expires_at: usuario.trial_expires_at,
     })
 

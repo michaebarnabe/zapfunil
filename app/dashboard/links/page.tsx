@@ -42,7 +42,7 @@ export default async function LinksPage() {
         </Link>
       </div>
 
-      {/* Lista */}
+      {/* Lista de Links em formato de Tabela */}
       {!links || links.length === 0 ? (
         <Card>
           <CardBody className="text-center py-16">
@@ -62,63 +62,76 @@ export default async function LinksPage() {
           </CardBody>
         </Card>
       ) : (
-        <div className="space-y-3">
-          {links.map((link) => {
-            const zapUrl = gerarUrlZapFunil(link.slug)
-            const totalCliques = (link as any).cliques?.[0]?.count || 0
+        <Card className="overflow-hidden border-none shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-gray-50/50 border-b border-gray-100">
+                <tr className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">
+                  <th className="px-6 py-4">Link / Informações</th>
+                  <th className="px-6 py-4">Status</th>
+                  <th className="px-6 py-4">Cliques</th>
+                  <th className="px-6 py-4">Criado em</th>
+                  <th className="px-6 py-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {links.map((link) => {
+                  const zapUrl = gerarUrlZapFunil(link.slug)
+                  const totalCliques = (link as any).cliques?.[0]?.count || 0
 
-            return (
-              <Card key={link.id} className="hover:shadow-md transition-shadow overflow-hidden">
-                <CardBody className="flex flex-col sm:flex-row items-start sm:items-center gap-4 py-4 sm:py-5">
-                  {/* Ícone e Info Principal */}
-                  <div className="flex items-center gap-3 flex-1 min-w-0 w-full">
-                    <div className="h-12 w-12 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0">
-                      <Link2 className="h-6 w-6 text-brand-500" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                        <h3 className="font-bold text-gray-900 truncate">{link.nome_link}</h3>
-                        <span className={`badge-${link.ativo ? 'ativo' : 'inativo'}`}>
-                          <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-green-500' : 'bg-gray-400'}`}></span>
+                  return (
+                    <tr key={link.id} className="hover:bg-gray-50/50 transition-colors group">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                            <Link2 className="h-5 w-5 text-brand-500" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <span className="font-bold text-gray-900 truncate block max-w-[200px]">{link.nome_link}</span>
+                              {(link as any).categoria && (
+                                <span className="px-1.5 py-0.5 rounded bg-brand-50 border border-brand-100 text-[9px] font-bold text-brand-700 uppercase">
+                                  {(link as any).categoria}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 text-sm text-gray-500">
+                              <span className="truncate">{new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span></span>
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${link.ativo ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${link.ativo ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'}`}></span>
                           {link.ativo ? 'Ativo' : 'Inativo'}
                         </span>
-                        {(link as any).categoria && (
-                          <span className="px-2 py-0.5 rounded-md bg-brand-50 border border-brand-100 text-[10px] font-bold text-brand-700 uppercase tracking-tighter">
-                            {(link as any).categoria}
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-sm text-gray-500 truncate break-all">
-                        {new URL(zapUrl).host}/<span className="text-brand-600 font-medium">{link.slug}</span>
-                      </p>
-                      <p className="text-[10px] text-gray-400 mt-1 uppercase font-medium tracking-wider">
-                        Criado em {formatarData(link.data_criacao)}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Cliques e Ações (Separados no mobile para melhor encaixe) */}
-                  <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-gray-50">
-                    <div className="flex items-center gap-2 px-3 sm:px-4 py-1.5 bg-gray-50 rounded-lg">
-                      <MousePointerClick className="h-4 w-4 text-brand-500" />
-                      <div className="flex flex-col sm:items-center">
-                        <span className="text-lg font-bold text-gray-900 leading-none">{totalCliques}</span>
-                        <span className="text-[9px] text-gray-400 uppercase tracking-tighter">cliques</span>
-                      </div>
-                    </div>
-
-                    <Link href={`/dashboard/links/${link.id}`} className="flex-shrink-0">
-                      <Button size="sm" variant="secondary" className="text-xs h-9" id={`btn-ver-link-${link.id}`}>
-                        Ver detalhes
-                      </Button>
-                    </Link>
-                  </div>
-                </CardBody>
-              </Card>
-            )
-          })}
-        </div>
-      )}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-2 text-gray-900">
+                          <MousePointerClick className="h-4 w-4 text-brand-500" />
+                          <span className="font-bold">{totalCliques}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs text-gray-400">
+                        {formatarData(link.data_criacao)}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <Link href={`/dashboard/links/${link.id}`}>
+                          <Button size="sm" variant="secondary" className="h-9 px-4 text-xs font-bold rounded-lg border-gray-200 group-hover:border-brand-500 group-hover:text-brand-600 transition-all">
+                            Gerenciar
+                          </Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )
+    }
     </div>
   )
 }

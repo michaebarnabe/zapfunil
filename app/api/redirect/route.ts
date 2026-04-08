@@ -27,47 +27,74 @@ export async function GET(request: NextRequest) {
 
   const supabase = createServerSupabaseClient()
 
-  // Busca domínio verificado e status do plano do usuário
-  const { data: dominio } = await supabase
-    .from('domains')
-    .select(`
-      id, 
-      verified,
-      user_id,
-      usuarios (
-        plano,
-        trial_expires_at,
-        pro_expires_at
-      )
-    `)
-    .eq('domain', host.toLowerCase())
-    .single() as any
+  // 1. Verifica se é um domínio oficial do sistema
+  const { data: systemDomain } = await (supabase
+    .from('dominios_sistema' as any)
+    .select('id, ativo')
+    .eq('dominio', host.toLowerCase())
+    .eq('ativo', true)
+    .single() as any)
 
-  if (!dominio || !dominio.verified || !dominio.usuarios) {
+  let link = null
+  let dominioEncontrado = null
+
+  if (systemDomain) {
+    // Busca link pelo slug AND dominio_sistema_id
+    const { data: foundLink } = await supabase
+      .from('links')
+      .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
+      .eq('slug', slug.toLowerCase())
+      .eq('dominio_sistema_id', systemDomain.id)
+      .eq('ativo', true)
+      .single() as any
+    
+    link = foundLink
+    dominioEncontrado = { system: true, data: systemDomain }
+  }
+
+  // 2. Se não encontrou via sistema, tenta via domínio customizado (Visto como legacy/específico do usuário)
+  if (!link) {
+    const { data: customDomain } = await (supabase
+      .from('domains')
+      .select(`
+        id, 
+        verified,
+        user_id,
+        usuarios (
+          plano,
+          trial_expires_at,
+          pro_expires_at
+        )
+      `)
+      .eq('domain', host.toLowerCase())
+      .single() as any)
+
+    if (customDomain && customDomain.verified && customDomain.usuarios) {
+      const { data: foundLink } = await supabase
+        .from('links')
+        .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
+        .eq('slug', slug.toLowerCase())
+        .eq('domain_id', customDomain.id)
+        .eq('ativo', true)
+        .single() as any
+      
+      link = foundLink
+      dominioEncontrado = { system: false, data: customDomain }
+    }
+  }
+
+  if (!link || !link.usuarios) {
     return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
   }
 
-  // Verifica se o plano do dono do domínio está ativo
-  const user = dominio.usuarios
+  // Verifica acesso do dono do link
+  const user = link.usuarios
   const isPro = user.plano === 'pro'
   const isTrialValido = user.trial_expires_at ? new Date(user.trial_expires_at) > new Date() : false
   const temAcesso = isPro || isTrialValido
 
   if (!temAcesso) {
-    console.warn(`[REDIRECT] Bloqueado: Plano expirado para o domínio ${host}`)
-    return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
-  }
-
-  // Busca link pelo slug + domain_id
-  const { data: link, error } = await supabase
-    .from('links')
-    .select('*')
-    .eq('slug', slug.toLowerCase())
-    .eq('ativo', true)
-    .eq('domain_id', dominio.id)
-    .single()
-
-  if (error || !link) {
+    console.warn(`[REDIRECT] Bloqueado: Plano expirado para o link ${slug} em ${host}`)
     return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
   }
 

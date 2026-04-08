@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart2, Link2, Plus, Home, Zap, X, Globe, Clock, Menu } from 'lucide-react'
+import { BarChart2, Link2, Plus, Home, Zap, X, Globe, Clock, Menu, User, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ const navItems = [
   { href: '/dashboard/links', label: 'Meus Links', icon: Link2 },
   { href: '/dashboard/links/criar', label: 'Criar Link', icon: Plus },
   { href: '/dashboard/estatisticas', label: 'Estatísticas', icon: BarChart2 },
+  { href: '/dashboard/perfil', label: 'Meu Perfil', icon: User },
   { href: '/dashboard/plano', label: 'Meu Plano', icon: Zap },
 ]
 
@@ -24,6 +25,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
   const pathname = usePathname()
   const [diasRestantes, setDiasRestantes] = useState<number | null>(null)
   const [isTrial, setIsTrial] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   // Fecha o menu ao mudar de rota no mobile
   useEffect(() => {
@@ -37,7 +39,8 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
         const data = await res.json()
         if (data.usuario) {
           setDiasRestantes(data.usuario.diasRestantesTrial)
-          setIsTrial(data.usuario.diasRestantesTrial > 0 && data.usuario.plano === 'pro')
+          setIsTrial(data.usuario.diasRestantesTrial > 0 && data.usuario.plano === 'trial')
+          setIsAdmin(data.usuario.role === 'admin')
         }
       } catch (e) {
         console.error('Erro ao buscar usuário')
@@ -88,6 +91,25 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
             </Link>
           )
         })}
+
+        {/* Link de Gestão (Visível apenas para Admin) */}
+        {isAdmin && (
+          <div className="pt-4 mt-4 border-t border-gray-100">
+            <p className="px-3 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Administração</p>
+            <Link
+              href="/gestao"
+              className={cn(
+                'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
+                pathname.startsWith('/gestao')
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+              )}
+            >
+              <Settings className={cn('h-5 w-5', pathname.startsWith('/gestao') ? 'text-indigo-500' : 'text-gray-400')} />
+              Gestão do Sistema
+            </Link>
+          </div>
+        )}
       </nav>
 
       {/* Trial/Upgrade CTA */}

@@ -109,13 +109,18 @@ export function identificarOrigem(referrer: string | null): string {
 
 /**
  * Gera a URL pública de um link ZapFunil
- * Prioridade: NEXT_PUBLIC_APP_URL > VERCEL_URL (automático) > localhost (dev)
  */
-export function gerarUrlZapFunil(slug: string): string {
+export function gerarUrlZapFunil(slug: string, dominio?: string): string {
+  if (dominio) {
+    // Garante que o domínio não tenha protocolo para evitar duplicidade
+    const domLimpo = dominio.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    return `https://${domLimpo}/${slug}`
+  }
+
   const baseUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
     'http://localhost:3000'
-  ).replace(/\/$/, '') // remove trailing slash para evitar //slug
+  ).replace(/\/$/, '') 
   return `${baseUrl}/${slug}`
 }
