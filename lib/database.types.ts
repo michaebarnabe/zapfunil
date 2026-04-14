@@ -51,40 +51,64 @@ export type Database = {
       }
       cliques: {
         Row: {
+          cidade: string | null
           cliques_ip_count: number
           data_clique: string
           device_type: 'mobile' | 'tablet' | 'desktop' | null
+          estado: string | null
           id: string
           intention_score: number | null
           ip: string | null
           link_id: string
+          pais: string | null
           referrer: string | null
           tempo_pagina: number | null
           user_agent: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
         }
         Insert: {
+          cidade?: string | null
           cliques_ip_count?: number
           data_clique?: string
           device_type?: 'mobile' | 'tablet' | 'desktop' | null
+          estado?: string | null
           id?: string
           intention_score?: number | null
           ip?: string | null
           link_id: string
+          pais?: string | null
           referrer?: string | null
           tempo_pagina?: number | null
           user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Update: {
+          cidade?: string | null
           cliques_ip_count?: number
           data_clique?: string
           device_type?: 'mobile' | 'tablet' | 'desktop' | null
+          estado?: string | null
           id?: string
           intention_score?: number | null
           ip?: string | null
           link_id?: string
+          pais?: string | null
           referrer?: string | null
           tempo_pagina?: number | null
           user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
         }
         Relationships: [
           {
