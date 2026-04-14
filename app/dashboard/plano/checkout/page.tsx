@@ -46,8 +46,8 @@ export default function CheckoutPage() {
          <Card className="overflow-hidden border-2 border-brand-500/20">
             <div className="bg-brand-500 p-6 text-white text-center">
                <p className="text-sm font-medium opacity-80 uppercase tracking-widest">Plano Selecionado</p>
-               <h2 className="text-3xl font-black">ZapFunil PRO</h2>
-               <p className="mt-2 font-bold italic">R$ {preco.toFixed(2).replace('.', ',')} / mês</p>
+               <h2 className="text-3xl font-black">INTEL LEAD PRO</h2>
+               <p className="mt-2 font-bold italic">R$ {preco.toFixed(2).replace('.', ',')} / {(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
             </div>
 
             <CardBody className="p-8 space-y-6">

@@ -1,7 +1,7 @@
 {
-  "name": "zapfunil",
+  "name": "intellead-app",
   "version": "1.0.0",
-  "description": "ZapFunil - Links inteligentes de WhatsApp com rastreamento",
+  "description": "A plataforma definitiva de inteligência para links de WhatsApp. Rastreie, analise e converta mais com INTEL LEAD.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

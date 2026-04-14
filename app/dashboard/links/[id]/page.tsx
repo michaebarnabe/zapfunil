@@ -5,7 +5,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Link2, MousePointerClick, QrCode, ExternalLink, ArrowLeft, Sparkles } from 'lucide-react'
 import Link from 'next/link'
-import { formatarData, gerarUrlWhatsApp, identificarOrigem, gerarUrlZapFunil } from '@/lib/utils'
+import { formatarData, gerarUrlWhatsApp, identificarOrigem, gerarUrlIntelLead } from '@/lib/utils'
 import { QRCodeDisplay } from '@/components/dashboard/QRCodeDisplay'
 import { CopyButton } from '@/components/dashboard/CopyButton'
 import { ScoreIntencaoCard } from '@/components/analytics/ScoreIntencaoCard'
@@ -71,7 +71,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
 
   // Determina o host real para o preview
   const domainLabel = link.dominios_sistema?.dominio || link.domains?.domain
-  const zapUrl = gerarUrlZapFunil(link.slug, domainLabel)
+  const zapUrl = gerarUrlIntelLead(link.slug, domainLabel)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   const qrValue = `${zapUrl}?src=qr`
 
@@ -122,7 +122,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
             <CardBody className="space-y-6">
               {/* URL ZapFunil */}
               <div className="space-y-2">
-                <label className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Seu link zapfunil</label>
+                <label className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Seu link INTEL LEAD</label>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   <div className="flex-1 rounded-xl bg-brand-50 border border-brand-200 px-4 py-3 text-sm font-bold text-brand-700 break-all">
                     {zapUrl}
@@ -285,7 +285,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
                 </div>
               </div>
               <div className="px-5 py-3 bg-brand-700/50 text-center border-t border-brand-500/20">
-                 <p className="text-[10px] text-brand-100 font-medium uppercase tracking-tight">Alcance Real da Campanha</p>
+                 <p className="text-[10px] text-brand-100 font-medium uppercase tracking-tight">INTEL LEAD • Analytics Intelligence</p>
               </div>
             </CardBody>
           </Card>

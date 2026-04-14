@@ -157,7 +157,7 @@ export default function DominiosPage() {
   }
 
   function contratarSuporte() {
-    window.open('mailto:suporte@zapfunil.com?subject=Ajuda com configuração de domínio personalizado')
+    window.open('mailto:suporte@intellead.com.br?subject=Ajuda com configuração de domínio personalizado')
   }
 
   if (loading) {
@@ -174,7 +174,7 @@ export default function DominiosPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Domínios Personalizados</h1>
         <p className="text-gray-500 mt-1">
-          Configure seu próprio domínio para seus links do ZapFunil
+          Configure seu próprio domínio para seus links na INTEL LEAD
         </p>
       </div>
 

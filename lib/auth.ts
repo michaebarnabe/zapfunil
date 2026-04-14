@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 
-const SESSION_COOKIE = 'zapfunil_session'
+const SESSION_COOKIE = 'intellead_session'
 const TRIAL_DAYS = 14
 
 export interface SessionData {

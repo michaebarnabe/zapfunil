@@ -5,7 +5,7 @@ import { TransactionalEmailsApi, TransactionalEmailsApiApiKeys, SendSms, Transac
  */
 
 const apiKey = process.env.BREVO_API_KEY || ''
-const senderEmail = process.env.BREVO_SENDER_EMAIL || 'contato@zapfunil.com.br'
+const senderEmail = process.env.BREVO_SENDER_EMAIL || 'contato@intellead.com.br'
 const adminPhone = process.env.ADMIN_PHONE || '+5511949216688'
 
 // API de Email
@@ -29,14 +29,14 @@ export async function enviarEmailBoasVindas(email: string, nome: string) {
   
   try {
     await emailApi.sendTransacEmail({
-      subject: "Bem-vindo ao ZapFunil! 🚀",
-      sender: { name: "ZapFunil", email: senderEmail },
+      subject: "Bem-vindo à INTEL LEAD! 🚀",
+      sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email, name: nome }],
       htmlContent: `
         <html>
           <body>
             <h1>Olá, ${nome}!</h1>
-            <p>Sua conta no <strong>ZapFunil</strong> foi criada com sucesso.</p>
+            <p>Sua conta na <strong>INTEL LEAD</strong> foi criada com sucesso.</p>
             <p>Você já pode começar a transformar seus cliques em dados acionáveis.</p>
             <br />
             <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/dashboard" style="background: #7C3AED; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Acessar meu Dashboard</a></p>
@@ -60,14 +60,14 @@ export async function enviarEmailAlertaSenha(email: string) {
 
   try {
     await emailApi.sendTransacEmail({
-      subject: "Sua senha foi alterada - ZapFunil",
-      sender: { name: "Segurança ZapFunil", email: senderEmail },
+      subject: "Sua senha foi alterada - INTEL LEAD",
+      sender: { name: "Segurança INTEL LEAD", email: senderEmail },
       to: [{ email }],
       htmlContent: `
         <html>
           <body>
             <h2>Segurança da Conta</h2>
-            <p>Olá, este é um aviso de que a senha da sua conta no ZapFunil foi alterada recentemente.</p>
+            <p>Olá, este é um aviso de que a senha da sua conta na INTEL LEAD foi alterada recentemente.</p>
             <p>Se foi você, pode desconsiderar este e-mail.</p>
             <p><strong>Caso não tenha sido você, entre em contato com nosso suporte imediatamente.</strong></p>
           </body>
@@ -87,8 +87,8 @@ export async function enviarEmailContaExcluida(email: string) {
 
   try {
     await emailApi.sendTransacEmail({
-      subject: "Confirmação de exclusão de conta - ZapFunil",
-      sender: { name: "ZapFunil", email: senderEmail },
+      subject: "Confirmação de exclusão de conta - INTEL LEAD",
+      sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email }],
       htmlContent: `
         <html>
@@ -114,9 +114,9 @@ export async function enviarSMSAdminNovoCadastro(nome: string, email: string, pl
 
   try {
     await smsApi.sendTransacSms({
-      sender: "ZapFunil",
+      sender: "INTEL LEAD",
       recipient: adminPhone,
-      content: `ZapFunil: Novo cadastro! 🚀\nNome: ${nome}\nEmail: ${email}\nPlano: ${plano.toUpperCase()}`,
+      content: `INTEL LEAD: Novo cadastro! 🚀\nNome: ${nome}\nEmail: ${email}\nPlano: ${plano.toUpperCase()}`,
       type: "transactional"
     })
   } catch (error) {

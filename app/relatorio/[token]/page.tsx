@@ -69,7 +69,7 @@ export default function RelatorioPublicoPage({ params }: PageProps) {
             </div>
             <div>
               <h1 className="text-lg font-black tracking-tight text-gray-900 leading-none">Relatório de Conversão</h1>
-              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold mt-1">ZapFunil Analytics <span className="text-brand-500">PRO</span></p>
+              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold mt-1">INTEL LEAD Analytics <span className="text-brand-500">PRO</span></p>
             </div>
           </div>
           <div className="hidden sm:block text-right">
@@ -218,13 +218,13 @@ export default function RelatorioPublicoPage({ params }: PageProps) {
            <div className="h-12 w-12 bg-brand-50 rounded-2xl flex items-center justify-center mb-4">
               <MessageSquare className="h-6 w-6 text-brand-600" />
            </div>
-           <h4 className="text-xl font-black text-gray-900">Relatório Consolidado ZapFunil</h4>
+           <h4 className="text-xl font-black text-gray-900">Relatório Consolidado INTEL LEAD</h4>
            <p className="text-sm text-gray-500 mt-2 max-w-md">
              Este é um relatório privado gerado automaticamente para acompanhar a performance de seus links do WhatsApp.
            </p>
            <div className="mt-8 flex items-center gap-2 grayscale opacity-50">
               <span className="text-[10px] font-black uppercase tracking-widest text-gray-900">Powered by</span>
-              <span className="text-brand-600 font-black text-xs uppercase italic tracking-tighter">ZapFunil X1</span>
+              <span className="text-brand-600 font-black text-xs uppercase italic tracking-tighter">INTEL LEAD Analytics</span>
            </div>
         </footer>
       </main>

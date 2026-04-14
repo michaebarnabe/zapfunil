@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
-import { normalizarSlug, gerarUrlWhatsApp, cn } from '@/lib/utils'
-import { Link2, MessageSquare, Phone, Sparkles, ExternalLink, Globe, AlertCircle, Zap } from 'lucide-react'
+import { normalizarSlug, gerarUrlWhatsApp, cn, identificarOrigem, gerarUrlIntelLead } from '@/lib/utils'
+import { Link2, MessageSquare, Phone, Sparkles, ExternalLink, Globe, AlertCircle, TrendingUp } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
 interface Domain {
@@ -82,7 +82,7 @@ export default function CriarLinkPage() {
 
   const defaultHost = typeof window !== 'undefined'
     ? window.location.host
-    : (process.env.NEXT_PUBLIC_APP_URL || 'zapfunil.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
+    : (process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
 
   const selectedCustomDomain = domains.find(d => d.id === form.domain_id)
   const selectedSystemDomain = systemDomains.find(d => d.id === form.dominio_sistema_id)
@@ -250,7 +250,7 @@ export default function CriarLinkPage() {
                         <div className="font-bold text-sm">Oficial</div>
                         <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">{d.dominio}</div>
                       </div>
-                      {form.dominio_sistema_id === d.id && <Zap className="h-4 w-4 text-emerald-500" />}
+                      {form.dominio_sistema_id === d.id && <TrendingUp className="h-4 w-4 text-emerald-500" />}
                     </button>
                   ))}
                 </div>
@@ -365,7 +365,7 @@ export default function CriarLinkPage() {
             </CardHeader>
             <CardBody>
               <div className="bg-white rounded-xl border border-brand-200 p-4">
-                <p className="text-xs text-gray-400 mb-1">📱 O cliente verá no WhatsApp:</p>
+                <p className="text-xs text-gray-400 mb-1">{new URL(gerarUrlIntelLead(form.slug || 'exemplo')).host}/{form.slug || 'exemplo'}</p>
                 <div className="inline-block bg-[#DCF8C6] rounded-xl rounded-tl-none px-4 py-2.5 text-sm text-gray-800 max-w-xs">
                   {form.mensagem || 'A mensagem aparecerá aqui...'}
                 </div>
@@ -387,7 +387,7 @@ export default function CriarLinkPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Zap className="h-5 w-5 text-amber-500" />
+              <TrendingUp className="h-5 w-5 text-amber-500" />
               <h2 className="font-semibold text-gray-900">Pixels de Rastreamento</h2>
               <span className="ml-auto text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-600 px-2 py-0.5 rounded-full uppercase tracking-tight">Opcional</span>
             </div>

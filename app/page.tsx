@@ -3,13 +3,14 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/button'
 import {
-  Zap, Link2, BarChart2, QrCode, MousePointerClick,
+  TrendingUp, Link2, BarChart2, QrCode, MousePointerClick,
   CheckCircle, ArrowRight, MessageSquare, Globe, Instagram
 } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'ZapFunil — Links inteligentes de WhatsApp com rastreamento',
+  title: 'INTEL LEAD — Analytics Intelligence para WhatsApp',
+  description: 'Transforme seus links de WhatsApp em uma ferramenta poderosa de vendas com rastreamento e inteligência.',
 }
 
 export default function HomePage() {
@@ -89,7 +90,7 @@ export default function HomePage() {
                     <div className="flex-1 text-center">
                       <div className="inline-flex items-center gap-2 rounded-lg bg-white border border-gray-200 px-4 py-1.5 text-xs text-gray-500 shadow-sm">
                         <span className="text-brand-500 font-bold">https://</span>
-                        zapfunil.com/vendas-instagram
+                        intellead.com.br/vendas-instagram
                       </div>
                     </div>
                   </div>
@@ -147,7 +148,7 @@ export default function HomePage() {
                   step: '01',
                   icon: <Link2 className="h-7 w-7 text-brand-500" />,
                   title: 'Defina seu link',
-                  desc: 'Escolha um nome fácil como zapfunil.com/sualoja e configure a mensagem que o cliente enviará.',
+                  desc: 'Escolha um nome fácil como intellead.com.br/sualoja e configure a mensagem que o cliente enviará.',
                   delay: 'delay-100'
                 },
                 {
@@ -226,7 +227,7 @@ export default function HomePage() {
                  <div className="absolute inset-0 bg-brand-100/30 blur-3xl rounded-full scale-110"></div>
                  <div className="relative grid grid-cols-2 gap-6">
                     {[
-                      { icon: <Zap className="h-6 w-6 text-yellow-500" />, bg: 'bg-yellow-50', title: 'Setup em 2 min', desc: 'Sem burocracia, crie e use' },
+                      { icon: <TrendingUp className="h-6 w-6 text-yellow-500" />, bg: 'bg-yellow-50', title: 'Setup em 2 min', desc: 'Sem burocracia, crie e use' },
                       { icon: <BarChart2 className="h-6 w-6 text-blue-500" />, bg: 'bg-blue-50', title: 'Relatórios', desc: 'Acompanhe de onde vêm seus leads' },
                       { icon: <QrCode className="h-6 w-6 text-purple-500" />, bg: 'bg-purple-50', title: 'Materiais Físicos', desc: 'Gere o QR Code e imprima na hora' },
                       { icon: <MessageSquare className="h-6 w-6 text-brand-500" />, bg: 'bg-brand-50', title: 'Contexto', desc: 'Já saiba o que o lead quer' },
@@ -262,7 +263,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="mb-8 text-center">
-                  <h3 className="text-3xl font-bold text-gray-900 mb-2">ZapFunil PRO</h3>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">INTEL LEAD PRO</h3>
                   <p className="text-gray-500">Links ilimitados e sem barreiras</p>
                 </div>
                 <div className="text-center mb-8">
@@ -300,7 +301,7 @@ export default function HomePage() {
               Pronto para profissionalizar suas vendas?
             </h2>
             <p className="text-brand-100 text-xl mb-12 leading-relaxed">
-              Junte-se a centenas de empresas que já transformaram seus links de WhatsApp em um canal de vendas rastreável e lucrativo.
+              Junte-se a centenas de empresas que já transformaram seus links de WhatsApp em um canal de vendas inteligente e lucrativo.
             </p>
             <Link href="/cadastro">
               <Button variant="secondary" size="lg" className="h-16 px-10 text-xl font-black shadow-2xl">

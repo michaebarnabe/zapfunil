@@ -29,7 +29,7 @@ export function QRCodeDisplay({ url }: QRCodeDisplayProps) {
     const canvas = canvasRef.current
     if (!canvas) return
     const link = document.createElement('a')
-    link.download = 'qrcode-zapfunil.png'
+    link.download = 'qrcode-intellead.png'
     link.href = canvas.toDataURL()
     link.click()
   }

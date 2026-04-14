@@ -4,7 +4,7 @@ import { Card, CardBody } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Link2, Plus, MousePointerClick, ExternalLink, Copy } from 'lucide-react'
 import Link from 'next/link'
-import { formatarData, gerarUrlZapFunil } from '@/lib/utils'
+import { formatarData, identificarOrigem, gerarUrlIntelLead } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -76,7 +76,8 @@ export default async function LinksPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {links.map((link) => {
-                  const zapUrl = gerarUrlZapFunil(link.slug)
+                  const domainLabel = (link as any).dominio || 'intellead.com.br'
+                  const zapUrl = gerarUrlIntelLead(link.slug, domainLabel)
                   const totalCliques = (link as any).cliques?.[0]?.count || 0
 
                   return (

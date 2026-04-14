@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
-const SESSION_COOKIE = 'zapfunil_session'
+const SESSION_COOKIE = 'intellead_session'
 
 // Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.)
 const APP_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN || 'localhost'

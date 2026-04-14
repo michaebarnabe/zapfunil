@@ -7,7 +7,7 @@ import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLink } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
-import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, Zap } from 'lucide-react'
+import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, TrendingUp } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
 interface PageProps {
@@ -281,7 +281,7 @@ export default function EditarLinkPage({ params }: PageProps) {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Zap className="h-5 w-5 text-amber-500" />
+              <TrendingUp className="h-5 w-5 text-amber-500" />
               <h2 className="font-semibold text-gray-900">Pixels de Rastreamento</h2>
               <span className="ml-auto text-[10px] font-bold bg-amber-50 border border-amber-200 text-amber-600 px-2 py-0.5 rounded-full uppercase tracking-tight">Opcional</span>
             </div>

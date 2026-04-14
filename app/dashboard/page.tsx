@@ -5,7 +5,7 @@ import { ReferrerStats } from '@/components/dashboard/ReferrerStats'
 import { Link2, MousePointerClick, TrendingUp, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { gerarUrlZapFunil } from '@/lib/utils'
+import { gerarUrlIntelLead } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{link.nome_link}</p>
                     <p className="text-xs text-gray-400 truncate break-all">
-                      {new URL(gerarUrlZapFunil(link.slug)).host}/<span className="text-brand-600">{link.slug}</span>
+                      {new URL(gerarUrlIntelLead(link.slug)).host}/<span className="text-brand-600">{link.slug}</span>
                     </p>
                   </div>
                 </div>

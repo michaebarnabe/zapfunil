@@ -23,15 +23,15 @@ export default async function PlanoPage() {
     : 0
 
   const planoExibido = isTrial
-    ? 'ZapFunil PRO - Trial'
+    ? 'INTEL LEAD PRO - Trial'
     : isPro
-      ? 'ZapFunil PRO'
+      ? 'INTEL LEAD PRO'
       : 'Acesso Expirado'
 
   const precoNormal = 59.90
   const precoPromocional = 39.90
   const textoOferta = trialExpirou
-    ? 'Promoção especial para você que testou o ZapFunil PRO!'
+    ? 'Promoção especial para você que testou a INTEL LEAD PRO!'
     : 'Assine agora e garanta o preço promocional vitalício!'
 
   return (
@@ -91,7 +91,7 @@ export default async function PlanoPage() {
               </div>
               <p className="text-xs text-gray-400">
                 {temAcesso
-                  ? 'Você tem acesso total a todas as funcionalidades do ZapFunil.'
+                  ? 'Você tem acesso total a todas as funcionalidades da INTEL LEAD.'
                   : 'Assine para desbloquear seus links e estatísticas.'}
               </p>
             </div>
@@ -126,7 +126,7 @@ export default async function PlanoPage() {
               <p className="text-brand-100 text-sm mb-6 leading-relaxed">
                 {trialExpirou 
                   ? 'Sua oferta especial expira em breve. Não perca o acesso às suas ferramentas!' 
-                  : 'Saia do Trial e desbloqueie o ZapFunil sem limites para sempre.'}
+                  : 'Saia do Trial e desbloqueie a INTEL LEAD sem limites para sempre.'}
               </p>
 
               <div className="mb-8">

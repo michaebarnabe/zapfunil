@@ -127,9 +127,9 @@ export function identificarOrigem(referrer: string | null): string {
 }
 
 /**
- * Gera a URL pública de um link ZapFunil
+ * Gera a URL pública de um link da plataforma INTEL LEAD
  */
-export function gerarUrlZapFunil(slug: string, dominio?: string): string {
+export function gerarUrlIntelLead(slug: string, dominio?: string): string {
   if (dominio) {
     // Garante que o domínio não tenha protocolo para evitar duplicidade
     const domLimpo = dominio.replace(/^https?:\/\//, '').replace(/\/$/, '')

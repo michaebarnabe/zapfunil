@@ -2,7 +2,7 @@ import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { BarChart2, MousePointerClick, Link2, TrendingUp } from 'lucide-react'
-import { identificarOrigem, gerarUrlZapFunil } from '@/lib/utils'
+import { identificarOrigem, gerarUrlIntelLead } from '@/lib/utils'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -203,7 +203,7 @@ export default async function EstatisticasPage() {
                     <div className="flex justify-between items-center mb-2">
                       <div>
                         <p className="text-sm font-medium text-gray-900">{link.nome_link}</p>
-                        <p className="text-xs text-gray-400">{new URL(gerarUrlZapFunil(link.slug)).host}/{link.slug}</p>
+                        <p className="text-xs text-gray-400">{new URL(gerarUrlIntelLead(link.slug)).host}/{link.slug}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-lg font-bold text-gray-900">{link.cliques}</p>

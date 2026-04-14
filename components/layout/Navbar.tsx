@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
-import { Menu, X, Zap } from 'lucide-react'
+import { Menu, X, TrendingUp } from 'lucide-react'
 
 interface NavbarProps {
   usuarioNome?: string | null
@@ -18,11 +18,11 @@ export function Navbar({ usuarioNome }: NavbarProps) {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 shadow-lg shadow-brand-500/30 transition-transform group-hover:scale-105">
-              <Zap className="h-4 w-4 text-white fill-current" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 shadow-lg shadow-brand-600/30 transition-transform group-hover:scale-105">
+              <TrendingUp className="h-4 w-4 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">
-              Zap<span className="text-brand-500">Funil</span>
+            <span className="text-xl font-black text-gray-900 tracking-tight">
+              INTEL <span className="text-brand-600">LEAD</span>
             </span>
           </Link>
 

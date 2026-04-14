@@ -1,6 +1,6 @@
-# ⚡ ZapFunil
+# ⚡ INTEL LEAD
 
-**ZapFunil** não é apenas um encurtador de links; é uma plataforma de **Analytics Intelligence** para WhatsApp. Transformamos cliques em dados acionáveis, ajudando empresas a entenderem o comportamento, a intenção e a qualidade do tráfego que chega ao seu time de vendas.
+**INTEL LEAD** não é apenas um encurtador de links; é uma plataforma de **Analytics Intelligence** para WhatsApp. Transformamos cliques em dados acionáveis, ajudando empresas a entenderem o comportamento, a intenção e a qualidade do tráfego que chega ao seu time de vendas.
 
 ---
 
@@ -27,7 +27,7 @@ Nossa inteligência transforma dados brutos em insights estratégicos:
 
 ## 💰 Modelo SaaS (Trial/PRO)
 
-O ZapFunil opera em um sistema de assinatura simplificado:
+O INTEL LEAD opera em um sistema de assinatura simplificado:
 - **Trial PRO (14 dias)**: Acesso total a todas as ferramentas de inteligência logo no cadastro.
 - **Plano Único PRO (R$ 39,90/mês)**: Links ilimitados, domínios customizados e analytics avançado.
 - **Grace Period**: Se você cancelar, mantém o acesso até o último dia da sua renovação atual.

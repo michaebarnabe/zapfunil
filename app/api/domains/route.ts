@@ -80,12 +80,12 @@ export async function POST(request: NextRequest) {
 
     if (dominioExistente) {
       return NextResponse.json(
-        { mensagem: 'Esse domínio já está registrado no ZapFunil.' },
+        { mensagem: 'Esse domínio já está registrado na INTEL LEAD.' },
         { status: 409 }
       )
     }
 
-    const verification_token = `zapfunil-verification=${randomUUID()}`
+    const verification_token = `intellead-verification=${randomUUID()}`
 
     const { data: novoDominio, error } = await supabase
       .from('domains')

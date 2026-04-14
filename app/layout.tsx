@@ -10,20 +10,21 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: 'ZapFunil — Links inteligentes de WhatsApp',
-    template: '%s | ZapFunil',
+    default: 'INTEL LEAD — Analytics Intelligence para WhatsApp',
+    template: '%s | INTEL LEAD',
   },
-  description: 'Crie links inteligentes de WhatsApp com mensagens automáticas, rastreamento de cliques e funil de origem do lead. Converta mais clientes com o ZapFunil.',
+  description: 'A plataforma definitiva de inteligência para links de WhatsApp. Rastreie, analise e converta mais com INTEL LEAD.',
   keywords: ['WhatsApp', 'link WhatsApp', 'rastreamento', 'funil de vendas', 'leads', 'marketing digital'],
-  authors: [{ name: 'ZapFunil' }],
-  creator: 'ZapFunil',
+  authors: [{ name: 'INTEL LEAD' }],
+  creator: 'INTEL LEAD',
+  publisher: 'INTEL LEAD',
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: process.env.NEXT_PUBLIC_APP_URL,
-    title: 'ZapFunil — Links inteligentes de WhatsApp',
-    description: 'Crie links de WhatsApp com mensagens automáticas e rastreie seus leads.',
-    siteName: 'ZapFunil',
+    url: 'https://intellead.com.br',
+    title: 'INTEL LEAD — Analytics Intelligence para WhatsApp',
+    description: 'Transforme seus links de WhatsApp em uma ferramenta poderosa de vendas com rastreamento e inteligência.',
+    siteName: 'INTEL LEAD',
   },
   robots: {
     index: true,

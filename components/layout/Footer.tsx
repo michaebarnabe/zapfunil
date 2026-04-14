@@ -43,7 +43,7 @@ export function Footer() {
 
         <div className="mt-8 pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} ZapFunil. Todos os direitos reservados.
+            © {new Date().getFullYear()} INTEL LEAD. Todos os direitos reservados.
           </p>
           <p className="text-xs text-gray-400">
             Feito com 💚 para vendedores brasileiros

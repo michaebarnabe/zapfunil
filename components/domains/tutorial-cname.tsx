@@ -47,16 +47,16 @@ export function TutorialCNAME({
     {
       id: 'cname',
       title: 'Crie um registro CNAME',
-      description: 'Adicione um registro CNAME apontando para o domínio do ZapFunil',
-      record: dominio ? `${dominio.split('.')[0]} → zapfunil.com` : 'link → zapfunil.com',
-      value: 'zapfunil.com'
+      description: 'Adicione um registro CNAME apontando para o servidor da INTEL LEAD',
+      record: dominio ? `${dominio.split('.')[0]} → intellead.com.br` : 'link → intellead.com.br',
+      value: 'intellead.com.br'
     },
     {
       id: 'txt',
       title: 'Adicione o registro TXT de verificação',
       description: 'Este registro serve para comprovarmos que você é o dono do domínio',
-      record: token ? `@ → ${token}` : '@ → zapfunil-verification=xxx',
-      value: token || 'zapfunil-verification=SEU_TOKEN'
+      record: token ? `@ → ${token}` : '@ → intellead-verification=xxx',
+      value: token || 'intellead-verification=SEU_TOKEN'
     },
     {
       id: 'propagacao',
@@ -190,13 +190,13 @@ export function TutorialCNAME({
                             <div className="flex items-center justify-between mb-1.5">
                               <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Aponta para / Valor</span>
                               <button
-                                onClick={() => copyToClipboard('zapfunil.com', 102)}
+                                onClick={() => copyToClipboard('intellead.com.br', 102)}
                                 className="text-gray-500 hover:text-white transition-colors p-1"
                               >
                                 {copiedStep === 102 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
                               </button>
                             </div>
-                            <p className="text-white font-bold text-lg">zapfunil.com</p>
+                            <p className="text-white font-bold text-lg">intellead.com.br</p>
                           </div>
                         </div>
                       </div>

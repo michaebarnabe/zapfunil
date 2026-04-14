@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 /**
  * ROTA DE REDIRECIONAMENTO DINÂMICO
  *
- * Quando alguém acessa zapfunil.com/seulink:
+ * Quando alguém acessa intellead.com.br/seulink:
  * 1. Busca o link pelo slug no banco
  * 2. Calcula intention_score e detecta device_type
  * 3. Registra o clique enriquecido (fire-and-forget)
