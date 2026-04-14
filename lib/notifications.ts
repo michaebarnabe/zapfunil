@@ -1,34 +1,23 @@
-import { TransactionalEmailsApi, TransactionalEmailsApiApiKeys, SendSms, TransactionalSmsApi, TransactionalSmsApiApiKeys } from '@getbrevo/brevo'
+import { BrevoClient } from '@getbrevo/brevo'
 
 /**
- * Utilitário para envio de notificações transacionais via Brevo
+ * Utilitário para envio de notificações transacionais via Brevo (SDK v5)
  */
 
 const apiKey = process.env.BREVO_API_KEY || ''
 const senderEmail = process.env.BREVO_SENDER_EMAIL || 'contato@intellead.com.br'
 const adminPhone = process.env.ADMIN_PHONE || '+5511949216688'
 
-// API de Email
-const emailApi = new TransactionalEmailsApi()
-emailApi.setApiKey(TransactionalEmailsApiApiKeys.apiKey, apiKey)
-
-// API de SMS
-const smsApi = new TransactionalSmsApi()
-smsApi.setApiKey(TransactionalSmsApiApiKeys.apiKey, apiKey)
-
-interface Contact {
-  name: string
-  email: string
-}
+const brevo = new BrevoClient({ apiKey })
 
 /**
  * Envia e-mail de boas-vindas após o cadastro
  */
 export async function enviarEmailBoasVindas(email: string, nome: string) {
   if (!apiKey) return
-  
+
   try {
-    await emailApi.sendTransacEmail({
+    await brevo.transactionalEmails.sendTransacEmail({
       subject: "Bem-vindo à INTEL LEAD! 🚀",
       sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email, name: nome }],
@@ -59,7 +48,7 @@ export async function enviarEmailAlertaSenha(email: string) {
   if (!apiKey) return
 
   try {
-    await emailApi.sendTransacEmail({
+    await brevo.transactionalEmails.sendTransacEmail({
       subject: "Sua senha foi alterada - INTEL LEAD",
       sender: { name: "Segurança INTEL LEAD", email: senderEmail },
       to: [{ email }],
@@ -86,7 +75,7 @@ export async function enviarEmailContaExcluida(email: string) {
   if (!apiKey) return
 
   try {
-    await emailApi.sendTransacEmail({
+    await brevo.transactionalEmails.sendTransacEmail({
       subject: "Confirmação de exclusão de conta - INTEL LEAD",
       sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email }],
@@ -113,10 +102,10 @@ export async function enviarSMSAdminNovoCadastro(nome: string, email: string, pl
   if (!apiKey || !adminPhone) return
 
   try {
-    await smsApi.sendTransacSms({
-      sender: "INTEL LEAD",
+    await brevo.transactionalSms.sendTransacSms({
+      sender: "INTELLEAD",
       recipient: adminPhone,
-      content: `INTEL LEAD: Novo cadastro! 🚀\nNome: ${nome}\nEmail: ${email}\nPlano: ${plano.toUpperCase()}`,
+      content: `INTEL LEAD: Novo cadastro!\nNome: ${nome}\nEmail: ${email}\nPlano: ${plano.toUpperCase()}`,
       type: "transactional"
     })
   } catch (error) {
