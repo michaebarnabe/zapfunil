@@ -11,7 +11,11 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url)
     const preco = searchParams.get('preco') === '29.90' ? 2990 : 4990
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
+    
+    // Detecta URL dinamicamente se não houver env
+    const host = req.headers.get('host') || ''
+    const protocol = host.includes('localhost') ? 'http' : 'https'
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || `${protocol}://${host}`
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],

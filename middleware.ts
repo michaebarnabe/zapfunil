@@ -5,7 +5,7 @@ const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 
 // Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.)
-const APP_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN || 'localhost'
+const APP_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN
 
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil']
 
@@ -16,7 +16,10 @@ export function middleware(request: NextRequest) {
   const estaAutenticado = !!sessaoCookie?.value
 
   const hostSemPorta = host.split(':')[0]
-  const isMainDomain = hostSemPorta === APP_DOMAIN || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
+  
+  // O domínio principal é: ou o configurado, ou o host atual se for Vercel/localhost
+  const mainDomain = APP_DOMAIN || hostSemPorta
+  const isMainDomain = hostSemPorta === mainDomain || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
   
   // Extrai o slug (primeira parte do path)
   const segments = pathname.split('/').filter(Boolean)
@@ -49,7 +52,7 @@ export function middleware(request: NextRequest) {
   // Se for um domínio secundário tentando acessar rotas do app (login/dashboard), 
   // e não for o domínio principal, redireciona para o oficial
   if (!isMainDomain && isInternalPath && firstSegment !== 'api') {
-    return NextResponse.redirect(new URL(pathname, `https://${APP_DOMAIN}`))
+    return NextResponse.redirect(new URL(pathname, `https://${mainDomain}`))
   }
 
   // Protege rotas do dashboard
