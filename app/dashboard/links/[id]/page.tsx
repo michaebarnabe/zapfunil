@@ -120,7 +120,6 @@ export default async function LinkDetailPage({ params }: PageProps) {
               </h2>
             </CardHeader>
             <CardBody className="space-y-6">
-              {/* URL ZapFunil */}
               <div className="space-y-2">
                 <label className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Seu link INTEL LEAD</label>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">

@@ -121,7 +121,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
               <p className="text-sm font-semibold">Período de teste</p>
             </div>
             <p className="text-xs text-amber-100 mb-3">
-              Você tem {diasRestantes} dias restantes do seu trial PRO
+              Você tem {diasRestantes} dias restantes do seu trial
             </p>
             <Link 
               href="/dashboard/plano" 
@@ -132,7 +132,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
           </div>
         ) : (
           <div className="rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 p-4 text-white">
-            <p className="text-sm font-semibold mb-1">Plano PRO</p>
+            <p className="text-sm font-semibold mb-1">Assinatura Ativa</p>
             <p className="text-xs text-brand-100 mb-3">Acesso completo a todos os recursos</p>
             <Link 
               href="/dashboard/plano" 

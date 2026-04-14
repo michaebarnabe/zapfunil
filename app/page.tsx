@@ -58,7 +58,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up delay-200 opacity-0 fill-mode-forwards">
                 <Link href="/cadastro">
                   <Button size="lg" className="w-full sm:w-auto h-14 px-8 text-lg shadow-xl shadow-brand-500/20 hover:scale-105 transition-transform">
-                    Começar teste PRO grátis
+                    Começar teste grátis
                     <ArrowRight className="h-5 w-5" />
                   </Button>
                 </Link>
@@ -71,7 +71,7 @@ export default function HomePage() {
 
               <div className="mt-8 flex items-center justify-center gap-6 text-xs text-gray-400 animate-fade-in delay-500 opacity-0 fill-mode-forwards">
                 <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> 14 dias de Trial</span>
-                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Acesso PRO Total</span>
+                <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Acesso Total</span>
                 <span className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-brand-500" /> Sem cartão</span>
               </div>
             </div>
@@ -263,12 +263,11 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="mb-8 text-center">
-                  <h3 className="text-3xl font-bold text-gray-900 mb-2">INTEL LEAD PRO</h3>
+                  <h3 className="text-3xl font-bold text-gray-900 mb-2">INTEL LEAD</h3>
                   <p className="text-gray-500">Links ilimitados e sem barreiras</p>
                 </div>
                 <div className="text-center mb-8">
-                  <div className="text-sm text-gray-400 line-through">R$ 59,90</div>
-                  <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 39,90<span className="text-lg font-medium text-gray-400">/mês</span></div>
+                  <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 49,90<span className="text-lg font-medium text-gray-400">/mês</span></div>
                 </div>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
                   {['Links ilimitados', 'Cliques ilimitados', 'QR Code personalizado', 'Analytics de origem', 'Suporte WhatsApp', 'Relatórios p/ clientes', 'Pixels de Rastreio'].map(f => (
@@ -282,7 +281,7 @@ export default function HomePage() {
                 </ul>
                 <Link href="/cadastro" className="block">
                   <Button className="w-full h-16 text-xl font-black shadow-lg shadow-brand-500/30">
-                    Começar Teste PRO Grátis
+                    Começar Teste Grátis
                   </Button>
                 </Link>
                 <p className="text-center mt-4 text-xs text-gray-400 italic">Trial de 14 dias inclusos. Cancele quando quiser.</p>
@@ -305,7 +304,7 @@ export default function HomePage() {
             </p>
             <Link href="/cadastro">
               <Button variant="secondary" size="lg" className="h-16 px-10 text-xl font-black shadow-2xl">
-                Iniciar Teste PRO Grátis
+                Iniciar Teste Grátis
                 <ArrowRight className="h-6 w-6 ml-2" />
               </Button>
             </Link>

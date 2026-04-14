@@ -74,16 +74,16 @@ export default function CadastroPage() {
               <Zap className="h-5 w-5 text-white fill-current" />
             </div>
             <span className="text-2xl font-bold text-gray-900">
-              Zap<span className="text-brand-500">Funil</span>
+              INTEL <span className="text-brand-500">LEADS</span>
             </span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">Comece seu teste grátis</h1>
-          <p className="text-gray-500 mt-1">14 dias de acesso PRO completo</p>
+          <p className="text-gray-500 mt-1">14 dias de acesso completo</p>
         </div>
 
         {/* Benefícios */}
         <div className="flex justify-center gap-4 mb-6 text-xs text-gray-500">
-          {['14 dias de Trial', 'Acesso PRO total', 'Sem cartão'].map((b) => (
+          {['14 dias de Trial', 'Acesso total', 'Sem cartão'].map((b) => (
             <span key={b} className="flex items-center gap-1">
               <CheckCircle className="h-3 w-3 text-brand-500" />
               {b}
@@ -165,7 +165,7 @@ export default function CadastroPage() {
               loading={loading}
               id="btn-cadastro"
             >
-              {loading ? 'Criando conta...' : 'Começar meu teste PRO'}
+              {loading ? 'Criando conta...' : 'Começar meu teste grátis'}
             </Button>
 
             <p className="text-center text-xs text-gray-400">

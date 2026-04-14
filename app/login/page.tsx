@@ -70,7 +70,7 @@ export default function LoginPage() {
               <Zap className="h-5 w-5 text-white fill-current" />
             </div>
             <span className="text-2xl font-bold text-gray-900">
-              Zap<span className="text-brand-500">Funil</span>
+              INTEL <span className="text-brand-500">LEADS</span>
             </span>
           </Link>
           <h1 className="text-2xl font-bold text-gray-900">Bem-vindo de volta</h1>

@@ -6,6 +6,7 @@ import { CheckCircle, Zap, ShieldCheck, CreditCard, AlertTriangle } from 'lucide
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { BotaoCancelarPlano } from '@/components/dashboard/BotaoCancelarPlano'
+import { CountdownTimer } from '@/components/dashboard/CountdownTimer'
 export const dynamic = 'force-dynamic'
 export default async function PlanoPage() {
   const sessao = await obterSessao()
@@ -23,16 +24,16 @@ export default async function PlanoPage() {
     : 0
 
   const planoExibido = isTrial
-    ? 'INTEL LEAD PRO - Trial'
+    ? 'INTEL LEAD - Trial'
     : isPro
-      ? 'INTEL LEAD PRO'
+      ? 'INTEL LEAD'
       : 'Acesso Expirado'
 
-  const precoNormal = 59.90
-  const precoPromocional = 39.90
+  const precoNormal = 49.90
+  const precoPromocional = 29.90
   const textoOferta = trialExpirou
-    ? 'Promoção especial para você que testou a INTEL LEAD PRO!'
-    : 'Assine agora e garanta o preço promocional vitalício!'
+    ? 'Promoção especial para você que testou a INTEL LEAD!'
+    : 'Assine agora e garanta o preço promocional!'
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
@@ -58,7 +59,7 @@ export default async function PlanoPage() {
             {isTrial && (
               <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl">
                 <p className="text-sm text-amber-700 font-medium">
-                  Você tem <span className="font-bold">{diasRestantesTrial} dias restantes</span> do seu trial PRO
+                  Você tem <span className="font-bold">{diasRestantesTrial} dias restantes</span> do seu trial
                 </p>
               </div>
             )}
@@ -66,7 +67,7 @@ export default async function PlanoPage() {
             {isCancelado && temAcesso && (
               <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl">
                 <p className="text-sm text-blue-700 font-medium whitespace-pre-line">
-                  Sua assinatura foi cancelada, mas você ainda tem <span className="font-bold">acesso PRO por mais {diasRestantesPro} dias</span> (até {dataExpiracaoPro?.toLocaleDateString()}).
+                  Sua assinatura foi cancelada, mas você ainda tem <span className="font-bold">acesso por mais {diasRestantesPro} dias</span> (até {dataExpiracaoPro?.toLocaleDateString()}).
                 </p>
               </div>
             )}
@@ -113,15 +114,18 @@ export default async function PlanoPage() {
             </div>
 
             <div className="relative z-10">
-              {trialExpirou && (
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider mb-4 backdrop-blur-md border border-white/30">
-                  <span className="flex h-2 w-2 rounded-full bg-yellow-400 animate-pulse"></span>
-                  33% de Desconto Vitalício
-                </div>
-              )}
+              <div className="flex justify-between items-start mb-4">
+                {trialExpirou && (
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur-md border border-white/30">
+                    <span className="flex h-2 w-2 rounded-full bg-yellow-400 animate-pulse"></span>
+                    40% de Desconto Especial
+                  </div>
+                )}
+                {trialExpirou && <CountdownTimer />}
+              </div>
 
               <h3 className="text-2xl font-bold mb-2">
-                {trialExpirou ? 'Recupere seu Acesso PRO' : 'Garanta seu Acesso PRO'}
+                {trialExpirou ? 'Recupere seu Acesso' : 'Garanta seu Acesso'}
               </h3>
               <p className="text-brand-100 text-sm mb-6 leading-relaxed">
                 {trialExpirou 
@@ -138,7 +142,7 @@ export default async function PlanoPage() {
                     </div>
                     <div className="flex items-baseline gap-1">
                       <span className="text-5xl font-black">R$ {precoPromocional.toFixed(2)}</span>
-                      <span className="text-brand-200 text-lg">/mês</span>
+                      <span className="text-brand-200 text-lg">/1º mês</span>
                     </div>
                   </>
                 ) : (
@@ -162,7 +166,7 @@ export default async function PlanoPage() {
 
               <Link href={`/dashboard/plano/checkout?preco=${trialExpirou ? precoPromocional : precoNormal}`}>
                 <Button variant="secondary" className="w-full h-14 text-lg font-black shadow-xl shadow-black/20 hover:scale-[1.02] transition-transform active:scale-95">
-                  {trialExpirou ? 'Aproveitar Oferta PRO' : 'Fazer Upgrade Agora'}
+                  {trialExpirou ? 'Aproveitar Oferta' : 'Fazer Upgrade Agora'}
                 </Button>
               </Link>
               
