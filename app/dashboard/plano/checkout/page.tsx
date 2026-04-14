@@ -13,22 +13,20 @@ export default function CheckoutPage() {
    const preco = precoStr ? parseFloat(precoStr) : 59.90
    const [loading, setLoading] = useState(false)
 
-   async function handleSimularPagamento() {
+   async function handleConfirmarPagamento() {
       setLoading(true)
 
-      // Simulando delay de gateway de pagamento
-      await new Promise(r => setTimeout(r, 2000))
-
       try {
-         const resp = await fetch('/api/auth/upgrade', { method: 'POST' })
-         if (!resp.ok) throw new Error()
+         const resp = await fetch(`/api/checkout?preco=${preco.toFixed(2)}`)
+         const data = await resp.json()
 
-         // Upgrade deu certo!
-         router.push('/dashboard/plano?sucesso=true')
-         router.refresh()
-      } catch {
-         alert('Erro ao processar pagamento simulado.')
-      } finally {
+         if (data.url) {
+            window.location.href = data.url
+         } else {
+            throw new Error(data.error || 'Erro ao criar sessão de checkout')
+         }
+      } catch (error: any) {
+         alert(error.message || 'Erro ao processar pagamento.')
          setLoading(false)
       }
    }
@@ -40,13 +38,13 @@ export default function CheckoutPage() {
                <ShieldCheck className="h-8 w-8" />
             </div>
             <h1 className="text-2xl font-bold text-gray-900">Finalizar Assinatura</h1>
-            <p className="text-gray-500 mt-1">Simulação segura de pagamento</p>
+            <p className="text-gray-500 mt-1">Ambiente seguro via Stripe</p>
          </div>
 
          <Card className="overflow-hidden border-2 border-brand-500/20">
             <div className="bg-brand-500 p-6 text-white text-center">
                <p className="text-sm font-medium opacity-80 uppercase tracking-widest">Plano Selecionado</p>
-               <h2 className="text-3xl font-black">INTEL LEAD PRO</h2>
+               <h2 className="text-3xl font-black">INTEL LEAD</h2>
                <p className="mt-2 font-bold italic">R$ {preco.toFixed(2).replace('.', ',')} / {(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
             </div>
 
@@ -54,7 +52,7 @@ export default function CheckoutPage() {
                <div className="space-y-4">
                   <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl border border-gray-100">
                      <CreditCard className="h-5 w-5 text-gray-400" />
-                     <span className="text-sm font-medium text-gray-700">Cartão de Crédito (Simulado)</span>
+                     <span className="text-sm font-medium text-gray-700">Checkout Seguro Stripe</span>
                   </div>
                   <div className="p-4 rounded-xl border border-gray-100 bg-white space-y-3 opacity-50 grayscale select-none pointer-events-none">
                      <div className="h-8 bg-gray-100 rounded"></div>
@@ -67,11 +65,11 @@ export default function CheckoutPage() {
 
                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3 text-xs text-blue-700">
                   <Lock className="h-4 w-4 flex-shrink-0" />
-                  <p>Esta é uma página de teste. Ao clicar no botão, seu plano será alterado no banco de dados sem cobrança real.</p>
+                  <p>Você será redirecionado para o ambiente seguro da Stripe para concluir seu pagamento.</p>
                </div>
 
-               <Button onClick={handleSimularPagamento} loading={loading} className="w-full h-14 text-lg font-bold">
-                  Confirmar Pagamento
+               <Button onClick={handleConfirmarPagamento} loading={loading} className="w-full h-14 text-lg font-bold">
+                  Prosseguir para Pagamento
                   <ArrowRight className="h-5 w-5" />
                </Button>
 

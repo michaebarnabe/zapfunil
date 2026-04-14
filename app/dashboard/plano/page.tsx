@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { BotaoCancelarPlano } from '@/components/dashboard/BotaoCancelarPlano'
 import { CountdownTimer } from '@/components/dashboard/CountdownTimer'
+import { UpgradeFallback } from '@/components/dashboard/UpgradeFallback'
 export const dynamic = 'force-dynamic'
 export default async function PlanoPage() {
   const sessao = await obterSessao()
@@ -37,6 +38,8 @@ export default async function PlanoPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+      {/* Fallback de ativação pós-checkout */}
+      <UpgradeFallback />
       <div className="text-center">
         <h1 className="text-3xl font-bold text-gray-900">Seu Plano</h1>
         <p className="text-gray-500 mt-2">Gerencie sua assinatura e acesso</p>

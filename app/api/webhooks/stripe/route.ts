@@ -1,0 +1,49 @@
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
+import { stripe } from '@/lib/stripe'
+import { createServerSupabaseClient } from '@/lib/supabase'
+
+export async function POST(req: Request) {
+  const body = await req.text()
+  const signature = (await headers()).get('stripe-signature') as string
+
+  let event
+
+  try {
+    event = stripe.webhooks.constructEvent(
+      body,
+      signature,
+      process.env.STRIPE_WEBHOOK_SECRET || ''
+    )
+  } catch (error: any) {
+    console.error(`[Stripe Webhook Error]: ${error.message}`)
+    return NextResponse.json({ error: error.message }, { status: 400 })
+  }
+
+  // Handle successful payout/checkout
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object as any
+    const userId = session.metadata.userId
+
+    if (userId) {
+      const supabase = createServerSupabaseClient()
+      
+      const proExpiresAt = new Date()
+      proExpiresAt.setDate(proExpiresAt.getDate() + 30)
+
+      await supabase
+        .from('usuarios')
+        .update({ 
+          plano: 'pro',
+          pro_expires_at: proExpiresAt.toISOString(),
+          trial_expires_at: null,
+          cancela_ao_final: false
+        })
+        .eq('id', userId)
+
+      console.log(`[Stripe Webhook] Plano atualizado para o usuário: ${userId}`)
+    }
+  }
+
+  return NextResponse.json({ received: true })
+}
