@@ -84,6 +84,12 @@ export async function POST(request: NextRequest) {
       trial_expires_at: novoUsuario.trial_expires_at,
     })
 
+    // --- NOTIFICAÇÕES (Fire-and-forget) ---
+    import('@/lib/notifications').then(n => {
+      n.enviarEmailBoasVindas(novoUsuario.email, novoUsuario.nome);
+      n.enviarSMSAdminNovoCadastro(novoUsuario.nome, novoUsuario.email, novoUsuario.plano);
+    }).catch(e => console.error('[NOTIFICACOES] Erro ao disparar:', e));
+
     return NextResponse.json(
       {
         mensagem: 'Conta criada com sucesso',

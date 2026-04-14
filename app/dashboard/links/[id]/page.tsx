@@ -13,6 +13,8 @@ import { HeatmapCard } from '@/components/analytics/HeatmapCard'
 import { CanaisQualidadeCard } from '@/components/analytics/CanaisQualidadeCard'
 import { PerfilClienteCard } from '@/components/analytics/PerfilClienteCard'
 import { GeoDistribucaoCard } from '@/components/analytics/GeoDistribucaoCard'
+import { UTMComparisonCard } from '@/components/analytics/UTMComparisonCard'
+import { ShareReportButton } from '@/components/dashboard/ShareReportButton'
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
@@ -96,7 +98,8 @@ export default async function LinkDetailPage({ params }: PageProps) {
             <p className="text-gray-400 text-[10px] sm:text-xs uppercase tracking-wider font-medium">Criado em {formatarData(link.data_criacao)}</p>
           </div>
         </div>
-        <div className="sm:ml-auto w-full sm:w-auto">
+        <div className="sm:ml-auto w-full sm:w-auto flex flex-col sm:flex-row gap-3">
+          <ShareReportButton token={link.report_token} nomeLink={link.nome_link} />
           <Link href={`/dashboard/links/${id}/editar`} className="w-full sm:w-auto">
             <Button variant="secondary" size="sm" className="w-full sm:w-auto h-10 sm:h-9 font-semibold">
               Editar link
@@ -171,6 +174,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
               Analytics Intelligence
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <UTMComparisonCard linkId={id} />
               <ScoreIntencaoCard linkId={id} />
               <HeatmapCard linkId={id} />
               <CanaisQualidadeCard linkId={id} />

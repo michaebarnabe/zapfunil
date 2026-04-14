@@ -5,7 +5,7 @@ Este documento serve como a fonte da verdade para o estado atual do desenvolvime
 ---
 
 ## 📊 Estado Atual
-**Última Atualização:** 30/03/2026 (Fix Deploy Vercel)
+**Última Atualização:** 14/04/2026 (Refinamento de Roadmap e Status de Pixels)
 **Status Global:** 🟢 Funcional / Build OK (Local & Vercel)
 **Tecnologias:** Next.js, Tailwind CSS, Supabase (PostgreSQL), TypeScript
 
@@ -16,39 +16,35 @@ Este documento serve como a fonte da verdade para o estado atual do desenvolvime
 - [x] **Dashboard de Links:** Listagem, criação e edição de links rastreáveis.
 - [x] **Autenticação SaaS:** Login/Cadastro via Supabase Auth (Magic Links e Senha).
 - [x] **QR Codes:** Geração automática de QR Codes rastreáveis para cada link.
-- [ ] **Domínio Personalizado (PRO):** [PAUSADO] Configuração de domínio próprio via CNAME. Funcionalidade oculta temporariamente para simplificação do MVP.
+- [x] **Página Intersticial & Pixels:** Redirecionador intermediário (`/r/[slug]`) que dispara Meta Pixel e Google Ads antes do WhatsApp.
+- [x] **Painel Administrativo:** Área `/gestao` para controle de usuários e planos.
 
 ---
 
-## 🧠 Analytics Intelligence (Última Grande Atualização)
-Implementamos uma camada de inteligência de dados para transformar cliques em insights acionáveis.
+## 🧠 Analytics Intelligence (Diferencial Competitivo)
+Camada de inteligência que já está processando dados reais de cliques.
 
-### 1. Score de Intenção do Clique
-- **Algoritmo de Qualidade:** Score de 0 a 100 baseado em comportamento (Device, Horário, Recorrência de IP).
-- **Tempo na Página:** Tracking de retenção do usuário antes da ação (`tempo_pagina`).
-- **Classificação:** Leads segmentados em Alta, Média e Baixa intenção.
+### 1. Score de Intenção do Clique (Ativo)
+- **Algoritmo:** Pontuação de 0 a 100 baseada em Device (Mobile=25pts), Horários (Comercial=30pts), Frequência de IP (1º clique=25pts) e Tempo na Página (30pts).
+- **Classificação:** Baixa (0-40), Média (41-70) e Alta (71-100) intenção.
 
-### 2. Dashboard de Dados Avançados
-- **Heatmap 24/7:** Visualização de picos de tráfego por dia e hora.
-- **Ranking de Canais:** Identificação das melhores fontes de tráfego (Direct, Social, Search).
-- **Perfil do Cliente Ideal (ICP):** Resumo automático das características dos usuários que mais interagem.
-- **Alertas em Tempo Real:** Monitoramento de picos de tráfego e anomalias.
+### 2. Dashboard de Dados Avançados (Ativo)
+- **Heatmap 24/7:** Visualização de picos de tráfego por dia e hora (Fuso BRT).
+- **Ranking de Canais:** Identificação de origens (Instagram, Google, etc).
+- **Perfil do Cliente (ICP):** Resumo automático das características dos usuários.
 
 ---
 
-## 🏗️ Estrutura Técnica Recente
-- **Caminho das APIs:** `app/api/analytics/...`
-- **Componentes de UI:** `components/analytics/` (Cards: Heatmap, Score, Canais, Perfil).
-- **Lógica de Dados:** `lib/analytics/` (Módulos isolados para cada métrica).
-- **Domínios Personalizados:** `app/api/domains/...`, `app/dashboard/dominios/`, `components/domains/tutorial-cname.tsx`
+## 🚧 Em Desenvolvimento / Pausado
+- [/] **Domínio Personalizado (PRO):** (~50% Concluído). Lógica de CNAME/Middleware pronta. **Decisão:** Finalizar apenas após o lançamento e validação de aceitação do MVP.
+- [ ] **Múltiplos Destinos (Round Robin):** Distribuição automática de leads entre diferentes números de WhatsApp de uma equipe para um mesmo link.
 
 ---
 
-## 🎯 Próximos Passos (Roadmap sugerido)
-- [ ] **A/B Testing:** Comparação de múltiplos destinos para um mesmo link.
-- [ ] **Retargeting Pixels:** Integração facilitada com Facebook/Google Pixels.
-- [ ] **Exportação de Relatórios:** PDF/CSV customizados para clientes.
-- [ ] **Integração com WhatsApp:** Lógica para iniciar conversa já com contexto do score.
+## 🎯 Próximos Passos
+- [ ] **A/B Testing:** Comparação de múltiplos destinos/mensagens para um mesmo link.
+- [ ] **Exportação de Relatórios:** PDF/CSV para agências enviarem aos clientes.
+- [ ] **Lógica de Webhooks:** Notificar sistemas externos em cliques de "Alta Intenção".
 
 ---
 

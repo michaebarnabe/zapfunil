@@ -34,6 +34,25 @@ export function gerarUrlWhatsApp(numero: string, mensagem: string): string {
 }
 
 /**
+ * Enriquece a mensagem com metadados do lead (Score, Origem, Local)
+ */
+export function enriquecerMensagemWhatsApp(
+  mensagemBase: string,
+  contexto: {
+    score?: number
+    origem?: string
+    cidade?: string | null
+    estado?: string | null
+  }
+): string {
+  const { score, origem, cidade, estado } = contexto
+  const local = cidade && estado ? `${cidade} - ${estado}` : (cidade || estado || 'Local Desconhecido')
+  
+  const footer = `\n---\n[Ref: ${origem || 'Direto'} | Score: ${score || '??'} | ${local}]`
+  return `${mensagemBase}${footer}`
+}
+
+/**
  * Valida se um slug é válido (apenas letras minúsculas, números e hífens)
  */
 export function validarSlug(slug: string): boolean {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { gerarUrlWhatsApp } from '@/lib/utils'
+import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp } from '@/lib/utils'
 import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
 
 export const dynamic = 'force-dynamic'
@@ -114,6 +114,18 @@ export async function GET(
   }
 
   // Sem pixel: redirecionamento direto para máxima velocidade
-  const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
+  let mensagemFinal = link.mensagem
+  if ((link as any).mensagem_contexto) {
+    // Para o redirect direto, tentamos pegar a localização de forma rápida ou apenas Score/Origem
+    const loc = await buscarLocalizacao(ip)
+    mensagemFinal = enriquecerMensagemWhatsApp(link.mensagem, {
+      score: intention_score,
+      origem: identificarOrigem(referrer),
+      cidade: loc.cidade,
+      estado: loc.estado
+    })
+  }
+
+  const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, mensagemFinal)
   return NextResponse.redirect(whatsappUrl, { status: 302 })
 }

@@ -74,6 +74,11 @@ export async function PUT(request: NextRequest) {
         return NextResponse.json({ mensagem: 'Erro ao atualizar senha' }, { status: 500 })
       }
 
+      // --- NOTIFICAÇÃO ---
+      import('@/lib/notifications').then(n => {
+        n.enviarEmailAlertaSenha(sessao.email);
+      }).catch(e => console.error('[NOTIFICACOES] Erro ao disparar:', e));
+
       return NextResponse.json({ mensagem: 'Senha alterada com sucesso' })
     }
 

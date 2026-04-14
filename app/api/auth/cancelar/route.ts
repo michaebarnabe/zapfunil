@@ -28,6 +28,11 @@ export async function POST(request: NextRequest) {
       cancela_ao_final: true
     })
 
+    // --- NOTIFICAÇÃO ---
+    import('@/lib/notifications').then(n => {
+      n.enviarEmailContaExcluida(sessao.email); // Usando a mesma lógica de despedida
+    }).catch(e => console.error('[NOTIFICACOES] Erro ao disparar:', e));
+
     return NextResponse.json({ 
       mensagem: 'Cancelamento agendado com sucesso. Você manterá o acesso PRO até o final do ciclo atual.'
     })

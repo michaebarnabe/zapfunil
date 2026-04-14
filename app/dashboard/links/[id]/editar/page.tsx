@@ -28,6 +28,7 @@ export default function EditarLinkPage({ params }: PageProps) {
     categoria: '',
     pixel_meta_id: '',
     pixel_google_id: '',
+    mensagem_contexto: false,
   })
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -49,6 +50,7 @@ export default function EditarLinkPage({ params }: PageProps) {
           categoria: data.categoria || '',
           pixel_meta_id: data.pixel_meta_id || '',
           pixel_google_id: data.pixel_google_id || '',
+          mensagem_contexto: data.mensagem_contexto || false,
         })
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
@@ -246,6 +248,32 @@ export default function EditarLinkPage({ params }: PageProps) {
               error={erros.mensagem}
               rows={4}
             />
+
+            {/* Mensagem Inteligente */}
+            <div className="pt-4 border-t border-gray-100 mt-6">
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <div className="flex items-center h-5">
+                  <input
+                    id="mensagem-contexto"
+                    type="checkbox"
+                    checked={form.mensagem_contexto}
+                    onChange={(e) => setForm(prev => ({ ...prev, mensagem_contexto: e.target.checked }))}
+                    className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                  />
+                </div>
+                <div className="text-sm">
+                  <span className="font-bold text-gray-900 group-hover:text-brand-600 transition-colors">Mensagem Inteligente (Pack X1)</span>
+                  <p className="text-xs text-gray-500">
+                    Anexa ao final da mensagem: <strong>Score, Origem e Localização</strong>.
+                  </p>
+                  <div className="mt-2 py-1.5 px-2.5 bg-brand-50 rounded-lg border border-brand-100 inline-block">
+                     <p className="text-[10px] text-brand-700 italic">
+                        Ex: "... [Ref: Instagram | Score: 85 | São Paulo - SP]"
+                     </p>
+                  </div>
+                </div>
+              </label>
+            </div>
           </CardBody>
         </Card>
 

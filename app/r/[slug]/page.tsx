@@ -1,6 +1,8 @@
 import { notFound, redirect } from 'next/navigation'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { gerarUrlWhatsApp, gerarUrlZapFunil } from '@/lib/utils'
+import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp } from '@/lib/utils'
+import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
+import { headers } from 'next/headers'
 import type { Metadata } from 'next'
 
 interface PageProps {
@@ -20,7 +22,7 @@ export default async function IntersticiaiPage({ params, searchParams }: PagePro
 
   const { data: link } = await supabase
     .from('links')
-    .select('numero_whatsapp, mensagem, pixel_meta_id, pixel_google_id, nome_link')
+    .select('numero_whatsapp, mensagem, pixel_meta_id, pixel_google_id, nome_link, mensagem_contexto')
     .eq('slug', slug.toLowerCase())
     .eq('ativo', true)
     .single()
@@ -29,13 +31,30 @@ export default async function IntersticiaiPage({ params, searchParams }: PagePro
 
   const linkAny = link as any
 
-  // Se não há pixels, redireciona direto
-  const temPixel = linkAny.pixel_meta_id || linkAny.pixel_google_id
-  if (!temPixel) {
-    redirect(gerarUrlWhatsApp(linkAny.numero_whatsapp, linkAny.mensagem))
+  // --- Inteligência de Mensagem (se habilitado) ---
+  let mensagemFinal = linkAny.mensagem
+  if (linkAny.mensagem_contexto) {
+    const head = await headers()
+    const userAgent = head.get('user-agent') || ''
+    const referrer = head.get('referer') || ''
+    const ip = head.get('x-forwarded-for')?.split(',')[0]?.trim() || ''
+
+    const device = detectarDevice(userAgent)
+    const { score } = calcularScore({ deviceType: device, cliquesIpCount: 1 })
+    
+    // Geo rápida via headers da Vercel (fallback para string vazia se não houver)
+    const cidade = head.get('x-vercel-ip-city')
+    const estado = head.get('x-vercel-ip-country-region')
+
+    mensagemFinal = enriquecerMensagemWhatsApp(linkAny.mensagem, {
+      score,
+      origem: identificarOrigem(referrer),
+      cidade: cidade,
+      estado: estado
+    })
   }
 
-  const whatsappUrl = gerarUrlWhatsApp(linkAny.numero_whatsapp, linkAny.mensagem)
+  const whatsappUrl = gerarUrlWhatsApp(linkAny.numero_whatsapp, mensagemFinal)
   const metaPixelId = linkAny.pixel_meta_id || ''
   const googlePixelId = linkAny.pixel_google_id || ''
 

@@ -8,28 +8,30 @@
 
 ### 🧠 Analytics Intelligence
 Nossa inteligência transforma dados brutos em insights estratégicos:
-- **Intention Score (0-100)**: Algoritmo próprio que mede a qualidade do lead baseado em comportamento, dispositivo e recorrência.
-- **Geolocalização em Tempo Real**: Saiba a Cidade e Estado de cada clique capturado automaticamente.
-- **Rastreio Granular de UTMs**: Identificação precisa da origem (Source, Medium, Campaign, Content, Term).
-- **Heatmap 24/7**: Visualize os picos de tráfego por dia e hora para otimizar suas campanhas.
-- **Perfil do Cliente (ICP)**: Resumo automático do perfil técnico e comportamental dos seus usuários.
-- **Visitantes Únicos vs Cliques**: Diferenciação entre curiosidade e real intenção de compra.
+- **Intention Score (0-100)**: Algoritmo próprio que mede a qualidade do lead baseado em dispositivo, horário comercial, frequência de IP e tempo na página.
+- **Geolocalização em Tempo Real**: Cidade e Estado capturados automaticamente via IP para cada clique.
+- **Rastreio Granular de UTMs**: Identificação completa de Source, Medium, Campaign, Content e Term.
+- **Heatmap 24/7**: Matriz 7×24 de cliques por dia da semana e hora (fuso BRT).
+- **Perfil do Cliente (ICP)**: Resumo automatizado do perfil técnico e comportamental dos visitantes.
+- **Channel Ranking**: Classificação de canais por qualidade (Excelente/Bom/Regular) baseada no score médio.
+- **Device Detection**: Identificação automática de Mobile, Tablet e Desktop.
 
 ### 🔗 Gestão de Links & Performance
-- **Redirecionamento Inteligente**: Links ultra-rápidos com slugs personalizados.
-- **Múltiplos Destinos**: (Roadmap) Distribuição de leads entre membros da equipe.
-- **QR Codes Inteligentes**: Gerados automaticamente com rastreio de origem.
-- **Pixels de Conversão (Meta & Google)**: Disparo de eventos de Lead e Conversion com sistema de **Handshake Real** para validação de IDs.
-- **Custom Domains (PRO)**: Use o seu próprio domínio (ex: `link.suaempresa.com.br`) via configuração CNAME/TXT ou Cloudflare.
+- **Redirecionamento Inteligente**: Links ultra-rápidos com slugs personalizados e cache edge.
+- **QR Codes Inteligentes**: Gerados automaticamente com rastreio de origem via parâmetro src.
+- **Pixels de Conversão (Meta & Google)**: Página intersticial com handshake real para validação de event IDs.
+- **Custom Domains (PRO)**: Use seu próprio domínio (ex: `link.suaempresa.com.br`) via configuração CNAME/TXT.
+- **Múltiplos Destinos**: Em desenvolvimento — distribuição de leads entre membros da equipe.
 
 ---
 
 ## 💰 Modelo SaaS (Trial/PRO)
 
 O ZapFunil opera em um sistema de assinatura simplificado:
-- **Trial PRO (3 dias)**: Acesso total a todas as ferramentas de inteligência logo no cadastro.
-- **Plano Único PRO**: Links ilimitados, domínios customizados e analytics avançado por um preço fixo.
+- **Trial PRO (14 dias)**: Acesso total a todas as ferramentas de inteligência logo no cadastro.
+- **Plano Único PRO (R$ 39,90/mês)**: Links ilimitados, domínios customizados e analytics avançado.
 - **Grace Period**: Se você cancelar, mantém o acesso até o último dia da sua renovação atual.
+- **Whitelist PRO**: E-mails de parceiros/influencers reciben 365 dias de PRO automaticamente.
 
 ---
 
@@ -38,12 +40,36 @@ O ZapFunil opera em um sistema de assinatura simplificado:
 | Camada | Tecnologia |
 |--------|-----------|
 | **Frontend** | [Next.js 15](https://nextjs.org) + [React 19](https://react.dev) |
-| **Estilização** | Tailwind CSS + Lucide Icons |
+| **Estilização** | Tailwind CSS + Lucide Icons + Sonner (toasts) |
 | **Banco de Dados** | [Supabase](https://supabase.com) (PostgreSQL) |
-| **Autenticação** | Supabase Auth (Email & Senha / Magic Links) |
-| **Infraestrutura** | Vercel (Edge Functions) |
+| **Autenticação** | Supabase Auth (Email/Senha + Magic Links) |
+| **Infraestrutura** | Vercel (Edge Runtime) |
+| **Geolocalização** | ip-api.com (API gratuita) |
+
+## 📡 Arquitetura da API
+
+```
+/[slug]              → Redirecionamento Público
+/r/[slug]            → Página Intersticial (pixels)
+/api/analytics/*      → Endpoints protegidos
+/api/domains/*      → Gestão de domínios customizados
+/api/gestao/*       → Painel administrativo (role: admin)
+/dashboard/*        → Dashboard autenticado
+/gestao/*           → Área de administrativas
+```
 
 ---
+
+## 📊 Analytics Implementados
+
+| Endpoint | Descrição |
+|----------|-----------|
+| `/api/analytics/scores` | Distribuição de scores (baixo/médio/alto) |
+| `/api/analytics/profile` | Perfil ICP com device, horários, canais |
+| `/api/analytics/geo` | Top 5 cidades e estados |
+| `/api/analytics/heatmap` | Matriz 7×24 por dia/hora |
+| `/api/analytics/channels` | Ranking de canais por qualidade |
+| `/api/analytics/tempo-pagina` | Tempo médio na página |
 
 ## 🗺️ Roadmap de Evolução
 
@@ -51,7 +77,10 @@ O ZapFunil opera em um sistema de assinatura simplificado:
 - [x] **Dashboard de Analytics Visual (Heatmap/ICP)**
 - [x] **Geolocalização e Rastreio UTM**
 - [x] **Pixels de Conversão (Meta e Google Ads)**
+- [x] **Painel Administrativo (/gestao)**
 - [ ] **A/B Testing**: Teste diferentes mensagens para o mesmo slug.
+- [ ] **Múltiplos Destinos**: Distribuição entre membros da equipe.
+- [ ] **Webhooks**: Notificações em tempo real para novos cliques.
 
 ---
 
