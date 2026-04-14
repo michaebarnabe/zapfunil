@@ -29,7 +29,7 @@ export function ShareReportButton({ token, nomeLink }: ShareReportButtonProps) {
   return (
     <div className="flex items-center gap-2">
       <Button 
-        variant="outline" 
+        variant="secondary" 
         size="sm" 
         onClick={handleCopy}
         className="h-9 px-4 border-dashed border-brand-200 hover:border-brand-500 hover:bg-brand-50 text-brand-600 font-bold flex gap-2"
