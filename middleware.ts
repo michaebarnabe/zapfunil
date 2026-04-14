@@ -4,8 +4,8 @@ const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 
-// Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.)
-const APP_DOMAIN = process.env.NEXT_PUBLIC_APP_DOMAIN
+// Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.) separados por vírgula
+const APP_DOMAINS = (process.env.NEXT_PUBLIC_APP_DOMAINS || 'intellead.com.br,zapfunil.online').split(',').map(d => d.trim())
 
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil']
 
@@ -16,11 +16,11 @@ export function middleware(request: NextRequest) {
   const estaAutenticado = !!sessaoCookie?.value
 
   const hostSemPorta = host.split(':')[0]
-  
-  // O domínio principal é: ou o configurado, ou o host atual se for Vercel/localhost
-  const mainDomain = APP_DOMAIN || hostSemPorta
-  const isMainDomain = hostSemPorta === mainDomain || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
-  
+
+  // Verifica se o host atual está na lista de domínios oficiais ou é vercel/localhost
+  const isMainDomain = APP_DOMAINS.includes(hostSemPorta) || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
+  const mainDomain = isMainDomain ? hostSemPorta : APP_DOMAINS[0]
+
   // Extrai o slug (primeira parte do path)
   const segments = pathname.split('/').filter(Boolean)
   const firstSegment = segments[0]
@@ -40,12 +40,12 @@ export function middleware(request: NextRequest) {
     })
 
     const response = NextResponse.rewrite(redirectUrl)
-    
+
     // Se for um domínio externo (não o principal), marca como custom domain
     if (!isMainDomain) {
       response.headers.set('x-custom-domain', hostSemPorta)
     }
-    
+
     return response
   }
 
@@ -68,7 +68,7 @@ export function middleware(request: NextRequest) {
     try {
       const decoded = Buffer.from(sessaoCookie.value, 'base64').toString('utf-8')
       const sessao = JSON.parse(decoded)
-      
+
       // Proteção de Rota de Gestão (Apenas Admins)
       if (pathname.startsWith('/gestao') && sessao.role !== 'admin') {
         return NextResponse.redirect(new URL('/dashboard', request.url))
@@ -77,7 +77,7 @@ export function middleware(request: NextRequest) {
       const isPro = sessao.plano === 'pro'
       const trialExpiresAt = sessao.trial_expires_at
       const isTrialValido = trialExpiresAt ? new Date(trialExpiresAt) > new Date() : false
-      
+
       const temAcesso = isPro || isTrialValido
       const isPaginaPlano = pathname === '/dashboard/plano' || pathname === '/dashboard/plano/checkout'
 
