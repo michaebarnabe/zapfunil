@@ -5,7 +5,7 @@ const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 
 // Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.) separados por vírgula
-const APP_DOMAINS = (process.env.NEXT_PUBLIC_APP_DOMAINS || 'intellead.com.br,zapfunil.online').split(',').map(d => d.trim())
+const APP_DOMAINS = (process.env.NEXT_PUBLIC_APP_DOMAINS || 'intellead.com.br,zapfunil.online').split(',').map(d => d.trim().toLowerCase())
 
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil']
 
@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
   const sessaoCookie = request.cookies.get(SESSION_COOKIE)
   const estaAutenticado = !!sessaoCookie?.value
 
-  const hostSemPorta = host.split(':')[0]
+  const hostSemPorta = host.split(':')[0].toLowerCase()
 
   // Verifica se o host atual está na lista de domínios oficiais ou é vercel/localhost
   const isMainDomain = APP_DOMAINS.includes(hostSemPorta) || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
@@ -81,8 +81,8 @@ export function middleware(request: NextRequest) {
       const temAcesso = isPro || isTrialValido
       const isPaginaPlano = pathname === '/dashboard/plano' || pathname === '/dashboard/plano/checkout'
 
-      // Se não tem acesso e tenta acessar algo que não seja a página de upgrade
-      if (!temAcesso && !isPaginaPlano && !pathname.startsWith('/gestao')) {
+      // Se não tem acesso e tenta acessar algo que não seja a página de upgrade ou a própria dashboard
+      if (!temAcesso && !isPaginaPlano && !pathname.startsWith('/gestao') && pathname !== '/dashboard') {
         return NextResponse.redirect(new URL('/dashboard', request.url))
       }
     } catch (e) {
@@ -95,6 +95,9 @@ export function middleware(request: NextRequest) {
   if (rotaAuth && estaAutenticado) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
+
+  // Debug (opcional, remova se não quiser poluir logs)
+  // console.log(`[Middleware] Host: ${hostSemPorta}, Path: ${pathname}, Main: ${isMainDomain}`)
 
   return NextResponse.next()
 }
