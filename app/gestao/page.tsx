@@ -30,20 +30,25 @@ interface Cliente {
   data_criacao: string
   plano: string
   plano_expiracao?: string
+  trial_expires_at?: string
 }
 
 export default function GestaoPage() {
   const [loading, setLoading] = useState(true)
-  const [abaAtiva, setAbaAtiva] = useState<'clientes' | 'config'>('clientes')
+  const [abaAtiva, setAbaAtiva] = useState<'clientes' | 'config' | null>(null)
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [metricas, setMetricas] = useState({ total: 0, trials: 0, pros: 0, expirando: 0 })
   const [busca, setBusca] = useState('')
-  
-    // Estados para Configurações Globais
-  const [config, setConfig] = useState<{ dominios: any[], whitelist: any[] }>({ dominios: [], whitelist: [] })
-  const [novoItem, setNovoItem] = useState({ type: '', value: '', label: '' })
+  const [whitelist, setWhitelist] = useState<any[]>([])
+  const [novoEmail, setNovoEmail] = useState('')
+  const [origemEmail, setOrigemEmail] = useState('')
+  const [loadingWhitelist, setLoadingWhitelist] = useState(false)
   const [editando, setEditando] = useState<Cliente | null>(null)
   const [salvando, setSalvando] = useState(false)
+
+  useEffect(() => {
+    setAbaAtiva('clientes')
+  }, [])
 
   const carregarDados = async () => {
     try {
@@ -54,11 +59,6 @@ export default function GestaoPage() {
         setClientes(data.usuarios)
         setMetricas(data.metricas)
       }
-
-      // Carrega configs globais
-      const resConfig = await fetch('/api/gestao/config')
-      const dataConfig = await resConfig.json()
-      setConfig(dataConfig)
     } catch (err) {
       console.error('Erro ao carregar dados de gestão')
     } finally {
@@ -70,40 +70,62 @@ export default function GestaoPage() {
     carregarDados()
   }, [])
 
-  const handleSalvarConfig = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!novoItem.value) return
+  useEffect(() => {
+    if (abaAtiva === 'config') {
+      carregarWhitelist()
+    }
+  }, [abaAtiva])
 
+  const carregarWhitelist = async () => {
+    try {
+      const res = await fetch('/api/gestao/config')
+      const data = await res.json()
+      if (data.whitelist) {
+        setWhitelist(data.whitelist)
+      }
+    } catch (err) {
+      console.error('Erro ao carregar whitelist')
+    }
+  }
+
+  const adicionarEmail = async () => {
+    if (!novoEmail.trim()) return
+    setLoadingWhitelist(true)
     try {
       const res = await fetch('/api/gestao/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(novoItem)
+        body: JSON.stringify({ type: 'whitelist', value: novoEmail.trim(), label: origemEmail })
       })
       if (res.ok) {
-        toast.success('Item adicionado com sucesso')
-        setNovoItem({ type: '', value: '', label: '' })
-        carregarDados()
+        toast.success('E-mail adicionado à whitelist')
+        setNovoEmail('')
+        setOrigemEmail('')
+        carregarWhitelist()
       } else {
-        const d = await res.json()
-        toast.error(d.mensagem)
+        const data = await res.json()
+        toast.error(data.mensagem || 'Erro ao adicionar')
       }
     } catch (err) {
-      toast.error('Erro ao salvar')
+      toast.error('Erro ao adicionar')
+    } finally {
+      setLoadingWhitelist(false)
     }
   }
 
-  const handleRemoverConfig = async (id: string, type: 'domain' | 'whitelist') => {
+  const removerEmail = async (id: string) => {
+    if (!confirm('Remover este e-mail da whitelist?')) return
     try {
-      const res = await fetch(`/api/gestao/config?id=${id}&type=${type}`, { method: 'DELETE' })
+      const res = await fetch(`/api/gestao/config?id=${id}&type=whitelist`, { method: 'DELETE' })
       if (res.ok) {
-        toast.success('Item removido')
-        carregarDados()
+        toast.success('Removido da whitelist')
+        carregarWhitelist()
       }
     } catch (err) {
       toast.error('Erro ao remover')
     }
   }
+
 
   const handleSalvarAlteracoes = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -116,7 +138,8 @@ export default function GestaoPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           plano: editando.plano,
-          plano_expiracao: editando.plano_expiracao,
+          plano_expiracao: editando.plano === 'pro' ? editando.plano_expiracao : null,
+          trial_expires_at: editando.plano === 'trial' ? editando.trial_expires_at : null,
           role: editando.role
         })
       })
@@ -159,8 +182,8 @@ export default function GestaoPage() {
     c.email.toLowerCase().includes(busca.toLowerCase())
   )
 
-  const formatarData = (data?: string) => {
-    if (!data) return '-'
+  const formatarData = (data?: string | null) => {
+    if (!data) return ''
     // Corrige data para input date (YYYY-MM-DD)
     if (data.includes('T')) return data.split('T')[0]
     return data
@@ -168,19 +191,36 @@ export default function GestaoPage() {
 
   const formatarDataExibicao = (data?: string) => {
     if (!data) return '-'
-    return new Date(data).toLocaleDateString('pt-BR')
+    return new Date(data).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
   }
 
   const getStatusPlano = (cliente: Cliente) => {
     if (cliente.role === 'admin') return { label: 'Admin', color: 'bg-indigo-100 text-indigo-700' }
     
-    const hoje = new Date()
-    const exp = cliente.plano_expiracao ? new Date(cliente.plano_expiracao) : null
+    const hoje = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }))
+    let expDate = null
     
-    if (exp && exp < hoje) return { label: 'Expirado', color: 'bg-red-100 text-red-700' }
-    if (cliente.plano === 'pro') return { label: 'PRO Active', color: 'bg-emerald-100 text-emerald-700' }
+    if (cliente.trial_expires_at) {
+      expDate = new Date(cliente.trial_expires_at)
+    } else if (cliente.plano === 'pro' && cliente.plano_expiracao) {
+      expDate = new Date(cliente.plano_expiracao)
+    }
     
-    return { label: 'Trial', color: 'bg-amber-100 text-amber-700' }
+    if (expDate && expDate < hoje) return { label: 'Expirado', color: 'bg-red-100 text-red-700' }
+    if (cliente.plano === 'pro') return { label: 'PRO', color: 'bg-emerald-100 text-emerald-700' }
+    if (cliente.trial_expires_at && expDate && expDate > hoje) return { label: 'Trial', color: 'bg-amber-100 text-amber-700' }
+    
+    return { label: 'Free', color: 'bg-gray-100 text-gray-600' }
+  }
+
+  const getDataExpiracao = (cliente: Cliente) => {
+    if (cliente.plano === 'trial' && cliente.trial_expires_at) {
+      return cliente.trial_expires_at
+    }
+    if (cliente.plano === 'pro' && cliente.plano_expiracao) {
+      return cliente.plano_expiracao
+    }
+    return null
   }
 
   return (
@@ -224,11 +264,20 @@ export default function GestaoPage() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">Expiração</label>
+                    <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                      {editando.plano === 'trial' ? 'Expiração Trial' : 'Expiração PRO'}
+                    </label>
                     <Input 
                       type="date"
-                      value={formatarData(editando.plano_expiracao)}
-                      onChange={e => setEditando({...editando, plano_expiracao: e.target.value + 'T23:59:59Z'})}
+                      value={formatarData(editando.plano === 'trial' ? editando.trial_expires_at : editando.plano_expiracao)}
+                      onChange={e => {
+                        const novaData = e.target.value + 'T23:59:59Z'
+                        if (editando.plano === 'trial') {
+                          setEditando({...editando, trial_expires_at: novaData})
+                        } else {
+                          setEditando({...editando, plano_expiracao: novaData})
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -270,27 +319,20 @@ export default function GestaoPage() {
       <div className="flex gap-1 p-1 bg-gray-100 rounded-2xl w-fit">
         <button 
           onClick={() => setAbaAtiva('clientes')}
-          className={cn(
-            "px-6 py-2.5 rounded-xl text-sm font-bold transition-all",
-            abaAtiva === 'clientes' ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
-          )}
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${(abaAtiva || 'clientes') === 'clientes' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
         >
           Clientes
         </button>
         <button 
           onClick={() => setAbaAtiva('config')}
-          className={cn(
-            "px-6 py-2.5 rounded-xl text-sm font-bold transition-all",
-            abaAtiva === 'config' ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"
-          )}
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${abaAtiva === 'config' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
         >
-          Configurações Globais
+          Configurações
         </button>
       </div>
 
-      {abaAtiva === 'clientes' ? (
-        <>
-
+      {/* Só mostra conteúdo quando abaAtiva for definida */}
+      {abaAtiva === 'clientes' && ( <>
       {/* Cards de Métricas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm">
@@ -405,10 +447,10 @@ export default function GestaoPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm font-medium">
-                          {cliente.plano_expiracao ? (
+                          {getDataExpiracao(cliente) ? (
                             <div className="flex items-center gap-2">
                               <Calendar className="h-4 w-4 text-gray-400" />
-                              {formatarDataExibicao(cliente.plano_expiracao)}
+                              {formatarDataExibicao(getDataExpiracao(cliente)!)}
                             </div>
                           ) : '-'}
                         </td>
@@ -452,81 +494,79 @@ export default function GestaoPage() {
         </Link>
       </div>
       </>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in slide-in-from-bottom-4 duration-500">
-          {/* Gerenciamento de Domínios */}
-          <Card className="border-none shadow-sm h-fit">
-            <CardHeader>
-              <CardTitle>Domínios do Sistema</CardTitle>
-              <CardDescription>Adicione espelhos oficiais que todos os usuários podem usar.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <form onSubmit={handleSalvarConfig} className="flex gap-2">
-                <Input 
-                  placeholder="ex: zf-funil.io" 
-                  value={novoItem.type === 'domain' ? novoItem.value : ''}
-                  onChange={e => setNovoItem({ type: 'domain', value: e.target.value.toLowerCase(), label: '' })}
-                />
-                <Button type="submit">Adicionar</Button>
-              </form>
-              <div className="space-y-2">
-                {config.dominios.map(d => (
-                  <div key={d.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 group">
-                    <div className="flex items-center gap-3">
-                      <div className="h-2 w-2 rounded-full bg-emerald-500"></div>
-                      <span className="text-sm font-medium">{d.dominio}</span>
-                    </div>
-                    <Button variant="ghost" size="sm" onClick={() => handleRemoverConfig(d.id, 'domain')} className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                      Remover
-                    </Button>
-                  </div>
-                ))}
-                {config.dominios.length === 0 && <p className="text-center text-sm text-gray-400 py-4">Nenhum domínio extra cadastrado.</p>}
-              </div>
-            </CardContent>
-          </Card>
+      )}
 
-          {/* Whitelist Influencers */}
-          <Card className="border-none shadow-sm h-fit">
-            <CardHeader>
-              <CardTitle>Whitelist PRO (Influencers)</CardTitle>
-              <CardDescription>E-mails aprovados para receber 365 dias de PRO no cadastro.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <form onSubmit={handleSalvarConfig} className="space-y-3">
-                <Input 
-                   placeholder="E-mail do Influencer" 
-                   value={novoItem.type === 'whitelist' ? novoItem.value : ''}
-                   onChange={e => setNovoItem({ ...novoItem, type: 'whitelist', value: e.target.value.toLowerCase() })}
+      {/* Aba Configurações - Whitelist de Influenciadores */}
+      {abaAtiva === 'config' && (
+        <Card className="border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg">Whitelist de Influenciadores</CardTitle>
+            <CardDescription>
+              E-mails de influenciadores que ganham acesso PRO gratuito por 365 dias ao se cadastrar.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-col md:flex-row gap-3">
+              <div className="flex-1">
+                <Input
+                  type="email"
+                  placeholder="email@influenciador.com"
+                  value={novoEmail}
+                  onChange={(e) => setNovoEmail(e.target.value)}
                 />
-                <div className="flex gap-2">
-                  <Input 
-                    placeholder="Origem (ex: Grupo Face)" 
-                    value={novoItem.type === 'whitelist' ? novoItem.label : ''}
-                    onChange={e => setNovoItem({ ...novoItem, label: e.target.value })}
-                  />
-                  <Button type="submit">Liberar PRO</Button>
-                </div>
-              </form>
-              <div className="space-y-2">
-                {config.whitelist.map(w => (
-                  <div key={w.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100 group">
-                    <div>
-                      <div className="text-sm font-bold">{w.email}</div>
-                      <div className="text-[10px] text-gray-500 uppercase font-bold tracking-tight">{w.origem || 'Sem origem'}</div>
-                    </div>
-                    <Button variant="ghost" size="sm" onClick={() => handleRemoverConfig(w.id, 'whitelist')} className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                       Remover
-                    </Button>
-                  </div>
-                ))}
-                {config.whitelist.length === 0 && <p className="text-center text-sm text-gray-400 py-4">Nenhum e-mail liberado ainda.</p>}
               </div>
-            </CardContent>
-          </Card>
-        </div>
+              <div className="w-full md:w-48">
+                <Input
+                  placeholder="Origem (ex: Instagram)"
+                  value={origemEmail}
+                  onChange={(e) => setOrigemEmail(e.target.value)}
+                />
+              </div>
+              <Button onClick={adicionarEmail} loading={loadingWhitelist} className="w-full md:w-auto">
+                Adicionar
+              </Button>
+            </div>
+
+            {whitelist.length === 0 ? (
+              <p className="text-center text-gray-400 py-8">Nenhum e-mail na whitelist ainda.</p>
+            ) : (
+              <div className="border rounded-xl overflow-hidden">
+                <table className="w-full text-left">
+                  <thead className="bg-gray-50 text-gray-400 text-xs uppercase font-bold">
+                    <tr>
+                      <th className="px-4 py-3">E-mail</th>
+                      <th className="px-4 py-3">Origem</th>
+                      <th className="px-4 py-3">Adicionado em</th>
+                      <th className="px-4 py-3 text-right">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {whitelist.map((item) => (
+                      <tr key={item.id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium text-gray-900">{item.email}</td>
+                        <td className="px-4 py-3 text-gray-500">{item.origem || '-'}</td>
+                        <td className="px-4 py-3 text-gray-400 text-sm">
+                          {new Date(item.data_criacao).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-red-500 hover:bg-red-50"
+                            onClick={() => removerEmail(item.id)}
+                          >
+                            Remover
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
       )}
     </div>
   )
 }
-

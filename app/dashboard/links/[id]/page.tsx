@@ -36,14 +36,10 @@ export default async function LinkDetailPage({ params }: PageProps) {
   // Busca o link (verifica pertence ao usuário)
   const { data: link } = await supabase
     .from('links')
-    .select(`
-      *,
-      dominios_sistema (dominio),
-      domains (domain)
-    `)
+    .select('*')
     .eq('id', id)
     .eq('usuario_id', sessao!.userId)
-    .single() as any // Cast temporal para evitar erro de tipo por falta de sync de schema
+    .single() as any
 
   if (!link) notFound()
 
@@ -69,9 +65,9 @@ export default async function LinkDetailPage({ params }: PageProps) {
   const { data: todosIps } = await supabase.from('cliques').select('ip').eq('link_id', id)
   const visitantesUnicos = new Set(todosIps?.map(i => i.ip)).size
 
-  // Determina o host real para o preview
-  const domainLabel = link.dominios_sistema?.dominio || link.domains?.domain
-  const zapUrl = gerarUrlIntelLead(link.slug, domainLabel)
+  // Determina o host real para o preview (domínio padrão do sistema)
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br'
+  const zapUrl = `${appUrl.replace(/\/$/, '')}/${link.slug}`
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   const qrValue = `${zapUrl}?src=qr`
 

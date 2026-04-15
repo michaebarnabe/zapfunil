@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { obterSessao } from '@/lib/auth'
 
-// GET: Lista domínios e whitelist
+// GET: Lista whitelist
 export async function GET() {
   try {
     const sessao = await obterSessao()
@@ -12,24 +12,19 @@ export async function GET() {
 
     const supabase = createServerSupabaseClient()
 
-    const { data: dominios } = await (supabase
-      .from('dominios_sistema' as any)
-      .select('*')
-      .order('data_criacao', { ascending: false }) as any)
-
     const { data: whitelist } = await (supabase
       .from('whitelist_pro' as any)
       .select('*')
       .order('data_criacao', { ascending: false }) as any)
 
-    return NextResponse.json({ dominios: dominios || [], whitelist: whitelist || [] })
+    return NextResponse.json({ whitelist: whitelist || [] })
   } catch (error) {
     console.error('[GET /api/gestao/config]', error)
     return NextResponse.json({ mensagem: 'Erro interno' }, { status: 500 })
   }
 }
 
-// POST: Adiciona domínio ou whitelist
+// POST: Adiciona whitelist
 export async function POST(request: NextRequest) {
   try {
     const sessao = await obterSessao()
@@ -38,17 +33,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { type, value, label } = body // type: 'domain' | 'whitelist'
+    const { type, value, label } = body // type: 'whitelist'
 
     const supabase = createServerSupabaseClient()
 
-    if (type === 'domain') {
-      const { error } = await (supabase
-        .from('dominios_sistema' as any)
-        .insert({ dominio: value, ativo: true }) as any)
-      
-      if (error) throw error
-    } else if (type === 'whitelist') {
+    if (type === 'whitelist') {
       const { error } = await (supabase
         .from('whitelist_pro' as any)
         .insert({ email: value, origem: label }) as any)
@@ -65,7 +54,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// DELETE: Remove domínio ou whitelist
+// DELETE: Remove whitelist
 export async function DELETE(request: NextRequest) {
   try {
     const sessao = await obterSessao()
@@ -81,10 +70,7 @@ export async function DELETE(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    if (type === 'domain') {
-      const { error } = await (supabase.from('dominios_sistema' as any).delete().eq('id', id) as any)
-      if (error) throw error
-    } else if (type === 'whitelist') {
+    if (type === 'whitelist') {
       const { error } = await (supabase.from('whitelist_pro' as any).delete().eq('id', id) as any)
       if (error) throw error
     }

@@ -1,4 +1,4 @@
-import { obterSessao, isTrialValido, getDiasRestantesTrial } from '@/lib/auth'
+import { obterSessao, isTrialValido, getDiasRestantesTrial, getCurrentDateBRT } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { Card, CardBody } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -21,8 +21,12 @@ export default async function PlanoPage() {
   const isCancelado = sessao?.cancela_ao_final === true
   const dataExpiracaoPro = sessao?.pro_expires_at ? new Date(sessao.pro_expires_at) : null
   const diasRestantesPro = dataExpiracaoPro 
-    ? Math.ceil((dataExpiracaoPro.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)) 
+    ? Math.ceil((dataExpiracaoPro.getTime() - getCurrentDateBRT().getTime()) / (1000 * 60 * 60 * 24)) 
     : 0
+
+  const dataExpiracaoFormatada = dataExpiracaoPro 
+    ? dataExpiracaoPro.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
+    : ''
 
   const planoExibido = isTrial
     ? 'INTEL LEAD - Trial'
@@ -70,7 +74,7 @@ export default async function PlanoPage() {
             {isCancelado && temAcesso && (
               <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl">
                 <p className="text-sm text-blue-700 font-medium whitespace-pre-line">
-                  Sua assinatura foi cancelada, mas você ainda tem <span className="font-bold">acesso por mais {diasRestantesPro} dias</span> (até {dataExpiracaoPro?.toLocaleDateString()}).
+                  Sua assinatura foi cancelada, mas você ainda tem <span className="font-bold">acesso por mais {diasRestantesPro} dias</span> (até {dataExpiracaoFormatada}).
                 </p>
               </div>
             )}

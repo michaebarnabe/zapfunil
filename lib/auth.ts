@@ -3,6 +3,23 @@ import { cookies } from 'next/headers'
 const SESSION_COOKIE = 'intellead_session'
 const TRIAL_DAYS = 14
 
+const TIMEZONE_BRT = 'America/Sao_Paulo'
+
+export function getCurrentDateBRT(): Date {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: TIMEZONE_BRT }))
+}
+
+export function toISOStringBRT(date: Date): string {
+  const brtDate = new Date(date.toLocaleString('en-US', { timeZone: TIMEZONE_BRT }))
+  return brtDate.toISOString()
+}
+
+export function addDaysBRT(date: Date, days: number): Date {
+  const result = new Date(date)
+  result.setDate(result.getDate() + days)
+  return result
+}
+
 export interface SessionData {
   userId: string
   email: string
@@ -19,21 +36,21 @@ export interface SessionData {
 export function isTrialValido(trialExpiresAt: string | null | undefined): boolean {
   if (!trialExpiresAt) return false
   const expires = new Date(trialExpiresAt)
-  const now = new Date()
+  const now = getCurrentDateBRT()
   return expires > now
 }
 
 export function getDiasRestantesTrial(trialExpiresAt: string | null | undefined): number {
   if (!trialExpiresAt) return 0
   const expires = new Date(trialExpiresAt)
-  const now = new Date()
+  const now = getCurrentDateBRT()
   const diffTime = expires.getTime() - now.getTime()
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
   return Math.max(0, diffDays)
 }
 
 export function getTrialExpirationDate(): string {
-  const date = new Date()
+  const date = getCurrentDateBRT()
   date.setDate(date.getDate() + TRIAL_DAYS)
   return date.toISOString()
 }

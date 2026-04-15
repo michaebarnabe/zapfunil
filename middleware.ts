@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getCurrentDateBRT } from '@/lib/auth'
 
 const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
@@ -53,7 +54,7 @@ export function middleware(request: NextRequest) {
 
       const isPro = sessao.plano === 'pro'
       const trialExpiresAt = sessao.trial_expires_at
-      const isTrialValido = trialExpiresAt ? new Date(trialExpiresAt) > new Date() : false
+      const isTrialValido = trialExpiresAt ? new Date(trialExpiresAt) > getCurrentDateBRT() : false
 
       const temAcesso = isPro || isTrialValido
       const isPaginaPlano = pathname === '/dashboard/plano' || pathname === '/dashboard/plano/checkout'

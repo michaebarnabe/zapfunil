@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { obterSessao } from '@/lib/auth'
+import { obterSessao, getCurrentDateBRT } from '@/lib/auth'
 
 export async function GET() {
   try {
@@ -16,7 +16,7 @@ export async function GET() {
     // Busca todos os usuários com dados relevantes
     const { data: usuarios, error } = await (supabase
       .from('usuarios')
-      .select('id, nome, email, telefone, role, data_criacao, plano_expiracao, assinatura_data, plano')
+      .select('id, nome, email, telefone, role, data_criacao, plano_expiracao, plano, trial_expires_at')
       .order('data_criacao', { ascending: false }) as any)
 
     if (error) {
@@ -25,19 +25,31 @@ export async function GET() {
     }
 
     // Processa dados para o dashboard (contagens rápidas)
+    const hoje = getCurrentDateBRT()
     const total = usuarios.length
-    const trials = usuarios.filter((u: any) => u.plano === 'trial').length
+    
+    // Trial: qualquer usuário com trial_expires_at não expirado (plano free ou trial com trial_expires_at ativo)
+    const trials = usuarios.filter((u: any) => {
+      if (!u.trial_expires_at) return false
+      const exp = new Date(u.trial_expires_at)
+      return exp > hoje
+    }).length
+    
     const pros = usuarios.filter((u: any) => u.plano === 'pro').length
     
     // Usuários expirando em 3 dias
-    const hoje = new Date()
     const tresDias = new Date()
     tresDias.setDate(hoje.getDate() + 3)
     
     const expirando = usuarios.filter((u: any) => {
-      if (!u.plano_expiracao) return false
-      const exp = new Date(u.plano_expiracao)
-      return exp > hoje && exp <= tresDias
+      let expDate = null
+      if (u.plano === 'trial' && u.trial_expires_at) {
+        expDate = new Date(u.trial_expires_at)
+      } else if (u.plano === 'pro' && u.plano_expiracao) {
+        expDate = new Date(u.plano_expiracao)
+      }
+      if (!expDate) return false
+      return expDate > hoje && expDate <= tresDias
     }).length
 
     return NextResponse.json({

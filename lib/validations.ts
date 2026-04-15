@@ -35,7 +35,6 @@ export const schemaCriarLink = z.object({
   mensagem: z.string()
     .min(5, 'Mensagem deve ter pelo menos 5 caracteres')
     .max(500, 'Mensagem muito longa (máx. 500 caracteres)'),
-  dominio_sistema_id: z.string().uuid('ID de domínio inválido').optional().nullable(),
   categoria: z.string().max(50, 'Categoria muito longa').optional().default(''),
   pixel_meta_id: z.string().max(20).optional().default(''),
   pixel_google_id: z.string().max(20).optional().default(''),

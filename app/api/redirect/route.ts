@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp } from '@/lib/utils'
 import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
+import { getCurrentDateBRT } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
   // Verifica acesso do dono do link
   const user = link.usuarios
   const isPro = user.plano === 'pro'
-  const isTrialValido = user.trial_expires_at ? new Date(user.trial_expires_at) > new Date() : false
+  const isTrialValido = user.trial_expires_at ? new Date(user.trial_expires_at) > getCurrentDateBRT() : false
   const temAcesso = isPro || isTrialValido
 
   if (!temAcesso) {

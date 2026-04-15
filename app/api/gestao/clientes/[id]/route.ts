@@ -14,18 +14,26 @@ export async function PUT(
 
     const { id } = await params
     const body = await request.json()
-    const { plano, plano_expiracao, role } = body
+    const { plano, plano_expiracao, trial_expires_at, role } = body
 
     const supabase = createServerSupabaseClient()
 
+    const updateData: any = {
+      plano,
+      role,
+      assinatura_data: plano === 'pro' ? new Date().toISOString() : null
+    }
+
+    if (plano_expiracao !== undefined) {
+      updateData.plano_expiracao = plano_expiracao
+    }
+    if (trial_expires_at !== undefined) {
+      updateData.trial_expires_at = trial_expires_at
+    }
+
     const { error } = await supabase
       .from('usuarios')
-      .update({
-        plano,
-        plano_expiracao,
-        role,
-        assinatura_data: plano === 'pro' ? new Date().toISOString() : undefined
-      })
+      .update(updateData)
       .eq('id', id)
 
     if (error) {
