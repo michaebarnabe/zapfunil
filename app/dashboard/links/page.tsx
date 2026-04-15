@@ -21,7 +21,10 @@ export default async function LinksPage() {
     .from('links')
     .select(`
       *,
-      cliques(count)
+      cliques(count),
+      dominios_sistema:dominio_sistema_id (
+        dominio
+      )
     `)
     .eq('usuario_id', sessao!.userId)
     .order('data_criacao', { ascending: false })
@@ -76,7 +79,8 @@ export default async function LinksPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {links.map((link) => {
-                  const domainLabel = (link as any).dominio || 'intellead.com.br'
+                  const dominioSistema = (link as any).dominios_sistema?.dominio
+                  const domainLabel = dominioSistema || 'intellead.com.br'
                   const zapUrl = gerarUrlIntelLead(link.slug, domainLabel)
                   const totalCliques = (link as any).cliques?.[0]?.count || 0
 

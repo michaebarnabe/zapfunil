@@ -4,8 +4,11 @@ const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 
-// Domínio(s) próprios da app — adicione aqui variantes (www, preview, etc.) separados por vírgula
+// Todos os domínios que pertencem à plataforma (vão servir a aplicação Next.js)
 const APP_DOMAINS = (process.env.NEXT_PUBLIC_APP_DOMAINS || 'intellead.com.br,zapfunil.online').split(',').map(d => d.trim().toLowerCase())
+
+// Domínio PRINCIPAL da plataforma (onde fica o painel, login, etc.)
+const PRIMARY_DOMAIN = (process.env.NEXT_PUBLIC_PRIMARY_DOMAIN || 'intellead.com.br').toLowerCase()
 
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil']
 
@@ -41,18 +44,18 @@ export function middleware(request: NextRequest) {
 
     const response = NextResponse.rewrite(redirectUrl)
 
-    // Se for um domínio externo (não o principal), marca como custom domain
-    if (!isMainDomain) {
-      response.headers.set('x-custom-domain', hostSemPorta)
-    }
+    // Sempre passa o host real para a API de redirect poder identificar
+    // qual domínio está sendo usado (principal, sistema ou customizado)
+    response.headers.set('x-custom-domain', hostSemPorta)
 
     return response
   }
 
-  // Se for um domínio secundário tentando acessar rotas do app (login/dashboard), 
-  // e não for o domínio principal, redireciona para o oficial
-  if (!isMainDomain && isInternalPath && firstSegment !== 'api') {
-    return NextResponse.redirect(new URL(pathname, `https://${mainDomain}`))
+  // Se não for o domínio PRIMÁRIO tentando acessar rotas do app (login/dashboard),
+  // redireciona para o domínio primário. Isso permite zapfunil.online ser usado apenas para links.
+  const isPrimaryDomain = hostSemPorta === PRIMARY_DOMAIN || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
+  if (!isPrimaryDomain && isInternalPath && firstSegment !== 'api') {
+    return NextResponse.redirect(new URL(pathname, `https://${PRIMARY_DOMAIN}`))
   }
 
   // Protege rotas do dashboard

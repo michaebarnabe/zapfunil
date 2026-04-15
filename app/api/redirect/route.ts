@@ -52,6 +52,24 @@ export async function GET(request: NextRequest) {
     dominioEncontrado = { system: true, data: systemDomain }
   }
 
+  // 1b. Se não encontrou via dominio_sistema_id, tenta buscar pelo slug sem filtro de domínio
+  //     (links criados sem domínio associado - padrão intellead.com.br)
+  if (!link) {
+    const { data: foundLink } = await supabase
+      .from('links')
+      .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
+      .eq('slug', slug.toLowerCase())
+      .is('dominio_sistema_id', null)
+      .is('domain_id', null)
+      .eq('ativo', true)
+      .single() as any
+
+    if (foundLink) {
+      link = foundLink
+      dominioEncontrado = { system: true, data: { id: null } }
+    }
+  }
+
   // 2. Se não encontrou via sistema, tenta via domínio customizado (Visto como legacy/específico do usuário)
   if (!link) {
     const { data: customDomain } = await (supabase
