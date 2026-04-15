@@ -23,7 +23,7 @@ export default async function DashboardPage() {
   // 1. Busca os links do usuário
   const { data: links } = await supabase
     .from('links')
-    .select('*, cliques(count), dominios_sistema:dominio_sistema_id (dominio)')
+    .select('*, cliques(count)')
     .eq('usuario_id', sessao.userId)
     .order('data_criacao', { ascending: false })
 
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{link.nome_link}</p>
                     <p className="text-xs text-gray-400 truncate break-all">
-                      {new URL(gerarUrlIntelLead(link.slug, (link as any).dominios_sistema?.dominio || 'intellead.com.br')).host}/<span className="text-brand-600">{link.slug}</span>
+                      {new URL(gerarUrlIntelLead(link.slug)).host}/<span className="text-brand-600">{link.slug}</span>
                     </p>
                   </div>
                 </div>

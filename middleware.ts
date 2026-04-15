@@ -4,26 +4,12 @@ const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 
-// Todos os domínios que pertencem à plataforma (vão servir a aplicação Next.js)
-const APP_DOMAINS = (process.env.NEXT_PUBLIC_APP_DOMAINS || 'intellead.com.br,zapfunil.online').split(',').map(d => d.trim().toLowerCase())
-
-// Domínio PRINCIPAL da plataforma (onde fica o painel, login, etc.)
-const PRIMARY_DOMAIN = (process.env.NEXT_PUBLIC_PRIMARY_DOMAIN || 'intellead.com.br').toLowerCase()
-
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil']
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
-  const host = request.headers.get('host') || ''
   const sessaoCookie = request.cookies.get(SESSION_COOKIE)
   const estaAutenticado = !!sessaoCookie?.value
-
-  // Normaliza o host: remove porta e prefixo www.
-  const hostSemPorta = host.split(':')[0].toLowerCase().replace(/^www\./, '')
-
-  // Verifica se o host atual está na lista de domínios oficiais ou é vercel/localhost
-  const isMainDomain = APP_DOMAINS.includes(hostSemPorta) || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
-  const mainDomain = isMainDomain ? hostSemPorta : APP_DOMAINS[0]
 
   // Extrai o slug (primeira parte do path)
   const segments = pathname.split('/').filter(Boolean)
@@ -43,20 +29,7 @@ export function middleware(request: NextRequest) {
       if (key !== 'slug') redirectUrl.searchParams.set(key, value)
     })
 
-    const response = NextResponse.rewrite(redirectUrl)
-
-    // Sempre passa o host real para a API de redirect poder identificar
-    // qual domínio está sendo usado (principal, sistema ou customizado)
-    response.headers.set('x-custom-domain', hostSemPorta)
-
-    return response
-  }
-
-  // Se não for o domínio PRIMÁRIO tentando acessar rotas do app (login/dashboard),
-  // redireciona para o domínio primário. Isso permite zapfunil.online ser usado apenas para links.
-  const isPrimaryDomain = hostSemPorta === PRIMARY_DOMAIN || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
-  if (!isPrimaryDomain && isInternalPath && firstSegment !== 'api') {
-    return NextResponse.redirect(new URL(pathname, `https://${PRIMARY_DOMAIN}`))
+    return NextResponse.rewrite(redirectUrl)
   }
 
   // Protege rotas do dashboard
@@ -100,15 +73,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/dashboard', request.url))
   }
 
-  // Debug (opcional, remova se não quiser poluir logs)
-  // console.log(`[Middleware] Host: ${hostSemPorta}, Path: ${pathname}, Main: ${isMainDomain}`)
-
   return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    // Inclui todas as rotas exceto _next/static, _next/image, favicon e api
     '/((?!_next/static|_next/image|favicon.ico|api).*)',
   ],
 }
