@@ -18,10 +18,11 @@ export const dynamic = 'force-dynamic'
  * 4. Registra clique + redireciona para WhatsApp
  */
 export async function GET(request: NextRequest) {
-  const host = request.headers.get('x-custom-domain') || ''
+  // Normaliza o host: remove www. para consistência com o cadastro no banco
+  const host = (request.headers.get('x-custom-domain') || '').toLowerCase().replace(/^www\./, '')
   const slug = request.nextUrl.searchParams.get('slug') || ''
 
-  if (!host || !slug) {
+  if (!slug) {
     return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
   }
 

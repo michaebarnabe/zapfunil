@@ -18,7 +18,8 @@ export function middleware(request: NextRequest) {
   const sessaoCookie = request.cookies.get(SESSION_COOKIE)
   const estaAutenticado = !!sessaoCookie?.value
 
-  const hostSemPorta = host.split(':')[0].toLowerCase()
+  // Normaliza o host: remove porta e prefixo www.
+  const hostSemPorta = host.split(':')[0].toLowerCase().replace(/^www\./, '')
 
   // Verifica se o host atual está na lista de domínios oficiais ou é vercel/localhost
   const isMainDomain = APP_DOMAINS.includes(hostSemPorta) || hostSemPorta === 'localhost' || hostSemPorta.endsWith('.vercel.app')
