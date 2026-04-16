@@ -6,6 +6,7 @@
  */
 
 import { createServerSupabaseClient } from '@/lib/supabase'
+import { getHourBRT, getDayOfWeekBRT } from '@/lib/auth'
 
 export interface PerfilClienteIdeal {
   principal_canal: string | null
@@ -82,8 +83,8 @@ export async function gerarPerfil(
   // ─── Horário pico de intenção ───────────────────────────────────
   const horasDias = base.map((c) => {
     const dt = new Date(c.data_clique)
-    const hora = (dt.getUTCHours() - 3 + 24) % 24
-    const dia  = dt.getUTCDay()
+    const hora = getHourBRT(dt)
+    const dia  = getDayOfWeekBRT(dt)
     return `${dia}:${hora}`
   })
   const picoStr = modoArray(horasDias)

@@ -6,6 +6,7 @@
  */
 
 import { createServerSupabaseClient } from '@/lib/supabase'
+import { getHourBRT, getDayOfWeekBRT } from '@/lib/auth'
 
 export interface HeatmapCell {
   dia: number    // 0=domingo ... 6=sábado
@@ -55,9 +56,8 @@ export async function gerarHeatmap(
   // Preenche a matriz
   for (const { data_clique } of data) {
     const dt = new Date(data_clique)
-    // Ajusta para BRT (UTC-3)
-    const horaBRT = (dt.getUTCHours() - 3 + 24) % 24
-    const diaBRT  = dt.getUTCDay()  // pequena imprecisão possível, aceitável para heatmap
+    const horaBRT = getHourBRT(dt)
+    const diaBRT = getDayOfWeekBRT(dt)
     matriz[diaBRT][horaBRT]++
   }
 

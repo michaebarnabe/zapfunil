@@ -1,5 +1,5 @@
 /**
- * Score de Intenção de Clique
+ * Score de Intenção do Clique
  *
  * Calcula um score entre 0 e 100 para cada clique com base em:
  * - Tipo de dispositivo
@@ -7,6 +7,8 @@
  * - Repetição de IP no mesmo link
  * - Tempo na página (opcional, enviado assincronamente)
  */
+
+import { getHourBRT, getDayOfWeekBRT } from '@/lib/auth'
 
 export type DeviceType = 'mobile' | 'tablet' | 'desktop'
 export type ScoreClassificacao = 'baixo' | 'médio' | 'alto'
@@ -54,9 +56,9 @@ export function calcularScore(params: IntentionScoreParams): IntentionScoreResul
   if (deviceType === 'desktop') pontosDevice = 5
 
   // ─── Pontos por horário ─────────────────────────────────────────
-  // Ajusta para BRT (UTC-3) sem depender de libs de timezone
-  const horaBRT = (agora.getUTCHours() - 3 + 24) % 24
-  const diaSemana = agora.getUTCDay() // 0=dom ... 6=sab (UTC, pode diferir 1 dia de BRT)
+  // Usa timezone America/Sao_Paulo para considerar horário de verão
+  const horaBRT = getHourBRT(agora)
+  const diaSemana = getDayOfWeekBRT(agora) // 0=dom ... 6=sab
 
   let pontosHorario = 0
   const ehDiaUtil = diaSemana >= 1 && diaSemana <= 5
@@ -86,7 +88,7 @@ export function calcularScore(params: IntentionScoreParams): IntentionScoreResul
     pontosIp = -10
   }
 
-  // ─── Pontos por tempo na página ────────────────────────────────
+  // ─── Pontos por tempo na página ──────────────────────────────
   let pontosTempo = 0
   if (tempoPagina != null) {
     if (tempoPagina >= 5 && tempoPagina < 15) {

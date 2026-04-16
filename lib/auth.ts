@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 const SESSION_COOKIE = 'intellead_session'
 const TRIAL_DAYS = 14
 
-const TIMEZONE_BRT = 'America/Sao_Paulo'
+export const TIMEZONE_BRT = 'America/Sao_Paulo'
 
 export function getCurrentDateBRT(): Date {
   return new Date(new Date().toLocaleString('en-US', { timeZone: TIMEZONE_BRT }))
@@ -12,6 +12,19 @@ export function getCurrentDateBRT(): Date {
 export function toISOStringBRT(date: Date): string {
   const brtDate = new Date(date.toLocaleString('en-US', { timeZone: TIMEZONE_BRT }))
   return brtDate.toISOString()
+}
+
+export function toBRTDate(date: Date | string): Date {
+  const d = typeof date === 'string' ? new Date(date) : date
+  return new Date(d.toLocaleString('en-US', { timeZone: TIMEZONE_BRT }))
+}
+
+export function getHourBRT(date: Date | string): number {
+  return toBRTDate(date).getHours()
+}
+
+export function getDayOfWeekBRT(date: Date | string): number {
+  return toBRTDate(date).getDay()
 }
 
 export function addDaysBRT(date: Date, days: number): Date {

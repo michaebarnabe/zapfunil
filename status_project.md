@@ -5,9 +5,9 @@ Este documento serve como a fonte da verdade para o estado atual do desenvolvime
 ---
 
 ## 📊 Estado Atual
-**Última Atualização:** 14/04/2026 (Refinamento de Roadmap e Status de Pixels)
+**Última Atualização:** 16/04/2026 (Atualização Documentação: README, PROPOSTA_VALOR, STATUS)
 **Status Global:** 🟢 Funcional / Build OK (Local & Vercel)
-**Tecnologias:** Next.js, Tailwind CSS, Supabase (PostgreSQL), TypeScript
+**Tecnologias:** Next.js 15, React 19, Tailwind CSS, Supabase (PostgreSQL), TypeScript
 
 ---
 
@@ -18,6 +18,9 @@ Este documento serve como a fonte da verdade para o estado atual do desenvolvime
 - [x] **QR Codes:** Geração automática de QR Codes rastreáveis para cada link.
 - [x] **Página Intersticial & Pixels:** Redirecionador intermediário (`/r/[slug]`) que dispara Meta Pixel e Google Ads antes do WhatsApp.
 - [x] **Painel Administrativo:** Área `/gestao` para controle de usuários e planos.
+- [x] **Mensagem por Link:** Cada link tem sua própria mensagem automática.
+- [x] **Mensagem com Contexto:** Mensagem enriquecida com score, cidade e origem do lead.
+- [x] **Relatórios Públicos:** Link compartilhável com token seguro expirável.
 
 ---
 
@@ -29,7 +32,7 @@ Camada de inteligência que já está processando dados reais de cliques.
 - **Classificação:** Baixa (0-40), Média (41-70) e Alta (71-100) intenção.
 
 ### 2. Dashboard de Dados Avançados (Ativo)
-- **Heatmap 24/7:** Visualização de picos de tráfego por dia e hora (Fuso BRT).
+- **Heatmap 24/7:** Visualização de picos de tráfego por dia e hora (timezone America/Sao_Paulo考虑了 horário de verão).
 - **Ranking de Canais:** Identificação de origens (Instagram, Google, etc).
 - **Perfil do Cliente (ICP):** Resumo automático das características dos usuários.
 
