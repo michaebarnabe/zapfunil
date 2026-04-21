@@ -17,7 +17,7 @@ export async function enviarEmailBoasVindas(email: string, nome: string) {
   if (!apiKey) return
 
   try {
-    await brevo.transactionalEmails.sendTransacEmail({
+    const response = await brevo.transactionalEmails.sendTransacEmail({
       subject: "Bem-vindo à INTEL LEAD! 🚀",
       sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email, name: nome }],
@@ -36,8 +36,9 @@ export async function enviarEmailBoasVindas(email: string, nome: string) {
         </html>
       `
     })
-  } catch (error) {
-    console.error('[Brevo Email] Erro ao enviar boas-vindas:', error)
+    console.log('[Brevo Email] Sucesso ao enviar boas-vindas:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao enviar boas-vindas:', error.response?.body || error.message || error)
   }
 }
 
@@ -48,7 +49,7 @@ export async function enviarEmailAlertaSenha(email: string) {
   if (!apiKey) return
 
   try {
-    await brevo.transactionalEmails.sendTransacEmail({
+    const response = await brevo.transactionalEmails.sendTransacEmail({
       subject: "Sua senha foi alterada - INTEL LEAD",
       sender: { name: "Segurança INTEL LEAD", email: senderEmail },
       to: [{ email }],
@@ -63,8 +64,9 @@ export async function enviarEmailAlertaSenha(email: string) {
         </html>
       `
     })
-  } catch (error) {
-    console.error('[Brevo Email] Erro ao enviar alerta de senha:', error)
+    console.log('[Brevo Email] Sucesso ao enviar alerta de senha:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao enviar alerta de senha:', error.response?.body || error.message || error)
   }
 }
 
@@ -75,7 +77,7 @@ export async function enviarEmailContaExcluida(email: string) {
   if (!apiKey) return
 
   try {
-    await brevo.transactionalEmails.sendTransacEmail({
+    const response = await brevo.transactionalEmails.sendTransacEmail({
       subject: "Confirmação de exclusão de conta - INTEL LEAD",
       sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email }],
@@ -90,8 +92,9 @@ export async function enviarEmailContaExcluida(email: string) {
         </html>
       `
     })
-  } catch (error) {
-    console.error('[Brevo Email] Erro ao enviar confirmação de exclusão:', error)
+    console.log('[Brevo Email] Sucesso ao enviar confirmação de exclusão:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao enviar confirmação de exclusão:', error.response?.body || error.message || error)
   }
 }
 
@@ -120,7 +123,8 @@ export async function enviarEmailRecuperacaoSenha(email: string, nome: string, l
   if (!apiKey) return
 
   try {
-    await brevo.transactionalEmails.sendTransacEmail({
+    console.log(`[Brevo Email] Tentando enviar recuperação para: ${email} via ${senderEmail}`)
+    const response = await brevo.transactionalEmails.sendTransacEmail({
       subject: "Recuperação de Senha - INTEL LEAD",
       sender: { name: "Suporte INTEL LEAD", email: senderEmail },
       to: [{ email, name: nome }],
@@ -146,7 +150,12 @@ export async function enviarEmailRecuperacaoSenha(email: string, nome: string, l
         </html>
       `
     })
-  } catch (error) {
-    console.error('[Brevo Email] Erro ao enviar recuperacao de senha:', error)
+    console.log('[Brevo Email] Sucesso ao enviar recuperação de senha:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro detalhado ao enviar recuperação de senha:', {
+      message: error.message,
+      body: error.response?.body,
+      status: error.response?.statusCode
+    })
   }
 }

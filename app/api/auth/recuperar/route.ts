@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     // Por segurança, sempre retornar sucesso para não expor e-mails cadastrados
     // Mas só enviar e-mail se o usuário existir
     if (usuario) {
+      console.log(`[API Recuperar] Usuário encontrado: ${usuario.email}, gerando token...`)
       const token = randomUUID()
       const expiracao = new Date(Date.now() + 60 * 60 * 1000) // 1 hora
 
@@ -46,6 +47,7 @@ export async function POST(request: NextRequest) {
         // Envia e-mail
         const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
         const link = `${appUrl}/login/resetar?token=${token}`
+        console.log(`[API Recuperar] Token salvo, enviando e-mail para ${usuario.email}...`)
         await enviarEmailRecuperacaoSenha(usuario.email, usuario.nome, link)
       } else {
         console.error('[API Recuperar] Erro ao salvar token:', updateError)
@@ -54,6 +56,8 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         )
       }
+    } else {
+      console.log(`[API Recuperar] Usuário não encontrado para o e-mail: ${email}`)
     }
 
     return NextResponse.json({
