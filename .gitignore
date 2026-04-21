@@ -12,8 +12,11 @@ migrations/
 .vercel
 .env*.local
 
-# Rascunhos locais
+# Rascunhos e Documentação Local
+PROPOSTA_VALOR.md
 README2.md
+Status_novo_plano.md
+status_project.md
 implementation_plan_WORK.md
 hashes.txt
 nul
