@@ -9,11 +9,11 @@ export function Footer() {
           {/* Brand */}
           <div className="md:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500 shadow-lg shadow-brand-500/20">
                 <Zap className="h-4 w-4 text-white fill-current" />
               </div>
-              <span className="text-xl font-bold text-gray-900">
-                Zap<span className="text-brand-500">Funil</span>
+              <span className="text-xl font-black text-gray-900 tracking-tight">
+                INTEL <span className="text-brand-500">LEAD</span>
               </span>
             </Link>
             <p className="text-sm text-gray-500 max-w-xs">
