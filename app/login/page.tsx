@@ -120,6 +120,16 @@ export default function LoginPage() {
               </button>
             </div>
 
+            <div className="flex items-center justify-end">
+              <Link
+                href="/login/recuperar"
+                className="text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
+                id="link-recuperar-senha"
+              >
+                Esqueci minha senha
+              </Link>
+            </div>
+
             <Button
               type="submit"
               className="w-full"

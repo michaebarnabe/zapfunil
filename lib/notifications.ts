@@ -112,3 +112,41 @@ export async function enviarSMSAdminNovoCadastro(nome: string, email: string, pl
     console.error('[Brevo SMS] Erro ao enviar SMS para admin:', error)
   }
 }
+
+/**
+ * Envia e-mail de recuperação de senha
+ */
+export async function enviarEmailRecuperacaoSenha(email: string, nome: string, link: string) {
+  if (!apiKey) return
+
+  try {
+    await brevo.transactionalEmails.sendTransacEmail({
+      subject: "Recuperação de Senha - INTEL LEAD",
+      sender: { name: "Suporte INTEL LEAD", email: senderEmail },
+      to: [{ email, name: nome }],
+      htmlContent: `
+        <html>
+          <body style="font-family: sans-serif; color: #333; line-height: 1.6;">
+            <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 12px;">
+              <h2 style="color: #7C3AED;">Recuperação de Senha</h2>
+              <p>Olá, <strong>${nome}</strong>!</p>
+              <p>Recebemos uma solicitação para redefinir a senha da sua conta na <strong>INTEL LEAD</strong>.</p>
+              <p>Para criar uma nova senha, clique no botão abaixo:</p>
+              <br />
+              <p style="text-align: center;">
+                <a href="${link}" style="background: #7C3AED; color: white; padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold; display: inline-block;">Redefinir minha senha</a>
+              </p>
+              <br />
+              <p>Este link é válido por <strong>1 hora</strong>.</p>
+              <p>Se você não solicitou esta alteração, pode ignorar este e-mail com segurança.</p>
+              <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
+              <p style="font-size: 12px; color: #999;">Equipe INTEL LEAD</p>
+            </div>
+          </body>
+        </html>
+      `
+    })
+  } catch (error) {
+    console.error('[Brevo Email] Erro ao enviar recuperacao de senha:', error)
+  }
+}

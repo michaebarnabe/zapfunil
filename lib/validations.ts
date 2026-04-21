@@ -44,3 +44,23 @@ export const schemaCriarLink = z.object({
 export type CadastroInput = z.infer<typeof schemaCadastro>
 export type LoginInput = z.infer<typeof schemaLogin>
 export type CriarLinkInput = z.infer<typeof schemaCriarLink>
+
+// Schema de solicitação de recuperação
+export const schemaRecuperar = z.object({
+  email: z.string().email('E-mail inválido'),
+})
+
+// Schema de nova senha
+export const schemaResetar = z.object({
+  token: z.string().min(1, 'Token inválido'),
+  senha: z.string()
+    .min(6, 'Senha deve ter pelo menos 6 caracteres')
+    .max(100),
+  confirmarSenha: z.string(),
+}).refine((data) => data.senha === data.confirmarSenha, {
+  message: 'As senhas não conferem',
+  path: ['confirmarSenha'],
+})
+
+export type RecuperarInput = z.infer<typeof schemaRecuperar>
+export type ResetarInput = z.infer<typeof schemaResetar>
