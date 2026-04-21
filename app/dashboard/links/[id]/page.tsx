@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { formatarData, gerarUrlWhatsApp, identificarOrigem, gerarUrlIntelLead } from '@/lib/utils'
 import { QRCodeDisplay } from '@/components/dashboard/QRCodeDisplay'
 import { CopyButton } from '@/components/dashboard/CopyButton'
+import { ToggleAtivoButton } from '@/components/dashboard/ToggleAtivoButton'
 import { ScoreIntencaoCard } from '@/components/analytics/ScoreIntencaoCard'
 import { HeatmapCard } from '@/components/analytics/HeatmapCard'
 import { CanaisQualidadeCard } from '@/components/analytics/CanaisQualidadeCard'
@@ -96,6 +97,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
         </div>
         <div className="sm:ml-auto w-full sm:w-auto flex flex-col sm:flex-row gap-3">
           <ShareReportButton token={link.report_token} nomeLink={link.nome_link} />
+          <ToggleAtivoButton linkId={id} ativo={link.ativo} />
           <Link href={`/dashboard/links/${id}/editar`} className="w-full sm:w-auto">
             <Button variant="secondary" size="sm" className="w-full sm:w-auto h-10 sm:h-9 font-semibold">
               Editar link
