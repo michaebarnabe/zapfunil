@@ -68,22 +68,15 @@ create index if not exists idx_cliques_data on public.cliques(data_clique desc);
 alter table public.usuarios enable row level security;
 alter table public.links enable row level security;
 alter table public.cliques enable row level security;
+alter table public.dominios_sistema enable row level security;
+alter table public.domains enable row level security;
+alter table public.whitelist_pro enable row level security;
 
--- NOTA: Como usamos Service Role Key no servidor, o RLS não bloqueia
--- as operações do servidor. As políticas abaixo são para segurança
--- caso use a Anon Key no frontend.
-
--- Usuários podem ver seus próprios dados
-create policy "usuarios_proprios" on public.usuarios
-  for all using (true); -- Controlado pela aplicação com service role
-
--- Links: controlado pela aplicação
-create policy "links_todos" on public.links
-  for all using (true);
-
--- Cliques: controlado pela aplicação  
-create policy "cliques_todos" on public.cliques
-  for all using (true);
+-- NOTA DE SEGURANÇA:
+-- Todas as tabelas estão com RLS habilitado e SEM políticas públicas.
+-- Como a aplicação utiliza a Service Role Key (Admin) no servidor, 
+-- ela ignora estas restrições, mas o acesso direto via navegador (Anon Key)
+-- fica bloqueado por padrão para leitura e escrita.
 
 -- ============================================================
 -- Dados de exemplo para desenvolvimento
