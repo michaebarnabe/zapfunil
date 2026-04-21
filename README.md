@@ -21,6 +21,7 @@ Nossa inteligência transforma dados brutos em insights estratégicos:
 - **Redirecionamento Inteligente**: Links ultra-rápidos com slugs personalizados e cache edge.
 - **QR Codes Inteligentes**: Gerados automaticamente com rastreio de origem via parâmetro src.
 - **Pixels de Conversão (Meta & Google)**: Página intersticial com handshake real para validação de event IDs.
+- **Pausar/Ativar Links**: Controle total sobre a validade dos seus links com um clique.
 - **Mensagem com Contexto**: Mensagem automática enriquecida com score, cidade e origem do lead.
 - **Múltiplos Destinos**: Em desenvolvimento — distribuição de leads entre membros da equipe.
 
@@ -86,6 +87,7 @@ O INTEL LEAD opera em um sistema de assinatura simplificado:
 - [x] **Painel Administrativo (/gestao)**
 - [x] **Relatórios Públicos Compartilháveis**
 - [x] **Mensagem com Contexto Automático**
+- [x] **Pausar/Ativar Links**: Controle manual de disponibilidade.
 - [ ] **A/B Testing**: Teste diferentes mensagens para o mesmo slug.
 - [ ] **Múltiplos Destinos**: Distribuição entre membros da equipe.
 - [ ] **Webhooks**: Notificações em tempo real para novos cliques.
