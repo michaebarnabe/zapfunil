@@ -5,7 +5,7 @@ import { BrevoClient } from '@getbrevo/brevo'
  */
 
 const apiKey = process.env.BREVO_API_KEY || ''
-const senderEmail = process.env.BREVO_SENDER_EMAIL || 'contato@intellead.com.br'
+const senderEmail = process.env.BREVO_SENDER_EMAIL || 'no-replay@intellead.com.br'
 const adminPhone = process.env.ADMIN_PHONE || '+5511949216688'
 
 const brevo = new BrevoClient({ apiKey })
