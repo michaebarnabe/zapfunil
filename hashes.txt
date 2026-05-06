@@ -1,3 +1,0 @@
-123456 + dev_secret_mude_em_producao_32chars_min => f76b78dd68be72e53b526588532dae6cf472786ebef3946c157b42180bbbed4a
-123456 + dev_secret => 5ead9daaa6c8d5cc74a579fb85ddfbaced50023e68b97e7d7578ca5eb91d1abe
-123456 +  => 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
