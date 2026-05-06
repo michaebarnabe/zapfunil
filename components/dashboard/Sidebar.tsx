@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart2, Link2, Plus, Home, TrendingUp, X, Globe, Clock, Menu, User, Settings } from 'lucide-react'
+import { BarChart2, Link2, Plus, Home, TrendingUp, X, Globe, Clock, Menu, User, Settings, MessageSquare } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { FeedbackModal } from './FeedbackModal'
 
 const navItems = [
   { href: '/dashboard', label: 'Início', icon: Home },
@@ -26,6 +27,8 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
   const [diasRestantes, setDiasRestantes] = useState<number | null>(null)
   const [isTrial, setIsTrial] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
+  const [isInfluencer, setIsInfluencer] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
 
   // Fecha o menu ao mudar de rota no mobile
   useEffect(() => {
@@ -41,6 +44,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
           setDiasRestantes(data.usuario.diasRestantesTrial)
           setIsTrial(data.usuario.diasRestantesTrial > 0 && data.usuario.plano === 'trial')
           setIsAdmin(data.usuario.role === 'admin')
+          setIsInfluencer(data.usuario.role === 'influencer')
         }
       } catch (e) {
         console.error('Erro ao buscar usuário')
@@ -110,6 +114,20 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
             </Link>
           </div>
         )}
+
+        {/* Link de Feedback (Visível apenas para Influencer) */}
+        {(isInfluencer || isAdmin) && (
+          <div className="pt-4 mt-4 border-t border-gray-100">
+            <p className="px-3 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Parceria</p>
+            <button
+              onClick={() => setFeedbackOpen(true)}
+              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            >
+              <MessageSquare className="h-5 w-5 text-gray-400" />
+              Enviar Feedback
+            </button>
+          </div>
+        )}
       </nav>
 
       {/* Trial/Upgrade CTA */}
@@ -176,6 +194,8 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
           {SidebarContent}
         </aside>
       </div>
+
+      <FeedbackModal isOpen={feedbackOpen} setIsOpen={setFeedbackOpen} />
     </>
   )
 }

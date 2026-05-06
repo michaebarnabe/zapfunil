@@ -45,6 +45,8 @@ export default function GestaoPage() {
   const [loadingWhitelist, setLoadingWhitelist] = useState(false)
   const [editando, setEditando] = useState<Cliente | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const [nomeInfluencer, setNomeInfluencer] = useState('')
+  const [loadingInfluencer, setLoadingInfluencer] = useState(false)
 
   useEffect(() => {
     setAbaAtiva('clientes')
@@ -110,6 +112,40 @@ export default function GestaoPage() {
       toast.error('Erro ao adicionar')
     } finally {
       setLoadingWhitelist(false)
+    }
+  }
+
+  const registrarInfluencer = async () => {
+    if (!novoEmail.trim() || !nomeInfluencer.trim()) {
+      toast.error('Nome e E-mail são obrigatórios')
+      return
+    }
+    setLoadingInfluencer(true)
+    try {
+      const res = await fetch('/api/gestao/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          type: 'register-influencer', 
+          value: novoEmail.trim(), 
+          nome: nomeInfluencer.trim(),
+          label: origemEmail.trim()
+        })
+      })
+      if (res.ok) {
+        toast.success('Influenciador registrado e e-mail enviado!')
+        setNovoEmail('')
+        setNomeInfluencer('')
+        setOrigemEmail('')
+        carregarWhitelist()
+      } else {
+        const data = await res.json()
+        toast.error(data.mensagem || 'Erro ao registrar')
+      }
+    } catch (err) {
+      toast.error('Erro ao registrar influenciador')
+    } finally {
+      setLoadingInfluencer(false)
     }
   }
 
@@ -506,26 +542,44 @@ export default function GestaoPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-col md:flex-row gap-3">
-              <div className="flex-1">
+            <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 space-y-4">
+              <h4 className="font-bold text-gray-900 flex items-center gap-2">
+                <Users className="h-4 w-4 text-brand-600" />
+                Registrar Novo Influenciador / Parceiro
+              </h4>
+              <p className="text-xs text-gray-500">
+                Ao registrar por aqui, o sistema criará a conta automaticamente e enviará um e-mail de boas-vindas para que ele complete o cadastro.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <Input
+                  placeholder="Nome do Parceiro"
+                  value={nomeInfluencer}
+                  onChange={(e) => setNomeInfluencer(e.target.value)}
+                />
                 <Input
                   type="email"
-                  placeholder="email@influenciador.com"
+                  placeholder="email@parceiro.com"
                   value={novoEmail}
                   onChange={(e) => setNovoEmail(e.target.value)}
                 />
-              </div>
-              <div className="w-full md:w-48">
                 <Input
                   placeholder="Origem (ex: Instagram)"
                   value={origemEmail}
                   onChange={(e) => setOrigemEmail(e.target.value)}
                 />
               </div>
-              <Button onClick={adicionarEmail} loading={loadingWhitelist} className="w-full md:w-auto">
-                Adicionar
-              </Button>
+              <div className="flex justify-end gap-3">
+                 <Button variant="secondary" onClick={adicionarEmail} loading={loadingWhitelist}>
+                  Apenas Adicionar à Whitelist
+                </Button>
+                <Button onClick={registrarInfluencer} loading={loadingInfluencer} className="bg-brand-600 hover:bg-brand-700">
+                  Registrar e Enviar E-mail
+                </Button>
+              </div>
             </div>
+
+            <div className="pt-4">
+              <h4 className="font-bold text-gray-900 mb-4">Lista de Whitelist Ativa</h4>
 
             {whitelist.length === 0 ? (
               <p className="text-center text-gray-400 py-8">Nenhum e-mail na whitelist ainda.</p>
@@ -537,6 +591,7 @@ export default function GestaoPage() {
                       <th className="px-4 py-3">E-mail</th>
                       <th className="px-4 py-3">Origem</th>
                       <th className="px-4 py-3">Adicionado em</th>
+                      <th className="px-4 py-3">Primeiro Login</th>
                       <th className="px-4 py-3 text-right">Ações</th>
                     </tr>
                   </thead>
@@ -547,6 +602,15 @@ export default function GestaoPage() {
                         <td className="px-4 py-3 text-gray-500">{item.origem || '-'}</td>
                         <td className="px-4 py-3 text-gray-400 text-sm">
                           {new Date(item.data_criacao).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+                        </td>
+                        <td className="px-4 py-3">
+                          {item.primeiro_login ? (
+                            <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
+                              {new Date(item.primeiro_login).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] text-gray-400 italic">Pendente</span>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-right">
                           <Button
@@ -564,6 +628,7 @@ export default function GestaoPage() {
                 </table>
               </div>
             )}
+            </div>
           </CardContent>
         </Card>
       )}

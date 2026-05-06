@@ -38,7 +38,7 @@ export interface SessionData {
   email: string
   nome: string
   plano: string
-  role: 'user' | 'admin'
+  role: 'user' | 'admin' | 'influencer'
   telefone?: string | null
   trial_expires_at?: string | null
   pro_expires_at?: string | null

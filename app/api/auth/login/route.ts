@@ -48,6 +48,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Registra primeiro login se ainda não existir
+    if (!usuario.primeiro_login) {
+      await supabase
+        .from('usuarios')
+        .update({ primeiro_login: new Date().toISOString() })
+        .eq('id', usuario.id)
+    }
+
     // Cria sessão
     await criarSessao({
       userId: usuario.id,

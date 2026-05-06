@@ -242,6 +242,7 @@ export type Database = {
           stripe_customer_id: string | null
           telefone: string | null
           trial_expires_at: string | null
+          primeiro_login: string | null
         }
         Insert: {
           assinatura_data?: string | null
@@ -260,6 +261,7 @@ export type Database = {
           stripe_customer_id?: string | null
           telefone?: string | null
           trial_expires_at?: string | null
+          primeiro_login?: string | null
         }
         Update: {
           assinatura_data?: string | null
@@ -278,6 +280,7 @@ export type Database = {
           stripe_customer_id?: string | null
           telefone?: string | null
           trial_expires_at?: string | null
+          primeiro_login?: string | null
         }
         Relationships: []
       }

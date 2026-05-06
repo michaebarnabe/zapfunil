@@ -104,6 +104,35 @@ export async function enviarEmailBoasVindas(email: string, nome: string) {
 }
 
 /**
+ * Envia e-mail de boas-vindas para parceiros (influenciadores)
+ */
+export async function enviarEmailBoasVindasInfluencer(email: string, nome: string, link: string) {
+  if (!apiKey) return
+
+  try {
+    const response = await brevo.transactionalEmails.sendTransacEmail({
+      subject: "Seja bem-vindo à nossa plataforma, ${nome}! 🚀",
+      sender: { name: "INTEL LEAD", email: senderEmail },
+      to: [{ email, name: nome }],
+      htmlContent: emailLayout(`
+        <h1>Olá, ${nome}!</h1>
+        <p>É um prazer ter você conosco na <strong>INTEL LEAD</strong>.</p>
+        <p>Nossa plataforma é focada em <strong>Analytics Intelligence para WhatsApp</strong>. Transformamos seus cliques em dados reais, permitindo que você entenda exatamente quem é seu público, de onde eles vêm e qual a intenção de cada clique.</p>
+        <p>Você terá acesso a relatórios detalhados, geolocalização, tracking de UTMs e muito mais para otimizar suas conversões.</p>
+        <p>Para começar, clique no botão abaixo para definir sua senha e completar seu cadastro:</p>
+        <div style="text-align: center;">
+          <a href="${link}" class="button">Completar meu Cadastro</a>
+        </div>
+        <p>Seja muito bem-vindo e conte conosco para escalar seus resultados!</p>
+      `)
+    })
+    console.log('[Brevo Email] Sucesso ao enviar boas-vindas influencer:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao enviar boas-vindas influencer:', error.response?.body || error.message || error)
+  }
+}
+
+/**
  * Alerta de alteração de senha
  */
 export async function enviarEmailAlertaSenha(email: string) {
@@ -199,5 +228,32 @@ export async function enviarEmailRecuperacaoSenha(email: string, nome: string, l
       body: error.response?.body,
       status: error.response?.statusCode
     })
+  }
+}
+
+/**
+ * Envia feedback do parceiro para o administrador
+ */
+export async function enviarEmailFeedbackAdmin(nome: string, email: string, mensagem: string) {
+  if (!apiKey) return
+
+  try {
+    const response = await brevo.transactionalEmails.sendTransacEmail({
+      subject: `Novo Feedback de Parceiro: ${nome}`,
+      sender: { name: "Sistema ZapFunil", email: senderEmail },
+      to: [{ email: senderEmail, name: "Admin ZapFunil" }],
+      htmlContent: emailLayout(`
+        <h2>Novo Feedback Recebido</h2>
+        <p><strong>De:</strong> ${nome} (${email})</p>
+        <p><strong>Mensagem:</strong></p>
+        <div style="background-color: #f1f5f9; padding: 20px; border-radius: 12px; font-style: italic;">
+          "${mensagem}"
+        </div>
+        <p>Este feedback foi enviado através do formulário exclusivo para parceiros no dashboard.</p>
+      `)
+    })
+    console.log('[Brevo Email] Feedback enviado para admin:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao enviar feedback para admin:', error.response?.body || error.message || error)
   }
 }
