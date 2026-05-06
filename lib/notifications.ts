@@ -111,7 +111,7 @@ export async function enviarEmailBoasVindasInfluencer(email: string, nome: strin
 
   try {
     const response = await brevo.transactionalEmails.sendTransacEmail({
-      subject: "Seja bem-vindo à nossa plataforma, ${nome}! 🚀",
+      subject: "Seja bem-vindo à nossa plataforma",
       sender: { name: "INTEL LEAD", email: senderEmail },
       to: [{ email, name: nome }],
       htmlContent: emailLayout(`
