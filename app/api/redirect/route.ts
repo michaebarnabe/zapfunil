@@ -156,7 +156,7 @@ export async function GET(request: NextRequest) {
       })
 
       await trackVisitorEvent({
-        sessionId: targetSessionId,
+        sessionId: targetSessionId as string,
         event: 'redirect_start',
         slug,
         metadata: { utm_source: utmSource, utm_campaign: utmCampaign }
