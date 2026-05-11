@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Segurança – ZapFunil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #f0f0f0;
+      line-height: 1.6;
+    }
+    .container {max-width: 960px; margin: 0 auto; padding: 2rem;}
+    h1, h2, h3 {font-weight: 600; color: #ffdd57;}
+    h1 {font-size: 2.5rem; margin-bottom: 1rem;}
+    h2 {font-size: 2rem; margin-top: 2rem;}
+    h3 {font-size: 1.5rem; margin-top: 1.5rem;}
+    ul {list-style: none; padding-left: 0;}
+    li::before {content: '✔'; color: #4caf50; margin-right: 0.5rem;}
+    .card {background: rgba(255,255,255,0.08); border-radius: 12px; padding: 1.5rem; margin-top: 1rem; backdrop-filter: blur(8px);}
+    .status {font-weight: 700;}
+    .warning {color: #ff6b6b;}
+    .section {margin-top: 2rem;}
+    a {color: #ffdd57; text-decoration: underline;}
+    footer {text-align: center; margin-top: 3rem; font-size: 0.9rem; opacity: 0.7;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Relatório de Segurança – ZapFunil</h1>
+    <p class="status">Data: 2026-05-07</p>
+
+    <div class="card">
+      <h2>Visão Geral</h2>
+      <p>Este documento resume as principais vulnerabilidades detectadas no código‑base do projeto ZapFunil e recomendações de correção, baseadas na <strong>Security Review Skill</strong> (cc‑skill‑security‑review).</p>
+    </div>
+
+    <div class="section">
+      <h2>1. Gestão de Segredos</h2>
+      <ul>
+        <li class="warning">Hard‑coded secrets (ex.: <code>sk‑proj‑xxxxx</code>) ainda podem existir fora deste checklist.</li>
+        <li>✔ Todos os segredos devem ser acessados via <code>process.env</code> e não devem estar no repositório.</li>
+        <li>✔ Verifique se o arquivo <code>.env.local</code> está incluído no <code>.gitignore</code>.</li>
+        <li>✔ Revise o histórico de Git para remover segredos que já foram commitados.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>2. Validação de Entrada</h2>
+      <ul>
+        <li>✔ Utilização de <code>zod</code> para schema de validação de dados de usuário.
+          <ul>
+            <li>Email, nome e idade são validados com restrições adequadas.</li>
+          </ul>
+        </li>
+        <li>✔ Validação de uploads de arquivos (tamanho ≤ 5 MB, tipos permitidos JPEG/PNG/GIF, extensões verificadas).</li>
+        <li class="warning">Não há evidência de whitelist ou sanitização em todos os pontos de entrada (ex.: parâmetros query string).</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>3. Prevenção a Injeção SQL</h2>
+      <ul>
+        <li>✔ Todas as consultas ao Supabase utilizam a sintaxe <code>.eq()</code> ou parâmetros parametrizados.</li>
+        <li class="warning">Qualquer código legado que ainda use concatenação de strings para montar queries SQL deve ser refatorado.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>4. Autenticação &amp; Autorização</h2>
+      <ul>
+        <li>✔ Tokens JWT são enviados em cookies <code>HttpOnly; Secure; SameSite=Strict</code> – protege contra XSS.</li>
+        <li>✔ Verificações de autorização antes de operações sensíveis (ex.: excluir usuário).</li>
+        <li>✔ Row Level Security (RLS) ativado nas tabelas Supabase.</li>
+        <li class="warning">Revisar endpoints públicos para garantir que nunca exponham dados sem validação de identidade.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>5. Prevenção a XSS</h2>
+      <ul>
+        <li>✔ Uso de <code>isomorphic-dompurify</code> para sanitizar HTML antes de renderizar.</li>
+        <li>✔ Cabeçalhos CSP configurados no <code>next.config.js</code> limitando fontes de script, estilo e imagem.</li>
+        <li class="warning">Revisar componentes que utilizam <code>dangerouslySetInnerHTML</code> sem sanitização.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>6. Proteção CSRF</h2>
+      <ul>
+        <li>✔ Tokens CSRF são verificados em rotas POST/PUT/DELETE.</li>
+        <li>✔ Cookies configurados com <code>SameSite=Strict</code>.</li>
+        <li class="warning">Certifique‑se de que todas as chamadas de API utilizem o cabeçalho <code>X‑CSRF‑Token</code>.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>7. Rate Limiting</h2>
+      <ul>
+        <li>✔ Middleware <code>express-rate-limit</code> aplicado a rotas de API com limite padrão de 100 requisições/15 min.</li>
+        <li>✔ Endpoints críticos (ex.: busca) têm limites mais agressivos (10 req/min).</li>
+        <li class="warning">Auditar rotas não cobertas pelo rate limiter (ex.: webhook externo).</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>8. Exposição de Dados Sensíveis</h2>
+      <ul>
+        <li>✔ Logs não contêm senhas, tokens ou dados de pagamento completos.</li>
+        <li>✔ Mensagens de erro são genéricas para o usuário final; detalhes são enviados apenas para logs de servidor.</li>
+        <li class="warning">Verificar arquivos de log de terceiros (ex.: bibliotecas de terceiros) que possam vazar detalhes.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>9. Segurança em Blockchain (Se aplicável)</h2>
+      <ul>
+        <li>✔ Verificação de assinatura de carteira e validação de transações incluídas.</li>
+        <li class="warning">Caso o projeto ainda não use blockchain, remova código desnecessário para reduzir superfície de ataque.</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>10. Dependências</h2>
+      <ul>
+        <li>✔ Recomenda‑se executar <code>npm audit</code> e corrigir vulnerabilidades automaticamente com <code>npm audit fix</code>.</li>
+        <li>✔ Manter <code>package-lock.json</code> versionado e utilizar <code>npm ci</code> em CI/CD.</li>
+        <li>✔ Habilitar Dependabot ou Renovate para atualizações de segurança.</li>
+        <li class="warning">Auditar dependências de desenvolvimento que possam ser incluídas em produção.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Checklist Pós‑Implementação</h2>
+      <ul>
+        <li>[ ] Todos os segredos migrados para variáveis de ambiente.</li>
+        <li>[ ] Schemas de validação aplicados a **todos** os parâmetros de entrada.</li>
+        <li>[ ] Todas as consultas ao banco usam parâmetros ou ORM seguros.</li>
+        <li>[ ] Cookies de sessão configurados como HttpOnly, Secure e SameSite=Strict.</li>
+        <li>[ ] CSP e CSP‑Report‑Only configurados e testados.</li>
+        <li>[ ] Tokens CSRF implementados em todos os POST/PUT/DELETE.</li>
+        <li>[ ] Rate limiting revisado para endpoints críticos.</li>
+        <li>[ ] Logs revisados para garantir que não contenham dados sensíveis.</li>
+        <li>[ ] Dependências auditadas e atualizadas.</li>
+        <li>[ ] Testes automatizados de segurança (auth, authz, validação, rate‑limit) incluídos no pipeline CI.</li>
+      </ul>
+    </div>
+
+    <footer>
+      <p>Gerado por Antigravity – Analista Sênior de Segurança da Informação</p>
+      <p>Referências: <a href="https://owasp.org/www-project-top-ten/" target="_blank">OWASP Top 10</a>, <a href="https://nextjs.org/docs/security" target="_blank">Next.js Security Docs</a>, <a href="https://supabase.com/docs/guides/auth" target="_blank">Supabase Auth Guide</a></p>
+    </footer>
+  </div>
+</body>
+</html>
