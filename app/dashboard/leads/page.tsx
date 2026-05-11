@@ -26,7 +26,7 @@ export default async function LeadsPage() {
       )
     `)
     .in('visitor_events.slug', 
-      (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug) || []
+      (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug.toLowerCase()) || []
     )
     .order('last_seen_at', { ascending: false }) as any
 

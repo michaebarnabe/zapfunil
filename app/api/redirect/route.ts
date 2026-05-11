@@ -17,7 +17,8 @@ export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const slug = searchParams.get('slug') || ''
+    const slugRaw = searchParams.get('slug') || ''
+    const slug = slugRaw.toLowerCase()
     const vId = searchParams.get('v_id')
 
     if (!slug) {
@@ -26,11 +27,11 @@ export async function GET(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    // Busca o link pelo slug
+    // Busca o link pelo slug (insensível a maiúsculas/minúsculas)
     const { data: link, error: linkError } = await supabase
       .from('links')
       .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
-      .eq('slug', slug.toLowerCase())
+      .ilike('slug', slug)
       .eq('ativo', true)
       .single() as any
 
