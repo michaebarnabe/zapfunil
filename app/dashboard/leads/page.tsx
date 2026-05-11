@@ -17,7 +17,7 @@ export default async function LeadsPage() {
   // Busca as sessões que interagiram com links DESTE usuário
   // Usamos uma query que filtra via visitor_events vinculados aos slugs do usuário
   const { data: sessions, error } = await supabase
-    .from('visitor_sessions')
+    .from('visitor_sessions' as any)
     .select(`
       *,
       visitor_events!inner (
@@ -26,12 +26,12 @@ export default async function LeadsPage() {
       )
     `)
     .in('visitor_events.slug', 
-      (await supabase.from('links').select('slug').eq('usuario_id', sessao.id)).data?.map(l => l.slug) || []
+      (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug) || []
     )
-    .order('last_seen_at', { ascending: false })
+    .order('last_seen_at', { ascending: false }) as any
 
   // Processa para remover duplicatas de sessão causadas pelo join do inner
-  const uniqueSessions = Array.from(new Map(sessions?.map(s => [s.id, s])).values())
+  const uniqueSessions = Array.from(new Map((sessions as any[])?.map(s => [s.id, s])).values())
 
   return (
     <div className="space-y-8">
@@ -40,7 +40,7 @@ export default async function LeadsPage() {
         <p className="text-gray-500">Acompanhe os visitantes anônimos e identifique oportunidades de remarketing.</p>
       </div>
 
-      <LeadsClient initialLeads={uniqueSessions || []} />
+      <LeadsClient initialLeads={(uniqueSessions as any[]) || []} />
     </div>
   )
 }

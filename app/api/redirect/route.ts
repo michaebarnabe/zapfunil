@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp } from '@/lib/utils'
-import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
+import { calcularScore as calcularIntentionScore, detectarDevice } from '@/lib/analytics/intention-score'
 import { getCurrentDateBRT } from '@/lib/auth'
 import { getVisitorData, trackVisitorEvent, generateClickToken } from '@/lib/analytics/visitor'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
@@ -54,17 +54,17 @@ export async function GET(request: NextRequest) {
   const utmCampaign = searchParams.get('utm_campaign')
   
   const device_type = detectarDevice(userAgent)
-  const { score: intention_score } = calcularScore({ deviceType: device_type, cliquesIpCount: 1 })
+  const { score: intention_score } = (calcularIntentionScore as any)({ deviceType: device_type, cliquesIpCount: 1 })
 
   // Fire-and-forget: Visitor Session + Click Tracking + Timeline + Behavior + Binding
   (async () => {
     // 1. Gerenciar Sessão do Visitante (Recorrência e Maturação)
     if (vId) {
       const { data: existing } = await supabase
-        .from('visitor_sessions')
+        .from('visitor_sessions' as any)
         .select('*')
         .eq('id', vId)
-        .single()
+        .single() as any
 
       if (existing) {
         const now = new Date().toISOString()
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
         })
 
         await supabase
-          .from('visitor_sessions')
+          .from('visitor_sessions' as any)
           .update({
             last_seen_at: now,
             visits: newVisits,
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
         })
 
         await supabase
-          .from('visitor_sessions')
+          .from('visitor_sessions' as any)
           .insert({
             id: vId,
             fingerprint,
@@ -116,7 +116,7 @@ export async function GET(request: NextRequest) {
 
       // 2. Preparar Binding (Click Token)
       const clickToken = generateClickToken()
-      await supabase.from('click_sessions').insert({
+      await supabase.from('click_sessions' as any).insert({
         visitor_id: vId,
         link_id: link.id,
         click_token: clickToken,

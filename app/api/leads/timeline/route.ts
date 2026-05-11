@@ -20,10 +20,10 @@ export async function GET(request: NextRequest) {
   // Busca os eventos do visitante
   // Segurança: Só permitimos ver se o visitante interagiu com pelo menos um link do usuário logado
   const { data: hasInteraction } = await supabase
-    .from('visitor_events')
+    .from('visitor_events' as any)
     .select('slug')
     .eq('session_id', visitorId)
-    .in('slug', (await supabase.from('links').select('slug').eq('usuario_id', sessao.id)).data?.map(l => l.slug) || [])
+    .in('slug', (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug) || [])
     .limit(1)
 
   if (!hasInteraction || hasInteraction.length === 0) {
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
   }
 
   const { data: events, error } = await supabase
-    .from('visitor_events')
+    .from('visitor_events' as any)
     .select('*')
     .eq('session_id', visitorId)
     .order('created_at', { ascending: false })

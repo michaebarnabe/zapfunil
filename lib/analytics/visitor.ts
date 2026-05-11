@@ -45,7 +45,7 @@ export async function trackVisitorEvent(params: {
   const supabase = createServerSupabaseClient()
   
   const { error } = await supabase
-    .from('visitor_events')
+    .from('visitor_events' as any)
     .insert({
       session_id: params.sessionId,
       event: params.event,
