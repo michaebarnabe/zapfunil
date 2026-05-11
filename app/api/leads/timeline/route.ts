@@ -19,22 +19,25 @@ export async function GET(request: NextRequest) {
 
   // Busca os eventos do visitante
   // Segurança: Só permitimos ver se o visitante interagiu com pelo menos um link do usuário logado
-  const { data: hasInteraction } = await supabase
+  const { data: userLinks } = await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)
+  const slugs = userLinks?.map(l => l.slug.toLowerCase()) || []
+
+  const { data: hasInteraction } = (await supabase
     .from('visitor_events' as any)
     .select('slug')
     .eq('session_id', visitorId)
-    .in('slug', (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug) || [])
-    .limit(1)
+    .in('slug', slugs)
+    .limit(1)) as any
 
   if (!hasInteraction || hasInteraction.length === 0) {
     return NextResponse.json({ error: 'Acesso negado aos dados deste lead' }, { status: 403 })
   }
 
-  const { data: events, error } = await supabase
+  const { data: events, error } = (await supabase
     .from('visitor_events' as any)
     .select('*')
     .eq('session_id', visitorId)
-    .order('created_at', { ascending: false })
+    .order('created_at', { ascending: false })) as any
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 })

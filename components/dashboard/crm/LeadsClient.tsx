@@ -194,9 +194,42 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                 <div className="py-20 flex justify-center">
                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand-600"></div>
                 </div>
-              ) : (
+               ) : (
+              <>
+                {/* Resumo de Inteligência (AI Insights) */}
+                <div className="bg-brand-50/50 rounded-2xl p-4 border border-brand-100/50 mb-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-6 w-6 bg-brand-600 rounded-lg flex items-center justify-center">
+                      <Zap className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <h4 className="text-xs font-black text-brand-900 uppercase tracking-widest">Resumo de Inteligência</h4>
+                  </div>
+                  
+                  <ul className="space-y-2">
+                    <li className="flex items-center gap-2 text-xs text-gray-700">
+                      <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                      <span>Veio do <strong className="text-brand-700">{selectedLead.source || 'Direto'}</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-gray-700">
+                      <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                      <span>Usa <strong className="text-brand-700">{selectedLead.device || 'Dispositivo Desconhecido'}</strong></span>
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-gray-700">
+                      <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                      <span>Voltou <strong className="text-brand-700">{selectedLead.visits} vezes</strong> ao seu site</span>
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-gray-700">
+                      <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                      <span>Status: <strong className={cn(
+                        "px-2 py-0.5 rounded-md text-[10px] uppercase",
+                        selectedLead.classification === 'quente' ? "bg-orange-100 text-orange-700" : "bg-blue-100 text-blue-700"
+                      )}>{selectedLead.classification}</strong></span>
+                    </li>
+                  </ul>
+                </div>
+
                 <div className="relative space-y-8 before:absolute before:inset-0 before:ml-4 before:-translate-x-px before:h-full before:w-0.5 before:bg-gray-100">
-                  {timeline.map((event, idx) => (
+                  {timeline.map((event: any) => (
                     <div key={event.id} className="relative flex items-center justify-between gap-4 pl-8 group">
                       <div className={cn(
                         "absolute left-0 h-8 w-8 rounded-full border-4 border-white flex items-center justify-center shadow-sm transition-all",
@@ -226,6 +259,7 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                     <p className="text-center py-10 text-gray-400 text-sm italic">Nenhum evento registrado.</p>
                   )}
                 </div>
+              </>
               )}
 
               <div className="pt-6 border-t border-gray-100">
