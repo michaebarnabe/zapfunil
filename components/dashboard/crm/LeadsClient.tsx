@@ -35,6 +35,12 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
   const [selectedLead, setSelectedLead] = useState<any>(null)
   const [timeline, setTimeline] = useState<any[]>([])
   const [loadingTimeline, setLoadingTimeline] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [itemsPerPage] = useState(10)
+  const [selectedSlug, setSelectedSlug] = useState<string>('todos')
+
+  // Extrair todos os slugs únicos para o filtro
+  const allSlugs = Array.from(new Set(initialLeads.flatMap((l: any) => l.slugs || [])))
 
   // Filtros
   const filteredLeads = initialLeads.filter(lead => {
@@ -42,13 +48,21 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                           lead.classification.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           lead.slugs?.some((s: string) => s.toLowerCase().includes(searchTerm.toLowerCase()))
     
-    if (filter === 'todos') return matchesSearch
-    if (filter === 'quente') return matchesSearch && (lead.classification === 'quente' || lead.classification === 'recorrente')
-    if (filter === 'frio') return matchesSearch && lead.classification === 'frio'
-    if (filter === 'abandonou') return matchesSearch && !lead.whatsapp_opened
+    const matchesSlug = selectedSlug === 'todos' || lead.slugs?.includes(selectedSlug)
     
-    return matchesSearch
+    let matchesStatus = true
+    if (filter === 'quente') matchesStatus = (lead.classification === 'quente' || lead.classification === 'recorrente')
+    if (filter === 'frio') matchesStatus = lead.classification === 'frio'
+    if (filter === 'abandonou') matchesStatus = !lead.whatsapp_opened
+    
+    return matchesSearch && matchesStatus && matchesSlug
   })
+
+  // Paginação
+  const indexOfLastItem = currentPage * itemsPerPage
+  const indexOfFirstItem = indexOfLastItem - itemsPerPage
+  const currentLeads = filteredLeads.slice(indexOfFirstItem, indexOfLastItem)
+  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage)
 
   const fetchTimeline = async (leadId: string) => {
     setLoadingTimeline(true)
@@ -69,12 +83,12 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
       {/* Lista de Leads */}
       <div className="lg:col-span-2 space-y-4">
         {/* Barra de Ferramentas */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-between items-center bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
-          <div className="flex gap-2 p-1 bg-gray-50 rounded-xl">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-4 justify-between bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="flex gap-2 p-1 bg-gray-50 rounded-xl w-fit">
             {(['todos', 'quente', 'frio', 'abandonou'] as const).map((f) => (
               <button
                 key={f}
-                onClick={() => setFilter(f)}
+                onClick={() => { setFilter(f); setCurrentPage(1); }}
                 className={cn(
                   "px-4 py-1.5 text-xs font-bold rounded-lg transition-all capitalize",
                   filter === f 
@@ -86,15 +100,30 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
               </button>
             ))}
           </div>
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input 
-              type="text" 
-              placeholder="Buscar origem..."
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-brand-500"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+
+          <div className="flex flex-1 gap-2 max-w-2xl w-full">
+            {/* Seletor de Slug */}
+            <select
+              value={selectedSlug}
+              onChange={(e) => { setSelectedSlug(e.target.value); setCurrentPage(1); }}
+              className="bg-gray-50 border-none rounded-xl text-xs font-bold text-gray-600 focus:ring-2 focus:ring-brand-500 px-4 py-2 cursor-pointer"
+            >
+              <option value="todos">Todos os Links</option>
+              {allSlugs.map((slug: any) => (
+                <option key={slug} value={slug}>/{slug}</option>
+              ))}
+            </select>
+
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input 
+                type="text" 
+                placeholder="Buscar origem ou link..."
+                className="w-full pl-10 pr-4 py-2 bg-gray-50 border-none rounded-xl text-sm focus:ring-2 focus:ring-brand-500"
+                value={searchTerm}
+                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+              />
+            </div>
           </div>
         </div>
 
@@ -111,7 +140,7 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {filteredLeads.map((lead: any) => (
+              {currentLeads.map((lead: any) => (
                 <tr 
                   key={lead.id} 
                   className={cn(
@@ -170,6 +199,38 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
               ))}
             </tbody>
           </table>
+
+          {/* Paginação */}
+          {totalPages > 1 && (
+            <div className="px-6 py-4 bg-gray-50/50 border-t border-gray-100 flex items-center justify-between">
+              <p className="text-xs text-gray-500 font-medium">
+                Mostrando <span className="font-bold text-gray-900">{indexOfFirstItem + 1}</span> até <span className="font-bold text-gray-900">{Math.min(indexOfLastItem, filteredLeads.length)}</span> de <span className="font-bold text-gray-900">{filteredLeads.length}</span> leads
+              </p>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                  disabled={currentPage === 1}
+                  className="rounded-xl font-bold h-8 text-[10px]"
+                >
+                  Anterior
+                </Button>
+                <div className="flex items-center px-4 text-[10px] font-bold text-gray-400">
+                  Página {currentPage} de {totalPages}
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                  disabled={currentPage === totalPages}
+                  className="rounded-xl font-bold h-8 text-[10px]"
+                >
+                  Próxima
+                </Button>
+              </div>
+            </div>
+          )}
           {filteredLeads.length === 0 && (
             <div className="py-20 text-center">
               <Users className="h-12 w-12 text-gray-200 mx-auto mb-4" />

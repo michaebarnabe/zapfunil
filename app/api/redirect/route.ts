@@ -66,79 +66,107 @@ export async function GET(request: NextRequest) {
       console.error('[REDIRECT] Erro ao calcular score:', e)
     }
 
-    // 4. Tracking do Lead (Aguardado para garantir persistência)
+    // 4. Tracking do Lead Inteligente (Agrupamento por Fingerprint)
     try {
+      let targetSessionId = vId
+      let existing: any = null
+
+      // Tenta primeiro pelo ID do Cookie
       if (vId) {
-        const { data: existing } = await supabase
+        const { data } = await supabase
           .from('visitor_sessions' as any)
           .select('*')
           .eq('id', vId)
           .single() as any
-
-        if (existing) {
-          const now = new Date().toISOString()
-          const newVisits = (existing.visits || 0) + 1
-          
-          const { score, classification } = calculateBehaviorScore({
-            visits: newVisits,
-            whatsapp_opened: true,
-            first_seen_at: existing.first_seen_at,
-            last_seen_at: now
-          })
-
-          await supabase
-            .from('visitor_sessions' as any)
-            .update({
-              last_seen_at: now,
-              visits: newVisits,
-              device: device_type,
-              source: utmSource || existing.source,
-              whatsapp_opened: true,
-              behavior_score: score,
-              classification
-            })
-            .eq('id', vId)
-        } else {
-          const now = new Date().toISOString()
-          const { score, classification } = calculateBehaviorScore({
-            visits: 1,
-            whatsapp_opened: true,
-            first_seen_at: now,
-            last_seen_at: now
-          })
-
-          await supabase
-            .from('visitor_sessions' as any)
-            .insert({
-              id: vId,
-              fingerprint,
-              device: device_type,
-              browser: userAgent?.substring(0, 200),
-              source: utmSource,
-              campaign: utmCampaign,
-              visits: 1,
-              whatsapp_opened: true,
-              behavior_score: score,
-              classification
-            })
-        }
-
-        const clickToken = generateClickToken()
-        await supabase.from('click_sessions' as any).insert({
-          visitor_id: vId,
-          link_id: link.id,
-          click_token: clickToken,
-          status: 'opened'
-        })
-
-        await trackVisitorEvent({
-          sessionId: vId,
-          event: 'redirect_start',
-          slug,
-          metadata: { utm_source: utmSource, utm_campaign: utmCampaign }
-        })
+        existing = data
       }
 
+      // Se não achou pelo Cookie, tenta pelo Fingerprint (IP + UA)
+      if (!existing) {
+        const { data: fpData } = await supabase
+          .from('visitor_sessions' as any)
+          .select('*')
+          .eq('fingerprint', fingerprint)
+          .order('last_seen_at', { ascending: false })
+          .limit(1) as any
+        
+        if (fpData && fpData.length > 0) {
+          existing = fpData[0]
+          targetSessionId = existing.id
+        }
+      }
+
+      if (existing) {
+        const now = new Date().toISOString()
+        const newVisits = (existing.visits || 0) + 1
+        
+        const { score, classification } = calculateBehaviorScore({
+          visits: newVisits,
+          whatsapp_opened: true,
+          first_seen_at: existing.first_seen_at,
+          last_seen_at: now
+        })
+
+        await supabase
+          .from('visitor_sessions' as any)
+          .update({
+            last_seen_at: now,
+            visits: newVisits,
+            device: device_type,
+            source: utmSource || existing.source,
+            whatsapp_opened: true,
+            behavior_score: score,
+            classification,
+            fingerprint // Garante que o fingerprint esteja atualizado
+          })
+          .eq('id', targetSessionId)
+      } else {
+        const now = new Date().toISOString()
+        const { score, classification } = calculateBehaviorScore({
+          visits: 1,
+          whatsapp_opened: true,
+          first_seen_at: now,
+          last_seen_at: now
+        })
+
+        await supabase
+          .from('visitor_sessions' as any)
+          .insert({
+            id: vId,
+            fingerprint,
+            device: device_type,
+            browser: userAgent?.substring(0, 200),
+            source: utmSource,
+            campaign: utmCampaign,
+            visits: 1,
+            whatsapp_opened: true,
+            behavior_score: score,
+            classification
+          })
+        
+        targetSessionId = vId
+      }
+
+      const clickToken = generateClickToken()
+      await supabase.from('click_sessions' as any).insert({
+        visitor_id: targetSessionId,
+        link_id: link.id,
+        click_token: clickToken,
+        status: 'opened'
+      })
+
+      await trackVisitorEvent({
+        sessionId: targetSessionId,
+        event: 'redirect_start',
+        slug,
+        metadata: { utm_source: utmSource, utm_campaign: utmCampaign }
+      })
+    } catch (e) {
+      console.error('[REDIRECT] Erro no tracking inteligente:', e)
+    }
+
+    // 5. Registro de Clique Simples (Legado/Compatibilidade)
+    try {
       const referrer = utmSource ? `internal:${utmSource.toLowerCase()}` : request.headers.get('referer')
       await supabase
         .from('cliques')
@@ -150,11 +178,11 @@ export async function GET(request: NextRequest) {
           device_type, 
           intention_score 
         })
-    } catch (trackErr) {
-      console.error('[REDIRECT] Erro no tracking:', trackErr)
+    } catch (err) {
+      console.error('[REDIRECT] Erro ao registrar clique legado:', err)
     }
 
-    // Montar Mensagem
+    // 6. Preparar Mensagem e Redirecionar
     let mensagemFinal = link.mensagem || ''
     if (link.mensagem_contexto) {
       const ref = utmSource || 'Direto'
