@@ -208,7 +208,7 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
               </p>
               <div className="flex gap-2">
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm" 
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
@@ -220,7 +220,7 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                   Página {currentPage} de {totalPages}
                 </div>
                 <Button 
-                  variant="outline" 
+                  variant="secondary" 
                   size="sm" 
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
