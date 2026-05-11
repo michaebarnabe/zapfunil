@@ -14,20 +14,51 @@ export default async function LeadsPage() {
 
   const supabase = createServerSupabaseClient()
 
-  // Busca as sessões que interagiram com links DESTE usuário
-  // Usamos uma query que filtra via visitor_events vinculados aos slugs do usuário
-  const { data: sessions, error } = await supabase
-    .from('visitor_sessions' as any)
-    .select(`
-      *,
-      visitor_events!inner (
-        slug,
-        created_at
-      )
-    `)
-    .in('visitor_events.slug', 
-      (await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)).data?.map(l => l.slug.toLowerCase()) || []
+  // 1. Busca os slugs dos links deste usuário
+  const { data: userLinks } = await supabase
+    .from('links')
+    .select('slug')
+    .eq('usuario_id', sessao.userId)
+  
+  const slugs = userLinks?.map(l => l.slug.toLowerCase()) || []
+
+  if (slugs.length === 0) {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Leads de Intenção</h1>
+          <p className="text-gray-500">Acompanhe os visitantes anônimos e identifique oportunidades de remarketing.</p>
+        </div>
+        <LeadsClient initialLeads={[]} />
+      </div>
     )
+  }
+
+  // 2. Busca os IDs de sessão que interagiram com esses slugs
+  const { data: events } = await supabase
+    .from('visitor_events' as any)
+    .select('session_id')
+    .in('slug', slugs)
+  
+  const sessionIds = Array.from(new Set(events?.map(e => e.session_id) || []))
+
+  if (sessionIds.length === 0) {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Leads de Intenção</h1>
+          <p className="text-gray-500">Acompanhe os visitantes anônimos e identifique oportunidades de remarketing.</p>
+        </div>
+        <LeadsClient initialLeads={[]} />
+      </div>
+    )
+  }
+
+  // 3. Busca os detalhes das sessões encontradas
+  const { data: sessions } = await supabase
+    .from('visitor_sessions' as any)
+    .select('*')
+    .in('id', sessionIds)
     .order('last_seen_at', { ascending: false }) as any
 
   // Processa para remover duplicatas de sessão causadas pelo join do inner
