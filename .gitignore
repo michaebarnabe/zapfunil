@@ -7,8 +7,11 @@ node_modules/
 .next/
 out/
 build/
-dist/
-.vercel
+# Documentação e Assets de Projeto
+documentacao/
+scratch/
+hashes.txt
+security_report.html
 tsconfig.tsbuildinfo
 
 # Variáveis de Ambiente (CRÍTICO)
