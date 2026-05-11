@@ -20,7 +20,7 @@ export default async function LeadsPage() {
     .select('slug')
     .eq('usuario_id', sessao.userId)
   
-  const slugs = userLinks?.map(l => l.slug.toLowerCase()) || []
+  const slugs = userLinks?.map((l: any) => l.slug.toLowerCase()) || []
 
   if (slugs.length === 0) {
     return (
@@ -40,7 +40,7 @@ export default async function LeadsPage() {
     .select('session_id')
     .in('slug', slugs)) as any
   
-  const sessionIds = Array.from(new Set(events?.map(e => e.session_id) || []))
+  const sessionIds = Array.from(new Set(events?.map((e: any) => e.session_id) || []))
 
   if (sessionIds.length === 0) {
     return (
@@ -62,7 +62,7 @@ export default async function LeadsPage() {
     .order('last_seen_at', { ascending: false }) as any
 
   // Processa para remover duplicatas de sessão causadas pelo join do inner
-  const uniqueSessions = Array.from(new Map((sessions as any[])?.map(s => [s.id, s])).values())
+  const uniqueSessions = Array.from(new Map((sessions as any[])?.map((s: any) => [s.id, s])).values())
 
   return (
     <div className="space-y-8">
