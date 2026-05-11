@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { obterSessao, isTrialValido, getDiasRestantesTrial } from '@/lib/auth'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   try {
     const sessao = await obterSessao()

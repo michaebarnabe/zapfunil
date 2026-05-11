@@ -1,0 +1,44 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { obterSessao } from '@/lib/auth'
+
+export async function GET(request: NextRequest) {
+  const sessao = await obterSessao()
+  if (!sessao) {
+    return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
+  }
+
+  const { searchParams } = new URL(request.url)
+  const visitorId = searchParams.get('id')
+
+  if (!visitorId) {
+    return NextResponse.json({ error: 'ID do visitante é obrigatório' }, { status: 400 })
+  }
+
+  const supabase = createServerSupabaseClient()
+
+  // Busca os eventos do visitante
+  // Segurança: Só permitimos ver se o visitante interagiu com pelo menos um link do usuário logado
+  const { data: hasInteraction } = await supabase
+    .from('visitor_events')
+    .select('slug')
+    .eq('session_id', visitorId)
+    .in('slug', (await supabase.from('links').select('slug').eq('usuario_id', sessao.id)).data?.map(l => l.slug) || [])
+    .limit(1)
+
+  if (!hasInteraction || hasInteraction.length === 0) {
+    return NextResponse.json({ error: 'Acesso negado aos dados deste lead' }, { status: 403 })
+  }
+
+  const { data: events, error } = await supabase
+    .from('visitor_events')
+    .select('*')
+    .eq('session_id', visitorId)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 })
+  }
+
+  return NextResponse.json({ events })
+}

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart2, Link2, Plus, Home, TrendingUp, X, Globe, Clock, Menu, User, Settings, MessageSquare } from 'lucide-react'
+import { BarChart2, Link2, Plus, Home, TrendingUp, X, Globe, Clock, Menu, User, Settings, MessageSquare, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
@@ -11,6 +11,7 @@ import { FeedbackModal } from './FeedbackModal'
 const navItems = [
   { href: '/dashboard', label: 'Início', icon: Home },
   { href: '/dashboard/links', label: 'Meus Links', icon: Link2 },
+  { href: '/dashboard/leads', label: 'Leads (CRM)', icon: Users },
   { href: '/dashboard/links/criar', label: 'Criar Link', icon: Plus },
   { href: '/dashboard/estatisticas', label: 'Estatísticas', icon: BarChart2 },
   { href: '/dashboard/perfil', label: 'Meu Perfil', icon: User },
