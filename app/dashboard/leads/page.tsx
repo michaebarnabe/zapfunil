@@ -35,10 +35,10 @@ export default async function LeadsPage() {
   }
 
   // 2. Busca os IDs de sessão que interagiram com esses slugs
-  const { data: events } = await supabase
+  const { data: events } = (await supabase
     .from('visitor_events' as any)
     .select('session_id')
-    .in('slug', slugs)
+    .in('slug', slugs)) as any
   
   const sessionIds = Array.from(new Set(events?.map(e => e.session_id) || []))
 
