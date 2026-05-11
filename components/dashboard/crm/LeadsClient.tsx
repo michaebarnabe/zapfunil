@@ -39,7 +39,8 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
   // Filtros
   const filteredLeads = initialLeads.filter(lead => {
     const matchesSearch = lead.source?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          lead.classification.toLowerCase().includes(searchTerm.toLowerCase())
+                          lead.classification.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          lead.slugs?.some((s: string) => s.toLowerCase().includes(searchTerm.toLowerCase()))
     
     if (filter === 'todos') return matchesSearch
     if (filter === 'quente') return matchesSearch && (lead.classification === 'quente' || lead.classification === 'recorrente')
@@ -110,7 +111,7 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {filteredLeads.map((lead) => (
+              {filteredLeads.map((lead: any) => (
                 <tr 
                   key={lead.id} 
                   className={cn(
@@ -132,6 +133,15 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                       <div>
                         <p className="text-sm font-bold text-gray-900 capitalize">{lead.classification}</p>
                         <p className="text-[10px] text-gray-400 font-medium">Origem: {lead.source || 'Direto'}</p>
+                        {lead.slugs && lead.slugs.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {lead.slugs.map((slug: string) => (
+                              <span key={slug} className="text-[8px] bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded-full font-bold">
+                                /{slug}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </td>

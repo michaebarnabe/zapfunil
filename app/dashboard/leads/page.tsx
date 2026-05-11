@@ -34,10 +34,10 @@ export default async function LeadsPage() {
     )
   }
 
-  // 2. Busca os IDs de sessão que interagiram com esses slugs
+  // 2. Busca os IDs de sessão e os slugs que interagiram com esses links
   const { data: events } = (await supabase
     .from('visitor_events' as any)
-    .select('session_id')
+    .select('session_id, slug')
     .in('slug', slugs)) as any
   
   const sessionIds = Array.from(new Set(events?.map((e: any) => e.session_id) || []))
@@ -55,14 +55,20 @@ export default async function LeadsPage() {
   }
 
   // 3. Busca os detalhes das sessões encontradas
-  const { data: sessions } = await supabase
+  const { data: sessions } = (await supabase
     .from('visitor_sessions' as any)
     .select('*')
     .in('id', sessionIds)
-    .order('last_seen_at', { ascending: false }) as any
+    .order('last_seen_at', { ascending: false })) as any
 
-  // Processa para remover duplicatas de sessão causadas pelo join do inner
-  const uniqueSessions = Array.from(new Map((sessions as any[])?.map((s: any) => [s.id, s])).values())
+  // Processa para associar os slugs à sessão e remover duplicatas
+  const uniqueSessions = Array.from(new Map((sessions as any[])?.map((s: any) => {
+    const sessionSlugs = events
+      ?.filter((e: any) => e.session_id === s.id)
+      ?.map((e: any) => e.slug) || []
+    
+    return [s.id, { ...s, slugs: Array.from(new Set(sessionSlugs)) }]
+  })).values())
 
   return (
     <div className="space-y-8">
