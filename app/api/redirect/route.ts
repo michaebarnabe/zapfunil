@@ -65,95 +65,93 @@ export async function GET(request: NextRequest) {
       console.error('[REDIRECT] Erro ao calcular score:', e)
     }
 
-    // Fire-and-forget: Visitor Session + Click Tracking + Timeline + Behavior + Binding
-    (async () => {
-      try {
-        if (vId) {
-          const { data: existing } = await supabase
+    // 4. Tracking do Lead (Aguardado para garantir persistência)
+    try {
+      if (vId) {
+        const { data: existing } = await supabase
+          .from('visitor_sessions' as any)
+          .select('*')
+          .eq('id', vId)
+          .single() as any
+
+        if (existing) {
+          const now = new Date().toISOString()
+          const newVisits = (existing.visits || 0) + 1
+          
+          const { score, classification } = calculateBehaviorScore({
+            visits: newVisits,
+            whatsapp_opened: true,
+            first_seen_at: existing.first_seen_at,
+            last_seen_at: now
+          })
+
+          await supabase
             .from('visitor_sessions' as any)
-            .select('*')
-            .eq('id', vId)
-            .single() as any
-
-          if (existing) {
-            const now = new Date().toISOString()
-            const newVisits = (existing.visits || 0) + 1
-            
-            const { score, classification } = calculateBehaviorScore({
+            .update({
+              last_seen_at: now,
               visits: newVisits,
+              device: device_type,
+              source: utmSource || existing.source,
               whatsapp_opened: true,
-              first_seen_at: existing.first_seen_at,
-              last_seen_at: now
+              behavior_score: score,
+              classification
             })
+            .eq('id', vId)
+        } else {
+          const now = new Date().toISOString()
+          const { score, classification } = calculateBehaviorScore({
+            visits: 1,
+            whatsapp_opened: true,
+            first_seen_at: now,
+            last_seen_at: now
+          })
 
-            await supabase
-              .from('visitor_sessions' as any)
-              .update({
-                last_seen_at: now,
-                visits: newVisits,
-                device: device_type,
-                source: utmSource || existing.source,
-                whatsapp_opened: true,
-                behavior_score: score,
-                classification
-              })
-              .eq('id', vId)
-          } else {
-            const now = new Date().toISOString()
-            const { score, classification } = calculateBehaviorScore({
+          await supabase
+            .from('visitor_sessions' as any)
+            .insert({
+              id: vId,
+              fingerprint,
+              device: device_type,
+              browser: userAgent?.substring(0, 200),
+              source: utmSource,
+              campaign: utmCampaign,
               visits: 1,
               whatsapp_opened: true,
-              first_seen_at: now,
-              last_seen_at: now
+              behavior_score: score,
+              classification
             })
-
-            await supabase
-              .from('visitor_sessions' as any)
-              .insert({
-                id: vId,
-                fingerprint,
-                device: device_type,
-                browser: userAgent?.substring(0, 200),
-                source: utmSource,
-                campaign: utmCampaign,
-                visits: 1,
-                whatsapp_opened: true,
-                behavior_score: score,
-                classification
-              })
-          }
-
-          const clickToken = generateClickToken()
-          await supabase.from('click_sessions' as any).insert({
-            visitor_id: vId,
-            link_id: link.id,
-            click_token: clickToken,
-            status: 'opened'
-          })
-
-          await trackVisitorEvent({
-            sessionId: vId,
-            event: 'redirect_start',
-            slug,
-            metadata: { utm_source: utmSource, utm_campaign: utmCampaign }
-          })
         }
 
-        const referrer = utmSource ? `internal:${utmSource.toLowerCase()}` : request.headers.get('referer')
-        await supabase
-          .from('cliques')
-          .insert({ 
-            link_id: link.id, 
-            referrer, 
-            ip, 
-            user_agent: userAgent, 
-            device_type, 
-            intention_score 
-          })
-      } catch (trackErr) {
-        console.error('[REDIRECT] Erro no tracking assíncrono:', trackErr)
+        const clickToken = generateClickToken()
+        await supabase.from('click_sessions' as any).insert({
+          visitor_id: vId,
+          link_id: link.id,
+          click_token: clickToken,
+          status: 'opened'
+        })
+
+        await trackVisitorEvent({
+          sessionId: vId,
+          event: 'redirect_start',
+          slug,
+          metadata: { utm_source: utmSource, utm_campaign: utmCampaign }
+        })
       }
-    })()
+
+      const referrer = utmSource ? `internal:${utmSource.toLowerCase()}` : request.headers.get('referer')
+      await supabase
+        .from('cliques')
+        .insert({ 
+          link_id: link.id, 
+          referrer, 
+          ip, 
+          user_agent: userAgent, 
+          device_type, 
+          intention_score 
+        })
+    } catch (trackErr) {
+      console.error('[REDIRECT] Erro no tracking:', trackErr)
+    }
 
     // Montar Mensagem
     let mensagemFinal = link.mensagem || ''
