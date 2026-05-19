@@ -300,7 +300,13 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                       <div className="flex items-center gap-2 mt-0.5">
                         <strong className="text-gray-800 font-bold">{selectedLead.telefone}</strong>
                         <a
-                          href={`https://wa.me/55${selectedLead.telefone}`}
+                          href={`https://wa.me/${
+                            (selectedLead.telefone || '').replace(/\D/g, '').startsWith('55')
+                              ? (selectedLead.telefone || '').replace(/\D/g, '')
+                              : `55${(selectedLead.telefone || '').replace(/\D/g, '')}`
+                          }?text=${encodeURIComponent(
+                            `Olá ${selectedLead.nome ? selectedLead.nome.split(' ')[0] : 'tudo bem'}, vi que você preencheu nosso formulário de contato e demonstrou interesse. Como posso te ajudar hoje?`
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[10px] bg-green-500 hover:bg-green-600 text-white font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
