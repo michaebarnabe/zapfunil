@@ -38,7 +38,7 @@ export function getVisitorData(request: NextRequest) {
  */
 export async function trackVisitorEvent(params: {
   sessionId: string,
-  event: 'page_view' | 'redirect_start' | 'whatsapp_open' | 'bounce' | 'return_visit' | 'high_intent',
+  event: 'page_view' | 'redirect_start' | 'whatsapp_open' | 'bounce' | 'return_visit' | 'high_intent' | 'lead_capture',
   slug?: string,
   metadata?: Record<string, any>
 }) {

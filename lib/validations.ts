@@ -39,6 +39,7 @@ export const schemaCriarLink = z.object({
   pixel_meta_id: z.string().max(20).optional().default(''),
   pixel_google_id: z.string().max(20).optional().default(''),
   mensagem_contexto: z.boolean().optional().default(false),
+  captura_leads: z.boolean().optional().default(false),
 })
 
 export type CadastroInput = z.infer<typeof schemaCadastro>

@@ -165,6 +165,7 @@ export type Database = {
           report_token: string | null
           slug: string
           usuario_id: string
+          captura_leads: boolean
         }
         Insert: {
           ativo?: boolean
@@ -182,6 +183,7 @@ export type Database = {
           report_token?: string | null
           slug: string
           usuario_id: string
+          captura_leads?: boolean
         }
         Update: {
           ativo?: boolean
@@ -199,6 +201,7 @@ export type Database = {
           report_token?: string | null
           slug?: string
           usuario_id?: string
+          captura_leads?: boolean
         }
         Relationships: [
           {

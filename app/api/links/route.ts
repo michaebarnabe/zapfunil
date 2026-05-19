@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads } = resultado.data
     const supabase = createServerSupabaseClient()
 
     // Verifica slug único
@@ -80,6 +80,7 @@ export async function POST(request: NextRequest) {
         pixel_meta_id: pixel_meta_id || null,
         pixel_google_id: pixel_google_id || null,
         mensagem_contexto: mensagem_contexto || false,
+        captura_leads: captura_leads || false,
         ativo: true,
       })
       .select()

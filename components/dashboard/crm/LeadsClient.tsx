@@ -46,6 +46,9 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
   const filteredLeads = initialLeads.filter(lead => {
     const matchesSearch = lead.source?.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           lead.classification.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          lead.nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          lead.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          lead.telefone?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           lead.slugs?.some((s: string) => s.toLowerCase().includes(searchTerm.toLowerCase()))
     
     const matchesSlug = selectedSlug === 'todos' || lead.slugs?.includes(selectedSlug)
@@ -160,7 +163,19 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                          lead.classification === 'interessado' ? <Zap className="h-5 w-5" /> : <Snowflake className="h-5 w-5" />}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-gray-900 capitalize">{lead.classification}</p>
+                        {lead.nome ? (
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-black text-gray-900">{lead.nome}</p>
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold bg-green-100 text-green-800">
+                                Lead
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-gray-500 font-medium">{lead.email} • {lead.telefone}</p>
+                          </div>
+                        ) : (
+                          <p className="text-sm font-bold text-gray-900 capitalize">Visitante Anônimo ({lead.classification})</p>
+                        )}
                         <p className="text-[10px] text-gray-400 font-medium">Origem: {lead.source || 'Direto'}</p>
                         {lead.slugs && lead.slugs.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-1">
@@ -260,6 +275,43 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setSelectedLead(null)}>Fechar</Button>
               </div>
+
+              {/* Dados do Lead se Capturado */}
+              {selectedLead.nome && (
+                <div className="bg-emerald-50/50 rounded-2xl p-4 border border-emerald-100/50">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-6 w-6 bg-emerald-600 rounded-lg flex items-center justify-center">
+                      <Users className="h-3.5 w-3.5 text-white" />
+                    </div>
+                    <h4 className="text-xs font-black text-emerald-900 uppercase tracking-widest">Informações de Contato</h4>
+                  </div>
+                  
+                  <div className="space-y-2 text-xs">
+                    <div>
+                      <span className="text-gray-400 font-medium block">Nome Completo:</span>
+                      <strong className="text-gray-800 font-bold">{selectedLead.nome}</strong>
+                    </div>
+                    <div>
+                      <span className="text-gray-400 font-medium block">E-mail:</span>
+                      <strong className="text-gray-800 font-bold">{selectedLead.email}</strong>
+                    </div>
+                    <div>
+                      <span className="text-gray-400 font-medium block">WhatsApp:</span>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <strong className="text-gray-800 font-bold">{selectedLead.telefone}</strong>
+                        <a
+                          href={`https://wa.me/55${selectedLead.telefone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[10px] bg-green-500 hover:bg-green-600 text-white font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                        >
+                          Chamar no WhatsApp
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {loadingTimeline ? (
                 <div className="py-20 flex justify-center">

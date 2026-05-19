@@ -182,7 +182,19 @@ export async function GET(request: NextRequest) {
       console.error('[REDIRECT] Erro ao registrar clique legado:', err)
     }
 
-    // 6. Preparar Mensagem e Redirecionar
+    // 6. Verificação de Captura de Leads
+    if (link.captura_leads) {
+      const capturaUrl = new URL(`/c/${slug}`, request.url)
+      request.nextUrl.searchParams.forEach((value, key) => {
+        capturaUrl.searchParams.set(key, value)
+      })
+      if (vId) {
+        capturaUrl.searchParams.set('v_id', vId)
+      }
+      return NextResponse.redirect(capturaUrl, { status: 302 })
+    }
+
+    // 7. Preparar Mensagem e Redirecionar
     let mensagemFinal = link.mensagem || ''
     if (link.mensagem_contexto) {
       const ref = utmSource || 'Direto'

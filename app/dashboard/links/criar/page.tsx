@@ -22,6 +22,7 @@ export default function CriarLinkPage() {
     pixel_meta_id: '',
     pixel_google_id: '',
     mensagem_contexto: false,
+    captura_leads: false,
   })
   const [isPro, setIsPro] = useState(false)
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -266,6 +267,32 @@ export default function CriarLinkPage() {
                     <div className="mt-2 py-1.5 px-2.5 bg-brand-50 rounded-lg border border-brand-100 inline-block">
                        <p className="text-[10px] text-brand-700 italic">
                           Ex: "... [Ref: Instagram | Score: 85 | São Paulo - SP]"
+                       </p>
+                    </div>
+                  </div>
+                </label>
+              </div>
+
+              {/* Captura de Leads */}
+              <div className="pt-4 border-t border-gray-100 mt-4">
+                <label className="flex items-start gap-3 cursor-pointer group">
+                  <div className="flex items-center h-5">
+                    <input
+                      id="captura-leads"
+                      type="checkbox"
+                      checked={form.captura_leads}
+                      onChange={(e) => atualizar('captura_leads', e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                    />
+                  </div>
+                  <div className="text-sm">
+                    <span className="font-bold text-gray-900 group-hover:text-brand-600 transition-colors">Captura de Leads Inteligente</span>
+                    <p className="text-xs text-gray-500">
+                      Apresenta uma página de captura antes de ir para o WhatsApp para coletar <strong>Nome, E-mail e Telefone</strong> do visitante.
+                    </p>
+                    <div className="mt-2 py-1.5 px-2.5 bg-amber-50 rounded-lg border border-amber-100 inline-block">
+                       <p className="text-[10px] text-amber-800 font-medium">
+                          ⭐ Altamente recomendado para enriquecer seus leads e integrá-los ao CRM.
                        </p>
                     </div>
                   </div>

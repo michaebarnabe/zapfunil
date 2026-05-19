@@ -55,7 +55,7 @@ export async function PATCH(
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads } = resultado.data
     const supabase = createServerSupabaseClient()
 
     // Verifica se slug novo já existe (e não é o dele mesmo)
@@ -85,6 +85,7 @@ export async function PATCH(
         pixel_meta_id: pixel_meta_id || null,
         pixel_google_id: pixel_google_id || null,
         mensagem_contexto: mensagem_contexto || false,
+        captura_leads: captura_leads || false,
       })
       .eq('id', id)
       .eq('usuario_id', sessao.userId)
