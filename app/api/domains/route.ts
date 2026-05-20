@@ -93,44 +93,50 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Integração com Cloudflare for SaaS
-    const cfToken = process.env.CLOUDFLARE_API_TOKEN
-    const cfZoneId = process.env.CLOUDFLARE_ZONE_ID
+    // Integração com Vercel Domains API
+    const vercelToken = process.env.VERCEL_API_TOKEN
+    const vercelProjectId = process.env.VERCEL_PROJECT_ID
+    const vercelTeamId = process.env.VERCEL_TEAM_ID
 
-    if (!cfToken || !cfZoneId) {
-      console.error('[POST /api/domains] Cloudflare SaaS não configurado nas variáveis de ambiente')
+    if (!vercelToken || !vercelProjectId) {
+      console.error('[POST /api/domains] Vercel não configurada nas variáveis de ambiente')
       return NextResponse.json({ mensagem: 'Erro de configuração do servidor.' }, { status: 500 })
     }
 
-    const cfRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${cfToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        hostname: domain,
-        ssl: {
-          method: 'http',
-          type: 'dv'
-        }
-      })
-    })
-
-    const cfData = await cfRes.json()
-
-    if (!cfData.success) {
-      console.error('[POST /api/domains] Erro da Cloudflare:', cfData.errors)
-      return NextResponse.json({ mensagem: 'Erro ao registrar domínio na infraestrutura.' }, { status: 500 })
+    let url = `https://api.vercel.com/v10/projects/${vercelProjectId}/domains`
+    if (vercelTeamId) {
+      url += `?teamId=${vercelTeamId}`
     }
 
-    const cfCustomHostnameId = cfData.result.id
-    
-    // A Cloudflare retorna os dados de ownership_verification. Se usar método HTTP, o validation é por CNAME ou TXT fallback.
-    // Vamos salvar a string formatada para exibir pro usuário se necessário.
+    const vercelRes = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${vercelToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ name: domain })
+    })
+
+    const vercelData = await vercelRes.json()
+
+    if (!vercelRes.ok) {
+      console.error('[POST /api/domains] Erro da Vercel:', vercelData.error)
+      return NextResponse.json(
+        { mensagem: vercelData.error?.message || 'Erro ao registrar domínio na infraestrutura.' }, 
+        { status: 500 }
+      )
+    }
+
+    // A Vercel retorna a flag `verified`. Se for falso, retorna um array de `verification`.
+    // Vamos salvar a string formatada do desafio TXT se houver.
     let ownershipText = null
-    if (cfData.result.ownership_verification) {
-      ownershipText = `${cfData.result.ownership_verification.name} -> ${cfData.result.ownership_verification.value}`
+    const isVerified = vercelData.verified === true
+
+    if (!isVerified && Array.isArray(vercelData.verification)) {
+      const txtChallenge = vercelData.verification.find((v: any) => v.type === 'TXT')
+      if (txtChallenge) {
+        ownershipText = `${txtChallenge.domain} -> ${txtChallenge.value}`
+      }
     }
 
     const { data: novoDominio, error } = await supabase
@@ -138,9 +144,9 @@ export async function POST(request: NextRequest) {
       .insert({
         user_id: sessao.userId,
         domain,
-        verified: false,
-        verification_token: `legacy-saas`, // mantido para compatibilidade do schema antigo
-        cf_custom_hostname_id: cfCustomHostnameId,
+        verified: isVerified,
+        verification_token: `vercel-api`, 
+        cf_custom_hostname_id: null,
         ownership_verification: ownershipText
       })
       .select()

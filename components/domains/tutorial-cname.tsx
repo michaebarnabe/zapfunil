@@ -45,31 +45,44 @@ export function TutorialCNAME({
     txtValue = token
   }
 
+  const isApex = dominio ? dominio.split('.').length <= 2 || (dominio.split('.').length === 3 && dominio.endsWith('.br')) : false;
+
   const steps = [
     {
       id: 'dns',
-      title: 'Aponte seu domínio para nós (CNAME)',
-      description: `Vá no painel onde você comprou o domínio (Registro.br, GoDaddy, Hostinger, etc) e crie um registro do tipo CNAME apontando para o nosso servidor.`,
+      title: 'Aponte seu domínio para nós',
+      description: isApex 
+        ? 'Como você está usando um domínio principal (raiz), crie um registro do tipo A apontando para o nosso servidor.' 
+        : 'Crie um registro do tipo CNAME no seu provedor de DNS apontando para o nosso servidor.',
       isDns: true,
-      dnsType: 'CNAME',
-      dnsName: dominio ? `www.${dominio.replace(/^www\./, '')}` : 'www', // Exemplo comum
-      dnsValue: fallbackOrigin
-    },
-    {
+      dnsType: isApex ? 'A' : 'CNAME',
+      dnsName: isApex ? '@' : (dominio?.split('.')[0] || 'www'),
+      dnsValue: isApex ? '76.76.21.21' : 'cname.vercel-dns.com'
+    }
+  ]
+
+  // Só mostra o passo TXT se a Vercel realmente exigiu e nós salvamos o token no banco
+  if (token && token.includes('->')) {
+    steps.push({
       id: 'txt',
-      title: 'Verifique a propriedade (Opcional/Depende da nuvem)',
-      description: 'A Cloudflare pode exigir a criação deste registro TXT no seu DNS para confirmar que você é o dono real do domínio.',
+      title: 'Verifique a propriedade (Obrigatório)',
+      description: 'A provedora da infraestrutura exige a criação deste registro TXT no seu DNS para confirmar que você é o dono real do domínio.',
       isDns: true,
       dnsType: 'TXT',
       dnsName: txtName,
       dnsValue: txtValue
-    },
-    {
-      id: 'propagacao',
-      title: 'Aguarde a Propagação e Verifique',
-      description: 'Após salvar no seu provedor, volte aqui e clique no botão "Verificar".',
-    }
-  ]
+    })
+  }
+
+  steps.push({
+    id: 'propagacao',
+    title: 'Aguarde a Propagação e Verifique',
+    description: 'Após salvar no seu provedor, volte aqui e clique no botão "Verificar".',
+    isDns: false,
+    dnsType: '',
+    dnsName: '',
+    dnsValue: ''
+  })
 
   const toggleSection = (section: string) => {
     setExpandedSection(expandedSection === section ? null : section)

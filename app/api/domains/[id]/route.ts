@@ -31,7 +31,24 @@ export async function DELETE(
       return NextResponse.json({ mensagem: 'Acesso negado' }, { status: 403 })
     }
 
-    // Se tiver cf_custom_hostname_id, deleta na Cloudflare primeiro
+    // Remove da Vercel (se estiver na Vercel)
+    const vercelToken = process.env.VERCEL_API_TOKEN
+    const vercelProjectId = process.env.VERCEL_PROJECT_ID
+    const vercelTeamId = process.env.VERCEL_TEAM_ID
+
+    if (vercelToken && vercelProjectId && dominio.domain) {
+      let url = `https://api.vercel.com/v9/projects/${vercelProjectId}/domains/${dominio.domain}`
+      if (vercelTeamId) url += `?teamId=${vercelTeamId}`
+
+      await fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${vercelToken}`
+        }
+      }).catch(err => console.error('[DELETE Vercel API]', err))
+    }
+
+    // Código legado: se tiver cf_custom_hostname_id, tenta deletar na Cloudflare para limpeza
     if (dominio.cf_custom_hostname_id) {
       const cfToken = process.env.CLOUDFLARE_API_TOKEN
       const cfZoneId = process.env.CLOUDFLARE_ZONE_ID

@@ -36,72 +36,70 @@ export async function POST(
       return NextResponse.json({ mensagem: 'Domínio já está verificado', verified: true })
     }
 
-    // Se foi criado via Cloudflare SaaS, valida consultando a API da Cloudflare
-    if (dominio.cf_custom_hostname_id) {
-      const cfToken = process.env.CLOUDFLARE_API_TOKEN
-      const cfZoneId = process.env.CLOUDFLARE_ZONE_ID
+    // Se foi criado via Vercel API (novo formato) ou Cloudflare
+    const vercelToken = process.env.VERCEL_API_TOKEN
+    const vercelProjectId = process.env.VERCEL_PROJECT_ID
+    const vercelTeamId = process.env.VERCEL_TEAM_ID
 
-      if (!cfToken || !cfZoneId) {
-        return NextResponse.json({ mensagem: 'Cloudflare SaaS não configurado' }, { status: 500 })
+    if (!vercelToken || !vercelProjectId) {
+      return NextResponse.json({ mensagem: 'Vercel API não configurada' }, { status: 500 })
+    }
+
+    // Primeiro mandamos a Vercel forçar uma verificação do domínio
+    let verifyUrl = `https://api.vercel.com/v9/projects/${vercelProjectId}/domains/${dominio.domain}/verify`
+    if (vercelTeamId) verifyUrl += `?teamId=${vercelTeamId}`
+
+    await fetch(verifyUrl, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${vercelToken}`,
       }
+    })
 
-      const cfRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames/${dominio.cf_custom_hostname_id}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${cfToken}`,
-          'Content-Type': 'application/json'
+    // Depois consultamos o status atualizado
+    let getUrl = `https://api.vercel.com/v9/projects/${vercelProjectId}/domains/${dominio.domain}`
+    if (vercelTeamId) getUrl += `?teamId=${vercelTeamId}`
+
+    const vercelRes = await fetch(getUrl, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${vercelToken}`
+      }
+    })
+
+    const vercelData = await vercelRes.json()
+
+    if (!vercelRes.ok) {
+      return NextResponse.json({ mensagem: 'Erro ao consultar status na Vercel', error: vercelData }, { status: 500 })
+    }
+
+    const isVerified = vercelData.verified === true
+
+    if (!isVerified) {
+      let tokenTxt = dominio.ownership_verification
+      
+      // Se houver desafio atualizado na resposta da Vercel, pegamos ele
+      if (Array.isArray(vercelData.verification)) {
+        const txtChallenge = vercelData.verification.find((v: any) => v.type === 'TXT')
+        if (txtChallenge) {
+          tokenTxt = `${txtChallenge.domain} -> ${txtChallenge.value}`
+          
+          // Atualiza o token no banco de dados para a interface mostrar o mais recente
+          await supabase
+            .from('domains')
+            .update({ ownership_verification: tokenTxt })
+            .eq('id', id)
         }
-      })
-
-      const cfData = await cfRes.json()
-
-      if (!cfData.success || !cfData.result) {
-        return NextResponse.json({ mensagem: 'Erro ao consultar status na Cloudflare' }, { status: 500 })
       }
 
-      const status = cfData.result.status
-      if (status !== 'active') {
-        return NextResponse.json(
-          {
-            mensagem: `O domínio ainda não está ativo na Cloudflare. Status atual: ${status}. Verifique se adicionou o CNAME e aguarde a propagação.`,
-            verified: false,
-            cf_status: status,
-            token: dominio.ownership_verification || dominio.verification_token
-          },
-          { status: 400 }
-        )
-      }
-    } else {
-      // Fallback para domínios antigos (legacy) que não têm cf_custom_hostname_id
-      const partes = dominio.domain.split('.')
-      let tokenEncontrado = false
-      let erroDNS = ''
-
-      for (let i = 0; i <= partes.length - 2; i++) {
-        const dominioAtual = partes.slice(i).join('.')
-        try {
-          const txtRecords = await dns.resolveTxt(dominioAtual)
-          const todosOsRegistros = txtRecords.flat()
-          if (todosOsRegistros.some((registro) => registro === dominio.verification_token)) {
-            tokenEncontrado = true
-            break
-          }
-        } catch (err: any) {
-          if (i === 0) erroDNS = 'Não foi possível consultar o DNS.'
-          continue
-        }
-      }
-
-      if (!tokenEncontrado) {
-        return NextResponse.json(
-          {
-            mensagem: erroDNS || `Registro TXT não encontrado.`,
-            token: dominio.verification_token,
-            verified: false,
-          },
-          { status: 400 }
-        )
-      }
+      return NextResponse.json(
+        {
+          mensagem: `O domínio ainda não está verificado na Vercel. Verifique se configurou o CNAME (ou A Record) corretamente e aguarde a propagação do DNS.`,
+          verified: false,
+          token: tokenTxt
+        },
+        { status: 400 }
+      )
     }
 
     // Token encontrado — marca como verificado
