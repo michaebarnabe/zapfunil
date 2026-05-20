@@ -64,7 +64,11 @@ export async function GET(request: Request) {
       }
     }
 
-    // 3. Checa se as colunas novas existem no banco
+    // 3. Lista todos os slugs do banco para diagnóstico
+    const { data: todosOsLinks } = await supabase
+      .from('links')
+      .select('id, slug, ativo, dominio_id')
+      .limit(50) as any
     const { error: checkColumnError } = await supabase.from('links').select('dominio_id').limit(1)
     if (checkColumnError) {
        errors.push({ step: 'Checagem de Schema', error: 'A coluna dominio_id NÃO EXISTE na tabela links. Você rodou a migração SQL?' })
@@ -77,6 +81,7 @@ export async function GET(request: Request) {
       request: { host, slug, isMainDomain },
       domainRecord,
       linkRecord,
+      todos_links_no_banco: todosOsLinks || [],
       errors
     })
     
