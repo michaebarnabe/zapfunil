@@ -52,7 +52,7 @@ export function TutorialCNAME({
       description: `Vá no painel onde você comprou o domínio (Registro.br, GoDaddy, Hostinger, etc) e crie um registro do tipo CNAME apontando para o nosso servidor.`,
       isDns: true,
       dnsType: 'CNAME',
-      dnsName: dominio ? \`www.\${dominio.replace(/^www\\./, '')}\` : 'www', // Exemplo comum
+      dnsName: dominio ? `www.${dominio.replace(/^www\./, '')}` : 'www', // Exemplo comum
       dnsValue: fallbackOrigin
     },
     {
@@ -118,33 +118,33 @@ export function TutorialCNAME({
           {steps.map((step, index) => (
             <div 
               key={step.id}
-              className={\`border rounded-2xl overflow-hidden transition-all duration-300 \${
+              className={`border rounded-2xl overflow-hidden transition-all duration-300 ${
                 expandedSection === step.id 
                   ? 'border-brand-300 ring-4 ring-brand-500/10 shadow-sm transition-all duration-300' 
                   : 'border-gray-100 hover:border-brand-200'
-              }\`}
+              }`}
             >
               <button
                 onClick={() => toggleSection(step.id)}
                 className="w-full flex items-center justify-between p-5 text-left transition-colors bg-white group"
               >
                 <div className="flex items-center gap-4">
-                  <div className={\`h-8 w-8 rounded-xl flex items-center justify-center font-bold text-sm transition-all duration-300 \${
+                  <div className={`h-8 w-8 rounded-xl flex items-center justify-center font-bold text-sm transition-all duration-300 ${
                     expandedSection === step.id 
                       ? 'bg-brand-600 text-white rotate-12 scale-110 shadow-lg shadow-brand-200' 
                       : 'bg-gray-100 text-gray-500 group-hover:bg-brand-50 group-hover:text-brand-600'
-                  }\`}>
+                  }`}>
                     {index + 1}
                   </div>
-                  <span className={\`font-bold transition-colors \${
+                  <span className={`font-bold transition-colors ${
                     expandedSection === step.id ? 'text-gray-900' : 'text-gray-600 group-hover:text-brand-700'
-                  }\`}>
+                  }`}>
                     {step.title}
                   </span>
                 </div>
-                <div className={\`p-1.5 rounded-lg transition-all duration-300 \${
+                <div className={`p-1.5 rounded-lg transition-all duration-300 ${
                   expandedSection === step.id ? 'bg-brand-50 text-brand-600 rotate-180' : 'bg-gray-50 text-gray-400'
-                }\`}>
+                }`}>
                   <ChevronDown className="h-5 w-5" />
                 </div>
               </button>
