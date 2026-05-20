@@ -19,7 +19,7 @@ export async function DELETE(
     // Verifica ownership
     const { data: dominio } = await supabase
       .from('domains')
-      .select('id, user_id, cf_custom_hostname_id')
+      .select('id, user_id, cf_custom_hostname_id, domain')
       .eq('id', id)
       .single()
 
