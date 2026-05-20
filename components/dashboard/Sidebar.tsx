@@ -14,6 +14,7 @@ const navItems = [
   { href: '/dashboard/leads', label: 'Leads (CRM)', icon: Users },
   { href: '/dashboard/links/criar', label: 'Criar Link', icon: Plus },
   { href: '/dashboard/estatisticas', label: 'Estatísticas', icon: BarChart2 },
+  { href: '/dashboard/dominios', label: 'Domínios', icon: Globe },
   { href: '/dashboard/perfil', label: 'Meu Perfil', icon: User },
   { href: '/dashboard/plano', label: 'Meu Plano', icon: TrendingUp },
 ]

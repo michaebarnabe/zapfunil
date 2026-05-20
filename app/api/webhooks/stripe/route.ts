@@ -28,20 +28,39 @@ export async function POST(req: Request) {
     if (userId) {
       const supabase = createServerSupabaseClient()
       
-      const proExpiresAt = new Date()
-      proExpiresAt.setDate(proExpiresAt.getDate() + 30)
+      if (session.metadata?.tipo === 'dominio_extra') {
+        // Obter quantidade atual e incrementar
+        const { data: user } = await supabase
+          .from('usuarios')
+          .select('dominios_extras_comprados')
+          .eq('id', userId)
+          .single() as any
 
-      await supabase
-        .from('usuarios')
-        .update({ 
-          plano: 'pro',
-          pro_expires_at: proExpiresAt.toISOString(),
-          trial_expires_at: null,
-          cancela_ao_final: false
-        })
-        .eq('id', userId)
+        const currentExtras = user?.dominios_extras_comprados || 0
 
-      console.log(`[Stripe Webhook] Plano atualizado para o usuário: ${userId}`)
+        await supabase
+          .from('usuarios')
+          .update({ dominios_extras_comprados: currentExtras + 1 } as any)
+          .eq('id', userId)
+
+        console.log(`[Stripe Webhook] Domínio extra adicionado para o usuário: ${userId}`)
+      } else {
+        // Assinatura PRO normal
+        const proExpiresAt = new Date()
+        proExpiresAt.setDate(proExpiresAt.getDate() + 30)
+
+        await supabase
+          .from('usuarios')
+          .update({ 
+            plano: 'pro',
+            pro_expires_at: proExpiresAt.toISOString(),
+            trial_expires_at: null,
+            cancela_ao_final: false
+          })
+          .eq('id', userId)
+
+        console.log(`[Stripe Webhook] Plano atualizado para o usuário: ${userId}`)
+      }
     }
   }
 

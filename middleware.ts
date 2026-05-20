@@ -35,8 +35,11 @@ export function middleware(request: NextRequest) {
     redirectUrl.searchParams.set('slug', firstSegment)
     redirectUrl.searchParams.set('v_id', visitorId)
 
+    const host = request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+    redirectUrl.searchParams.set('host', host)
+
     request.nextUrl.searchParams.forEach((value, key) => {
-      if (key !== 'slug' && key !== 'v_id') redirectUrl.searchParams.set(key, value)
+      if (key !== 'slug' && key !== 'v_id' && key !== 'host') redirectUrl.searchParams.set(key, value)
     })
 
     const response = NextResponse.rewrite(redirectUrl)

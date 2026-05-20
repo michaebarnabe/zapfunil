@@ -47,19 +47,22 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, dominio_id } = resultado.data
     const supabase = createServerSupabaseClient()
 
-    // Verifica slug único
-    const { data: slugExistente } = await supabase
-      .from('links')
-      .select('id')
-      .eq('slug', slug.toLowerCase())
-      .single()
+    // Verifica slug único no escopo do domínio
+    let query = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
+    if (dominio_id) {
+      query = query.eq('dominio_id', dominio_id)
+    } else {
+      query = query.is('dominio_id', null)
+    }
+    
+    const { data: slugExistente } = await query.single()
 
     if (slugExistente) {
       return NextResponse.json(
-        { mensagem: 'Esse link já está em uso. Escolha outro.' },
+        { mensagem: 'Esse link já está em uso neste domínio. Escolha outro.' },
         { status: 409 }
       )
     }
@@ -86,6 +89,7 @@ export async function POST(request: NextRequest) {
         custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
+        dominio_id: dominio_id || null,
         ativo: true,
       } as any)
       .select()

@@ -27,13 +27,41 @@ export async function GET(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    // Busca o link pelo slug (insensível a maiúsculas/minúsculas)
-    const { data: link, error: linkError } = await supabase
+    const host = searchParams.get('host') || ''
+    
+    // Resolve domínio
+    let dominioId: string | null = null
+    const isMainDomain = host.includes('localhost') || host.includes('intellead.com.br') || host.includes('vercel.app')
+    
+    if (!isMainDomain && host) {
+      const { data: domainData } = await supabase
+        .from('domains')
+        .select('id')
+        .eq('domain', host.toLowerCase())
+        .single()
+        
+      if (domainData) {
+        dominioId = domainData.id
+      } else {
+        // Se acessou por um domínio desconhecido, falha
+        return NextResponse.redirect(new URL('/?link=dominio-invalido', process.env.NEXT_PUBLIC_APP_URL || request.url))
+      }
+    }
+
+    // Busca o link pelo slug e domínio (insensível a maiúsculas/minúsculas)
+    let query = supabase
       .from('links')
       .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
       .ilike('slug', slug)
-      .eq('ativo', true)
-      .single() as any
+      .eq('ativo', true) as any
+      
+    if (dominioId) {
+      query = query.eq('dominio_id', dominioId)
+    } else {
+      query = query.is('dominio_id', null)
+    }
+
+    const { data: link, error: linkError } = await query.single() as any
 
     if (linkError || !link || !link.usuarios) {
       console.error('[REDIRECT] Erro ao buscar link:', linkError)

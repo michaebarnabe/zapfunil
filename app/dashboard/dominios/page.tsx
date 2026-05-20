@@ -43,6 +43,7 @@ export default function DominiosPage() {
   const [showTutorial, setShowTutorial] = useState(false)
   const [dominioTutorial, setDominioTutorial] = useState('')
   const [tokenTutorial, setTokenTutorial] = useState('')
+  const [showBuyExtra, setShowBuyExtra] = useState(false)
 
   useEffect(() => {
     carregarDados()
@@ -89,10 +90,14 @@ export default function DominiosPage() {
 
       if (!res.ok) {
         setErroNovo(data.mensagem || 'Erro ao adicionar domínio')
+        if (res.status === 403 && data.mensagem?.includes('Adquira um pacote extra')) {
+          setShowBuyExtra(true)
+        }
         return
       }
 
       setNovoDominio('')
+      setShowBuyExtra(false)
       setDominioTutorial(data.domain)
       setTokenTutorial(data.verification_token)
       setShowTutorial(true)
@@ -157,7 +162,21 @@ export default function DominiosPage() {
   }
 
   function contratarSuporte() {
-    window.open('mailto:suporte@intellead.com.br?subject=Ajuda com configuração de domínio personalizado')
+    window.open('https://wa.me/5548999999999?text=Preciso+de+ajuda+para+configurar+meu+dominio+personalizado', '_blank')
+  }
+
+  async function comprarDominioExtra() {
+    try {
+      const res = await fetch('/api/checkout/domain', { method: 'POST' })
+      const data = await res.json()
+      if (data.url) {
+        window.location.href = data.url
+      } else {
+        alert('Erro ao iniciar compra: ' + (data.mensagem || ''))
+      }
+    } catch (e) {
+      alert('Erro de conexão ao iniciar compra')
+    }
   }
 
   if (loading) {
@@ -255,6 +274,18 @@ export default function DominiosPage() {
             <p className="text-xs text-gray-500 mt-2">
               Exemplo: links.minhaempresa.com.br
             </p>
+
+            {showBuyExtra && (
+              <div className="mt-6 p-4 bg-brand-50 border border-brand-200 rounded-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-bold text-brand-900">Você atingiu o limite de domínios!</h3>
+                  <p className="text-sm text-brand-700">Compre um domínio adicional por R$ 29,90 (pagamento único) e ganhe um novo ticket de suporte para configuração.</p>
+                </div>
+                <Button onClick={comprarDominioExtra} className="shrink-0 bg-brand-600 hover:bg-brand-700">
+                  Comprar Domínio Extra
+                </Button>
+              </div>
+            )}
           </CardBody>
         </Card>
       )}

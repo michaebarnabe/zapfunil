@@ -35,7 +35,9 @@ export default function EditarLinkPage({ params }: PageProps) {
     custom_description: '',
     custom_button_text: '',
     custom_theme_color: '',
+    dominio_id: '',
   })
+  const [domains, setDomains] = useState<{ id: string, domain: string }[]>([])
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
@@ -45,9 +47,21 @@ export default function EditarLinkPage({ params }: PageProps) {
   useEffect(() => {
     async function carregarLink() {
       try {
-        const resp = await fetch(`/api/links/${id}`)
+        const [resp, domainsRes] = await Promise.all([
+          fetch(`/api/links/${id}`),
+          fetch('/api/domains')
+        ])
+
         if (!resp.ok) throw new Error('Falha ao carregar')
         const data = await resp.json()
+        
+        if (domainsRes.ok) {
+          const domainsData = await domainsRes.json()
+          if (domainsData.domains) {
+            setDomains(domainsData.domains.filter((d: any) => d.verified))
+          }
+        }
+
         setForm({
           nome_link: data.nome_link,
           slug: data.slug,
@@ -63,6 +77,7 @@ export default function EditarLinkPage({ params }: PageProps) {
           custom_description: data.custom_description || '',
           custom_button_text: data.custom_button_text || '',
           custom_theme_color: data.custom_theme_color || '',
+          dominio_id: data.dominio_id || '',
         })
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
@@ -209,9 +224,30 @@ export default function EditarLinkPage({ params }: PageProps) {
                 >
                   <Sparkles className="h-3 w-3 text-brand-500" />
                   + Prefixo
-                </Button>
+                  </Button>
+                </div>
               </div>
-            </div>
+
+              {domains.length > 0 && (
+                <div className="mt-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Domínio Base
+                  </label>
+                  <select
+                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
+                    value={form.dominio_id}
+                    onChange={(e) => atualizar('dominio_id', e.target.value)}
+                  >
+                    <option value="">Padrão ({(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')})</option>
+                    {domains.map((d) => (
+                      <option key={d.id} value={d.id}>{d.domain}</option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-gray-500">
+                    O domínio pelo qual este link será acessado.
+                  </p>
+                </div>
+              )}
           </CardBody>
         </Card>
 

@@ -45,6 +45,7 @@ export const schemaCriarLink = z.object({
   custom_description: z.string().max(300).optional().default(''),
   custom_button_text: z.string().max(50).optional().default(''),
   custom_theme_color: z.string().regex(/^#([0-9A-Fa-f]{3}){1,2}$/i, 'Cor inválida (ex: #25D366)').or(z.literal('')).optional().default(''),
+  dominio_id: z.string().uuid().optional().nullable(),
 })
 
 export type CadastroInput = z.infer<typeof schemaCadastro>

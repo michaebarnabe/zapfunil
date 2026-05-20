@@ -28,8 +28,10 @@ export default function CriarLinkPage() {
     custom_description: '',
     custom_button_text: '',
     custom_theme_color: '',
+    dominio_id: '',
   })
   const [isPro, setIsPro] = useState(false)
+  const [domains, setDomains] = useState<{ id: string, domain: string }[]>([])
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [erroGeral, setErroGeral] = useState('')
@@ -40,10 +42,20 @@ export default function CriarLinkPage() {
 
   async function carregarDados() {
     try {
-      const usuarioRes = await fetch('/api/auth/me')
+      const [usuarioRes, domainsRes] = await Promise.all([
+        fetch('/api/auth/me'),
+        fetch('/api/domains')
+      ])
+      
       const usuarioData = await usuarioRes.json()
       if (usuarioData.usuario) {
         setIsPro(usuarioData.usuario.isPro)
+      }
+
+      const domainsData = await domainsRes.json()
+      if (domainsData.domains) {
+        // filter verified domains
+        setDomains(domainsData.domains.filter((d: any) => d.verified))
       }
     } catch (error) {
       console.error('Erro ao carregar dados:', error)
@@ -61,7 +73,8 @@ export default function CriarLinkPage() {
     }
   }
 
-  const host = (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const hostNameSelected = domains.find(d => d.id === form.dominio_id)?.domain || (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const host = hostNameSelected
 
   const previewUrl = form.numero_whatsapp && form.mensagem
     ? gerarUrlWhatsApp(form.numero_whatsapp, form.mensagem)
@@ -145,6 +158,27 @@ export default function CriarLinkPage() {
               hint="Nome interno para identificar o link no dashboard"
               onBlur={gerarSlugAutomatico}
             />
+
+            {domains.length > 0 && (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Domínio Base
+                </label>
+                <select
+                  className="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
+                  value={form.dominio_id}
+                  onChange={(e) => atualizar('dominio_id', e.target.value)}
+                >
+                  <option value="">Padrão ({(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')})</option>
+                  {domains.map((d) => (
+                    <option key={d.id} value={d.id}>{d.domain}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-xs text-gray-500">
+                  O domínio pelo qual este link será acessado.
+                </p>
+              </div>
+            )}
 
             <div>
               <div className="flex items-end gap-2">

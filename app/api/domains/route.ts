@@ -3,7 +3,7 @@ import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { randomUUID } from 'crypto'
 
-const LIMITE_DOMINIOS_PRO = 5
+
 
 // GET /api/domains — lista domínios do usuário
 export async function GET() {
@@ -58,15 +58,23 @@ export async function POST(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    // Verifica limite de domínios por usuário
+    // Busca dados do usuário para verificar limites de domínios
+    const { data: userData } = await supabase
+      .from('usuarios')
+      .select('dominios_extras_comprados')
+      .eq('id', sessao.userId)
+      .single() as any
+
+    const limiteTotal = 1 + (userData?.dominios_extras_comprados || 0)
+
     const { count } = await supabase
       .from('domains')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', sessao.userId)
 
-    if ((count || 0) >= LIMITE_DOMINIOS_PRO) {
+    if ((count || 0) >= limiteTotal) {
       return NextResponse.json(
-        { mensagem: `Você atingiu o limite de ${LIMITE_DOMINIOS_PRO} domínios.` },
+        { mensagem: `Você atingiu o limite de ${limiteTotal} domínio(s). Adquira um pacote extra para continuar.` },
         { status: 403 }
       )
     }

@@ -55,20 +55,27 @@ export async function PATCH(
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, dominio_id } = resultado.data
     const supabase = createServerSupabaseClient()
 
-    // Verifica se slug novo já existe (e não é o dele mesmo)
-    const { data: existente } = await supabase
+    // Verifica se slug novo já existe no mesmo domínio (e não é o dele mesmo)
+    let query = supabase
       .from('links')
       .select('id')
       .eq('slug', slug.toLowerCase())
-      .neq('id', id)
-      .single()
+      .neq('id', id) as any
+      
+    if (dominio_id) {
+      query = query.eq('dominio_id', dominio_id)
+    } else {
+      query = query.is('dominio_id', null)
+    }
+
+    const { data: existente } = await query.single()
 
     if (existente) {
       return NextResponse.json(
-        { mensagem: 'Este slug já está sendo usado por outro link' },
+        { mensagem: 'Este slug já está sendo usado por outro link neste domínio' },
         { status: 409 }
       )
     }
@@ -88,9 +95,9 @@ export async function PATCH(
         captura_leads: captura_leads || false,
         custom_logo_url: custom_logo_url || null,
         custom_title: custom_title || null,
-        custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
+        dominio_id: dominio_id || null,
       } as any)
       .eq('id', id)
       .eq('usuario_id', sessao.userId)

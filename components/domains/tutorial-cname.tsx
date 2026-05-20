@@ -38,30 +38,42 @@ export function TutorialCNAME({
 
   const steps = [
     {
-      id: 'dns',
-      title: 'Acesse o painel do seu domínio',
-      description: 'Entre na sua conta de registro de domínio (GoDaddy, Registro.br, HostGator, etc.)',
-      action: 'Acessar painel do domínio',
-      link: 'https://www.youtube.com/results?search_query=como+acessar+dns+do+dominio'
+      id: 'cloudflare',
+      title: 'Crie uma conta na Cloudflare',
+      description: 'Crie uma conta gratuita na Cloudflare e adicione o seu site lá.',
+      action: 'Acessar Cloudflare',
+      link: 'https://dash.cloudflare.com/sign-up'
     },
     {
-      id: 'cname',
-      title: 'Crie um registro CNAME',
-      description: 'Adicione um registro CNAME apontando para o servidor da INTEL LEAD',
-      record: dominio ? `${dominio.split('.')[0]} → intellead.com.br` : 'link → intellead.com.br',
-      value: 'intellead.com.br'
+      id: 'nameservers',
+      title: 'Aponte os Nameservers',
+      description: 'No painel onde você comprou o domínio (Registro.br, GoDaddy, etc), altere os servidores DNS para os fornecidos pela Cloudflare.',
+    },
+    {
+      id: 'worker',
+      title: 'Crie o Proxy (Worker)',
+      description: 'Na Cloudflare, vá em "Workers & Pages" > "Create Application" > "Create Worker". Apague o código padrão e cole o código abaixo. Clique em "Deploy".',
+      code: `export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const targetUrl = new URL(url.pathname + url.search, "https://intellead.com.br");
+    const newRequest = new Request(targetUrl, request);
+    newRequest.headers.set("X-Intellead-Host", url.hostname);
+    return fetch(newRequest);
+  }
+};`
+    },
+    {
+      id: 'rota',
+      title: 'Adicione a Rota do Worker',
+      description: 'Ainda na Cloudflare, vá no painel do seu domínio > "Workers Routes" > "Add route". Rota: \`link.seudominio.com/*\`. Selecione o Worker recém-criado.',
     },
     {
       id: 'txt',
       title: 'Adicione o registro TXT de verificação',
-      description: 'Este registro serve para comprovarmos que você é o dono do domínio',
+      description: 'No menu "DNS" da Cloudflare, crie este registro para validarmos a titularidade:',
       record: token ? `@ → ${token}` : '@ → intellead-verification=xxx',
       value: token || 'intellead-verification=SEU_TOKEN'
-    },
-    {
-      id: 'propagacao',
-      title: 'Aguarde a propagação',
-      description: 'As alterações DNS podem levar de 5 minutos a 24 horas para propagar',
     }
   ]
 
@@ -101,11 +113,14 @@ export function TutorialCNAME({
             <div>
               <p className="text-sm font-medium text-blue-900">Como funciona?</p>
               <p className="text-sm text-blue-700 mt-1">
-                Após configurar o CNAME, seus links ficarão assim: <br />
-                <code className="bg-blue-100 px-1.5 py-0.5 rounded text-blue-800 font-medium">
-                  {dominio || 'link.seudominio.com/xyz'}
-                </code>
+                Utilizamos a rede mundial da Cloudflare para garantir que seu domínio nunca caia e carregue na velocidade da luz.
               </p>
+              <div className="mt-3 p-3 bg-white/60 rounded border border-blue-200">
+                <p className="text-sm text-blue-900 font-medium">✨ Suporte Incluído</p>
+                <p className="text-xs text-blue-800 mt-1">
+                  Com a conta PRO você tem direito ao nosso suporte para fazer essa configuração por você. Ao contratar um domínio extra, você também ganha um novo suporte para configurá-lo!
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -162,43 +177,21 @@ export function TutorialCNAME({
                     </a>
                   )}
 
-                  {step.id === 'cname' && dominio && (
+                  {step.id === 'worker' && step.code && (
                     <div className="space-y-4 pt-1">
                       <div className="bg-gray-900 rounded-2xl p-5 font-mono text-sm shadow-2xl shadow-black/10">
-                        <div className="space-y-4">
-                          <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Tipo de Registro</span>
-                            </div>
-                            <p className="text-brand-400 font-bold">CNAME</p>
-                          </div>
-                          <div className="h-px bg-white/5" />
-                          <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Host / Nome</span>
-                              <button
-                                onClick={() => copyToClipboard(dominio.split('.')[0], 101)}
-                                className="text-gray-500 hover:text-white transition-colors p-1"
-                              >
-                                {copiedStep === 101 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
-                              </button>
-                            </div>
-                            <p className="text-white font-bold">{dominio.split('.')[0]}</p>
-                          </div>
-                          <div className="h-px bg-white/5" />
-                          <div>
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Aponta para / Valor</span>
-                              <button
-                                onClick={() => copyToClipboard('intellead.com.br', 102)}
-                                className="text-gray-500 hover:text-white transition-colors p-1"
-                              >
-                                {copiedStep === 102 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
-                              </button>
-                            </div>
-                            <p className="text-white font-bold text-lg">intellead.com.br</p>
-                          </div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-[10px] uppercase font-black tracking-widest text-gray-500">Código do Worker</span>
+                          <button
+                            onClick={() => copyToClipboard(step.code!, 105)}
+                            className="text-gray-500 hover:text-white transition-colors p-1"
+                          >
+                            {copiedStep === 105 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                          </button>
                         </div>
+                        <pre className="text-gray-300 text-xs overflow-x-auto whitespace-pre-wrap">
+                          {step.code}
+                        </pre>
                       </div>
                     </div>
                   )}
