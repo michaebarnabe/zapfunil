@@ -59,7 +59,8 @@ export default function LeadCapturePage({ params }: PageProps) {
 
     async function fetchLink() {
       try {
-        const res = await fetch(`/api/public/links/${slug}`)
+        const host = typeof window !== 'undefined' ? window.location.hostname : ''
+        const res = await fetch(`/api/public/links/${slug}?host=${encodeURIComponent(host)}`)
         if (!res.ok) {
           throw new Error('Link não encontrado')
         }

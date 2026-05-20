@@ -17,7 +17,11 @@ export async function GET(
 
     const supabase = createServerSupabaseClient()
 
-    const host = request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+    // Host pode vir do header (quando chamado pelo servidor) ou do query param (quando chamado pelo browser do visitante)
+    const host = request.headers.get('x-intellead-host') 
+      || request.nextUrl.searchParams.get('host')
+      || request.headers.get('host') 
+      || ''
     
     // Resolve domínio
     let dominioId: string | null = null
