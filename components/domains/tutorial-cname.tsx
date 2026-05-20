@@ -68,14 +68,23 @@ export function TutorialCNAME({
     newHeaders.delete("Host");
     newHeaders.set("X-Intellead-Host", url.hostname);
     
-    const newRequest = new Request(targetUrl, {
+    const response = await fetch(new Request(targetUrl, {
       method: request.method,
       headers: newHeaders,
       body: request.body,
       redirect: "manual"
-    });
-    
-    return fetch(newRequest);
+    }));
+
+    // Trata redirects explicitamente para o browser seguir corretamente
+    // (retornar opaque redirect diretamente causa HTTP 404 no Chrome)
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (location) {
+        return Response.redirect(location, response.status);
+      }
+    }
+
+    return response;
   }
 };`
     },
