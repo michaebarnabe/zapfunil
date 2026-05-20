@@ -53,40 +53,70 @@ export function TutorialCNAME({
       id: 'worker',
       title: 'Crie o Proxy (Worker)',
       description: 'Na Cloudflare, vá em "Workers & Pages" > "Create Application" > "Create Worker". Apague o código padrão e cole o código abaixo. Clique em "Deploy".',
-      code: `export default {
-  async fetch(request) {
+      code: `const BASE = "https://intellead.com.br";
+// Caminhos de sistema: sempre fazer proxy de HTML, nunca redirecionar
+const SYSTEM = ["c","r","api","_next","dashboard","login","cadastro","relatorio","gestao","perfil","static"];
+
+export default {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    
-    // Se acessar a raiz do domínio, redireciona para o site principal
-    if (url.pathname === "/") {
-      return Response.redirect("https://intellead.com.br", 301);
+    const host = url.hostname;
+    const firstSeg = url.pathname.split("/").filter(Boolean)[0] || "";
+
+    // Raiz → site principal
+    if (!firstSeg) {
+      return Response.redirect(BASE, 301);
     }
 
-    const targetUrl = new URL(url.pathname + url.search, "https://intellead.com.br");
-    
-    const newHeaders = new Headers(request.headers);
-    newHeaders.delete("Host");
-    newHeaders.set("X-Intellead-Host", url.hostname);
-    
-    const response = await fetch(new Request(targetUrl, {
-      method: request.method,
-      headers: newHeaders,
-      body: request.body,
-      redirect: "manual"
-    }));
-
-    // Trata redirects explicitamente para o browser seguir corretamente
-    // (retornar opaque redirect diretamente causa HTTP 404 no Chrome)
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.get("location");
-      if (location) {
-        return Response.redirect(location, response.status);
-      }
+    // Caminhos de sistema → proxy direto (HTML, assets, APIs)
+    if (SYSTEM.includes(firstSeg)) {
+      return proxy(request, BASE + url.pathname + url.search, host);
     }
 
-    return response;
+    // É um slug de link → busca dados via API e redireciona
+    const params = new URLSearchParams(url.search);
+    params.set("host", host);
+    const linkRes = await fetch(BASE + "/api/public/links/" + firstSeg + "?" + params);
+
+    if (!linkRes.ok) {
+      return Response.redirect(BASE + "/?link=nao-encontrado", 302);
+    }
+
+    const link = await linkRes.json();
+
+    // Registra clique em background (analytics, sem bloquear o redirect)
+    ctx.waitUntil(
+      fetch(BASE + "/api/redirect?slug=" + firstSeg + "&host=" + encodeURIComponent(host) + "&" + new URLSearchParams(url.search))
+        .catch(() => {})
+    );
+
+    // Com captura de leads → serve a página de captura pelo domínio personalizado
+    if (link.captura_leads) {
+      const capParams = new URLSearchParams(url.search);
+      capParams.set("host", host);
+      return proxy(request, BASE + "/c/" + firstSeg + "?" + capParams, host);
+    }
+
+    // Sem captura → redireciona direto para o WhatsApp
+    const waUrl = "https://wa.me/" + link.numero_whatsapp + "?text=" + encodeURIComponent(link.mensagem || "");
+    return Response.redirect(waUrl, 302);
   }
-};`
+};
+
+async function proxy(request, targetUrl, host) {
+  const headers = new Headers();
+  headers.set("X-Intellead-Host", host);
+  for (const h of ["accept","accept-language","user-agent","cookie","content-type","referer"]) {
+    const v = request.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  const res = await fetch(targetUrl, {
+    method: request.method,
+    headers,
+    body: request.method !== "GET" && request.method !== "HEAD" ? request.body : null,
+  });
+  return new Response(res.body, { status: res.status, headers: res.headers });
+}`
     },
     {
       id: 'rota',
