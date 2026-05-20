@@ -165,6 +165,9 @@ export default function EditarLinkPage({ params }: PageProps) {
 
   if (fetching) return <div className="p-12 text-center text-gray-500 animate-pulse">Buscando configurações do link...</div>
 
+  const hostNameSelected = domains.find(d => d.id === form.dominio_id)?.domain || (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const host = hostNameSelected
+
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-fade-in pb-20">
       {/* Header */}
@@ -210,7 +213,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                     value={form.slug}
                     onChange={(e) => atualizar('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
                     error={erros.slug}
-                    hint={`Seu link será: ${(process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/$/, '')}/${form.slug}`}
+                    hint={`Seu link será: https://${host}/${form.slug}`}
                   />
                 </div>
                 <Button 
@@ -475,7 +478,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                    <div>
                       <p className="font-bold text-red-900">Excluir este link permanentemente</p>
                       <p className="text-xs text-red-700 mt-1 max-w-md leading-relaxed">
-                         Ao excluir, o link <strong>{(process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '')}/{form.slug}</strong> deixará de funcionar imediatamente e todos os relatórios de cliques serão apagados para sempre.
+                         Ao excluir, o link <strong>https://{host}/{form.slug}</strong> deixará de funcionar imediatamente e todos os relatórios de cliques serão apagados para sempre.
                       </p>
                    </div>
                 </div>

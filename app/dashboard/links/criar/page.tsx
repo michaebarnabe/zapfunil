@@ -352,7 +352,7 @@ export default function CriarLinkPage() {
             </CardHeader>
             <CardBody>
               <div className="bg-white rounded-xl border border-brand-200 p-4">
-                <p className="text-xs text-gray-400 mb-1">{new URL(gerarUrlIntelLead(form.slug || 'exemplo')).host}/{form.slug || 'exemplo'}</p>
+                <p className="text-xs text-gray-400 mb-1">https://{host}/{form.slug || 'exemplo'}</p>
                 <div className="inline-block bg-[#DCF8C6] rounded-xl rounded-tl-none px-4 py-2.5 text-sm text-gray-800 max-w-xs whitespace-pre-wrap">
                   {form.mensagem || 'A mensagem aparecerá aqui...'}
                   {form.mensagem_contexto && (

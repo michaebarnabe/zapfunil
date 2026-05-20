@@ -56,9 +56,25 @@ export function TutorialCNAME({
       code: `export default {
   async fetch(request) {
     const url = new URL(request.url);
+    
+    // Se acessar a raiz do domínio, redireciona para o site principal
+    if (url.pathname === "/") {
+      return Response.redirect("https://intellead.com.br", 301);
+    }
+
     const targetUrl = new URL(url.pathname + url.search, "https://intellead.com.br");
-    const newRequest = new Request(targetUrl, request);
-    newRequest.headers.set("X-Intellead-Host", url.hostname);
+    
+    const newHeaders = new Headers(request.headers);
+    newHeaders.delete("Host");
+    newHeaders.set("X-Intellead-Host", url.hostname);
+    
+    const newRequest = new Request(targetUrl, {
+      method: request.method,
+      headers: newHeaders,
+      body: request.body,
+      redirect: "manual"
+    });
+    
     return fetch(newRequest);
   }
 };`
