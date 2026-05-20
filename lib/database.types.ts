@@ -100,6 +100,8 @@ export type Database = {
           user_id: string
           verification_token: string
           verified: boolean
+          cf_custom_hostname_id?: string | null
+          ownership_verification?: string | null
         }
         Insert: {
           created_at?: string
@@ -108,6 +110,8 @@ export type Database = {
           user_id: string
           verification_token: string
           verified?: boolean
+          cf_custom_hostname_id?: string | null
+          ownership_verification?: string | null
         }
         Update: {
           created_at?: string
@@ -116,6 +120,8 @@ export type Database = {
           user_id?: string
           verification_token?: string
           verified?: boolean
+          cf_custom_hostname_id?: string | null
+          ownership_verification?: string | null
         }
         Relationships: [
           {
