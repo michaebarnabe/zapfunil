@@ -53,7 +53,7 @@ export function TutorialCNAME({
       id: 'worker',
       title: 'Crie o Proxy (Worker)',
       description: 'Na Cloudflare, vá em "Workers & Pages" > "Create Application" > "Create Worker". Apague o código padrão e cole o código abaixo. Clique em "Deploy".',
-      code: `const BASE = "https://intellead.com.br";
+      code: `const BASE = "https://www.intellead.com.br"; // URL canônica (com www)
 // Caminhos de sistema: sempre fazer proxy de HTML, nunca redirecionar
 const SYSTEM = ["c","r","api","_next","dashboard","login","cadastro","relatorio","gestao","perfil","static"];
 

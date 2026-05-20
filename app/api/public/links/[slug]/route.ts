@@ -44,7 +44,7 @@ export async function GET(
     // Busca o link por slug e domínio
     let query = supabase
       .from('links')
-      .select('id, nome_link, slug, numero_whatsapp, mensagem, pixel_meta_id, pixel_google_id, mensagem_contexto, ativo, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color')
+      .select('id, nome_link, slug, numero_whatsapp, mensagem, captura_leads, pixel_meta_id, pixel_google_id, mensagem_contexto, ativo, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color')
       .ilike('slug', slug)
       .eq('ativo', true) as any
       
