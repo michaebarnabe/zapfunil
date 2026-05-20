@@ -99,7 +99,7 @@ export default function DominiosPage() {
       setNovoDominio('')
       setShowBuyExtra(false)
       setDominioTutorial(data.domain)
-      setTokenTutorial(data.verification_token)
+      setTokenTutorial(data.ownership_verification || data.verification_token)
       setShowTutorial(true)
       carregarDados()
     } catch (error) {
@@ -340,7 +340,7 @@ export default function DominiosPage() {
                     size="sm"
                     onClick={() => {
                       setDominioTutorial(domain.domain)
-                      setTokenTutorial(domain.verification_token)
+                      setTokenTutorial(domain.ownership_verification || domain.verification_token)
                       setShowTutorial(true)
                     }}
                   >

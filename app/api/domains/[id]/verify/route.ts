@@ -36,38 +36,72 @@ export async function POST(
       return NextResponse.json({ mensagem: 'Domínio já está verificado', verified: true })
     }
 
-    // Tenta consultar registros TXT no domínio atual e em seus pais (apex)
-    const partes = dominio.domain.split('.')
-    let tokenEncontrado = false
-    let erroDNS = ''
+    // Se foi criado via Cloudflare SaaS, valida consultando a API da Cloudflare
+    if (dominio.cf_custom_hostname_id) {
+      const cfToken = process.env.CLOUDFLARE_API_TOKEN
+      const cfZoneId = process.env.CLOUDFLARE_ZONE_ID
 
-    // Tenta validar no domínio completo e vai subindo até o apex (ex: zap.exemplo.com -> exemplo.com)
-    // Paramos quando sobrarem apenas 2 partes (exemplo.com) ou menos
-    for (let i = 0; i <= partes.length - 2; i++) {
-      const dominioAtual = partes.slice(i).join('.')
-      try {
-        const txtRecords = await dns.resolveTxt(dominioAtual)
-        const todosOsRegistros = txtRecords.flat()
-        if (todosOsRegistros.some((registro) => registro === dominio.verification_token)) {
-          tokenEncontrado = true
-          break
-        }
-      } catch (err: any) {
-        // Se falhar a consulta inicial do domínio completo, guardamos o erro
-        if (i === 0) erroDNS = 'Não foi possível consultar o DNS para este domínio. Verifique se ele existe.'
-        continue
+      if (!cfToken || !cfZoneId) {
+        return NextResponse.json({ mensagem: 'Cloudflare SaaS não configurado' }, { status: 500 })
       }
-    }
 
-    if (!tokenEncontrado) {
-      return NextResponse.json(
-        {
-          mensagem: erroDNS || `Registro TXT não encontrado. Verifique se adicionou o token no local correto (seja no subdomínio ou na raiz @).`,
-          token: dominio.verification_token,
-          verified: false,
-        },
-        { status: 400 }
-      )
+      const cfRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames/${dominio.cf_custom_hostname_id}`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${cfToken}`,
+          'Content-Type': 'application/json'
+        }
+      })
+
+      const cfData = await cfRes.json()
+
+      if (!cfData.success || !cfData.result) {
+        return NextResponse.json({ mensagem: 'Erro ao consultar status na Cloudflare' }, { status: 500 })
+      }
+
+      const status = cfData.result.status
+      if (status !== 'active') {
+        return NextResponse.json(
+          {
+            mensagem: `O domínio ainda não está ativo na Cloudflare. Status atual: ${status}. Verifique se adicionou o CNAME e aguarde a propagação.`,
+            verified: false,
+            cf_status: status,
+            token: dominio.ownership_verification || dominio.verification_token
+          },
+          { status: 400 }
+        )
+      }
+    } else {
+      // Fallback para domínios antigos (legacy) que não têm cf_custom_hostname_id
+      const partes = dominio.domain.split('.')
+      let tokenEncontrado = false
+      let erroDNS = ''
+
+      for (let i = 0; i <= partes.length - 2; i++) {
+        const dominioAtual = partes.slice(i).join('.')
+        try {
+          const txtRecords = await dns.resolveTxt(dominioAtual)
+          const todosOsRegistros = txtRecords.flat()
+          if (todosOsRegistros.some((registro) => registro === dominio.verification_token)) {
+            tokenEncontrado = true
+            break
+          }
+        } catch (err: any) {
+          if (i === 0) erroDNS = 'Não foi possível consultar o DNS.'
+          continue
+        }
+      }
+
+      if (!tokenEncontrado) {
+        return NextResponse.json(
+          {
+            mensagem: erroDNS || `Registro TXT não encontrado.`,
+            token: dominio.verification_token,
+            verified: false,
+          },
+          { status: 400 }
+        )
+      }
     }
 
     // Token encontrado — marca como verificado

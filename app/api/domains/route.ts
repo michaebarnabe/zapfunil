@@ -93,7 +93,45 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const verification_token = `intellead-verification=${randomUUID()}`
+    // Integração com Cloudflare for SaaS
+    const cfToken = process.env.CLOUDFLARE_API_TOKEN
+    const cfZoneId = process.env.CLOUDFLARE_ZONE_ID
+
+    if (!cfToken || !cfZoneId) {
+      console.error('[POST /api/domains] Cloudflare SaaS não configurado nas variáveis de ambiente')
+      return NextResponse.json({ mensagem: 'Erro de configuração do servidor.' }, { status: 500 })
+    }
+
+    const cfRes = await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${cfToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        hostname: domain,
+        ssl: {
+          method: 'http',
+          type: 'dv'
+        }
+      })
+    })
+
+    const cfData = await cfRes.json()
+
+    if (!cfData.success) {
+      console.error('[POST /api/domains] Erro da Cloudflare:', cfData.errors)
+      return NextResponse.json({ mensagem: 'Erro ao registrar domínio na infraestrutura.' }, { status: 500 })
+    }
+
+    const cfCustomHostnameId = cfData.result.id
+    
+    // A Cloudflare retorna os dados de ownership_verification. Se usar método HTTP, o validation é por CNAME ou TXT fallback.
+    // Vamos salvar a string formatada para exibir pro usuário se necessário.
+    let ownershipText = null
+    if (cfData.result.ownership_verification) {
+      ownershipText = `${cfData.result.ownership_verification.name} -> ${cfData.result.ownership_verification.value}`
+    }
 
     const { data: novoDominio, error } = await supabase
       .from('domains')
@@ -101,7 +139,9 @@ export async function POST(request: NextRequest) {
         user_id: sessao.userId,
         domain,
         verified: false,
-        verification_token,
+        verification_token: `legacy-saas`, // mantido para compatibilidade do schema antigo
+        cf_custom_hostname_id: cfCustomHostnameId,
+        ownership_verification: ownershipText
       })
       .select()
       .single()

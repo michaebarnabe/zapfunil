@@ -19,7 +19,7 @@ export async function DELETE(
     // Verifica ownership
     const { data: dominio } = await supabase
       .from('domains')
-      .select('id, user_id')
+      .select('id, user_id, cf_custom_hostname_id')
       .eq('id', id)
       .single()
 
@@ -29,6 +29,22 @@ export async function DELETE(
 
     if (dominio.user_id !== sessao.userId) {
       return NextResponse.json({ mensagem: 'Acesso negado' }, { status: 403 })
+    }
+
+    // Se tiver cf_custom_hostname_id, deleta na Cloudflare primeiro
+    if (dominio.cf_custom_hostname_id) {
+      const cfToken = process.env.CLOUDFLARE_API_TOKEN
+      const cfZoneId = process.env.CLOUDFLARE_ZONE_ID
+
+      if (cfToken && cfZoneId) {
+        await fetch(`https://api.cloudflare.com/client/v4/zones/${cfZoneId}/custom_hostnames/${dominio.cf_custom_hostname_id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${cfToken}`,
+            'Content-Type': 'application/json'
+          }
+        }).catch(err => console.error('[DELETE Cloudflare]', err))
+      }
     }
 
     const { error } = await supabase.from('domains').delete().eq('id', id)
