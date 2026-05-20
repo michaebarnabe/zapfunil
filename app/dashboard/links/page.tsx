@@ -21,11 +21,17 @@ export default async function LinksPage() {
     .from('links')
     .select(`
       *,
-      cliques(count),
-      domains(domain)
+      cliques(count)
     `)
     .eq('usuario_id', sessao!.userId)
     .order('data_criacao', { ascending: false })
+
+  const { data: userDomains } = await supabase
+    .from('domains')
+    .select('id, domain')
+    .eq('user_id', sessao!.userId)
+
+  const domainMap = new Map(userDomains?.map(d => [d.id, d.domain]) || [])
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -77,7 +83,7 @@ export default async function LinksPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {links.map((link) => {
-                  const dominio = (link as any).domains?.domain
+                  const dominio = link.domain_id ? domainMap.get(link.domain_id) : undefined
                   const zapUrl = gerarUrlIntelLead(link.slug, dominio)
                   const totalCliques = (link as any).cliques?.[0]?.count || 0
 
