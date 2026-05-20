@@ -52,7 +52,7 @@ export async function GET(request: Request) {
       if (error) {
         errors.push({ step: 'Busca de Link', error })
         // Tenta fazer uma busca sem filtro de dominio_id só pra ver se o link existe
-        const { data: fallbackData } = await supabase.from('links').select('*').ilike('slug', slug).single()
+        const { data: fallbackData } = await supabase.from('links').select('*').ilike('slug', slug).single() as any
         if (fallbackData) {
            errors.push({ step: 'Dica', mensagem: `O link '${slug}' existe, mas seu dominio_id é ${fallbackData.dominio_id}. Você buscou com dominioId: ${dominioId}` })
         }
