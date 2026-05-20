@@ -49,11 +49,16 @@ export async function GET(request: Request) {
       
       if (error) {
         errors.push({ step: 'Busca de Link', error })
-        // Tenta fazer uma busca sem filtro de dominio_id só pra ver se o link existe
-        const { data: fallbackData } = await supabase.from('links').select('*').ilike('slug', slug).single() as any
-        if (fallbackData) {
-           errors.push({ step: 'Dica', mensagem: `O link '${slug}' existe, mas seu dominio_id é ${fallbackData.dominio_id}. Você buscou com dominioId: ${dominioId}` })
-        }
+        // Busca TODOS os links com esse slug para diagnóstico
+        const { data: todosLinks } = await supabase
+          .from('links')
+          .select('id, slug, ativo, dominio_id')
+          .ilike('slug', slug) as any
+        errors.push({ 
+          step: 'Diagnóstico: todos os links com este slug', 
+          links_encontrados: todosLinks || [],
+          dominioId_que_busquei: dominioId
+        })
       } else {
         linkRecord = data
       }
