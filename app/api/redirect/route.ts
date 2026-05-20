@@ -57,8 +57,6 @@ export async function GET(request: NextRequest) {
       
     if (dominioId) {
       query = query.eq('dominio_id', dominioId)
-    } else {
-      query = query.is('dominio_id', null)
     }
 
     const { data: link, error: linkError } = await query.single() as any

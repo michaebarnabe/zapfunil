@@ -43,8 +43,6 @@ export async function GET(request: Request) {
         
       if (dominioId) {
         query = query.eq('dominio_id', dominioId)
-      } else {
-        query = query.is('dominio_id', null)
       }
 
       const { data, error } = await query.single() as any
