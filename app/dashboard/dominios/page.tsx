@@ -26,6 +26,8 @@ interface Domain {
   domain: string
   verified: boolean
   verification_token: string
+  ownership_verification?: string
+  cf_custom_hostname_id?: string
   created_at: string
 }
 
