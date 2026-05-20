@@ -21,7 +21,8 @@ export default async function LinksPage() {
     .from('links')
     .select(`
       *,
-      cliques(count)
+      cliques(count),
+      domains(domain)
     `)
     .eq('usuario_id', sessao!.userId)
     .order('data_criacao', { ascending: false })
@@ -76,7 +77,8 @@ export default async function LinksPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {links.map((link) => {
-                  const zapUrl = gerarUrlIntelLead(link.slug)
+                  const dominio = (link as any).domains?.domain
+                  const zapUrl = gerarUrlIntelLead(link.slug, dominio)
                   const totalCliques = (link as any).cliques?.[0]?.count || 0
 
                   return (

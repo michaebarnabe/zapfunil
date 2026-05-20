@@ -52,13 +52,19 @@ export async function GET() {
       return expDate > hoje && expDate <= tresDias
     }).length
 
+    // Contagem de domínios personalizados (Vercel tem limite de 100 no PRO)
+    const { count: dominios } = await supabase
+      .from('domains')
+      .select('*', { count: 'exact', head: true })
+
     return NextResponse.json({
       usuarios,
       metricas: {
         total,
         trials,
         pros,
-        expirando
+        expirando,
+        dominios: dominios || 0
       }
     })
   } catch (error) {

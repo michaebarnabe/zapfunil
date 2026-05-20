@@ -66,9 +66,9 @@ export async function PATCH(
       .neq('id', id) as any
       
     if (dominio_id) {
-      query = query.eq('dominio_id', dominio_id)
+      query = query.eq('domain_id', dominio_id)
     } else {
-      query = query.is('dominio_id', null)
+      query = query.is('domain_id', null)
     }
 
     const { data: existente } = await query.single()
@@ -97,7 +97,7 @@ export async function PATCH(
         custom_title: custom_title || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
-        dominio_id: dominio_id || null,
+        domain_id: dominio_id || null,
       } as any)
       .eq('id', id)
       .eq('usuario_id', sessao.userId)

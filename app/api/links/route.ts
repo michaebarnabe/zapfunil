@@ -54,10 +54,10 @@ export async function POST(request: NextRequest) {
     let slugQuery = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
     if (dominio_id) {
       // Mesmo slug não pode existir no mesmo domínio customizado
-      slugQuery = slugQuery.eq('dominio_id', dominio_id)
+      slugQuery = slugQuery.eq('domain_id', dominio_id)
     } else {
-      // Para o domínio padrão, só bloqueia se já existir sem dominio_id
-      slugQuery = slugQuery.is('dominio_id', null)
+      // Para o domínio padrão, só bloqueia se já existir sem domain_id
+      slugQuery = slugQuery.is('domain_id', null)
     }
     
     const { data: slugExistente } = await slugQuery.maybeSingle()
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
         custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
-        dominio_id: dominio_id || null,
+        domain_id: dominio_id || null,
         ativo: true,
       } as any)
       .select()

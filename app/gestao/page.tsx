@@ -37,7 +37,7 @@ export default function GestaoPage() {
   const [loading, setLoading] = useState(true)
   const [abaAtiva, setAbaAtiva] = useState<'clientes' | 'config' | null>(null)
   const [clientes, setClientes] = useState<Cliente[]>([])
-  const [metricas, setMetricas] = useState({ total: 0, trials: 0, pros: 0, expirando: 0 })
+  const [metricas, setMetricas] = useState({ total: 0, trials: 0, pros: 0, expirando: 0, dominios: 0 })
   const [busca, setBusca] = useState('')
   const [whitelist, setWhitelist] = useState<any[]>([])
   const [novoEmail, setNovoEmail] = useState('')
@@ -401,14 +401,14 @@ export default function GestaoPage() {
             <p className="text-xs text-gray-400 mt-1">Utilizando trial de 14 dias</p>
           </CardContent>
         </Card>
-        <Card className="border-none shadow-sm border-l-4 border-amber-500">
+        <Card className="border-none shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-amber-700 uppercase tracking-wider">Expirando em Breve</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <CardTitle className="text-sm font-medium text-gray-500 uppercase tracking-wider">Domínios Registrados</CardTitle>
+            <ExternalLink className="h-4 w-4 text-indigo-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-700">{metricas.expirando}</div>
-            <p className="text-xs text-amber-600 mt-1">Expiram nos próximos 3 dias</p>
+            <div className="text-2xl font-bold text-indigo-700">{metricas.dominios}</div>
+            <p className="text-xs text-gray-400 mt-1">Total na infraestrutura Vercel</p>
           </CardContent>
         </Card>
       </div>
