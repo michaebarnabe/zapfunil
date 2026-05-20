@@ -1,0 +1,83 @@
+import { NextResponse } from 'next/server'
+import { supabase } from '@/lib/supabase'
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const host = searchParams.get('host') || request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+    const slug = searchParams.get('slug') || ''
+    
+    const isMainDomain = host.includes('localhost') || host.includes('intellead.com.br') || host.includes('vercel.app')
+    
+    let dbStatus = 'OK'
+    let errors: any[] = []
+    let dominioId: string | null = null
+    let domainRecord = null
+    let linkRecord = null
+
+    // 1. Testa a busca pelo domínio (se não for domínio principal)
+    if (!isMainDomain && host) {
+      const { data, error } = await supabase
+        .from('domains')
+        .select('*')
+        .eq('domain', host.toLowerCase())
+        .single()
+        
+      if (error) {
+        errors.push({ step: 'Busca de Domínio', error })
+      } else if (data) {
+        domainRecord = data
+        dominioId = data.id
+      } else {
+        errors.push({ step: 'Busca de Domínio', error: 'Domínio não encontrado no banco de dados' })
+      }
+    }
+
+    // 2. Testa a busca pelo link (com ou sem dominio_id)
+    if (slug) {
+      let query = supabase
+        .from('links')
+        .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
+        .ilike('slug', slug)
+        .eq('ativo', true) as any
+        
+      if (dominioId) {
+        query = query.eq('dominio_id', dominioId)
+      } else {
+        query = query.is('dominio_id', null)
+      }
+
+      const { data, error } = await query.single() as any
+      
+      if (error) {
+        errors.push({ step: 'Busca de Link', error })
+        // Tenta fazer uma busca sem filtro de dominio_id só pra ver se o link existe
+        const { data: fallbackData } = await supabase.from('links').select('*').ilike('slug', slug).single()
+        if (fallbackData) {
+           errors.push({ step: 'Dica', mensagem: `O link '${slug}' existe, mas seu dominio_id é ${fallbackData.dominio_id}. Você buscou com dominioId: ${dominioId}` })
+        }
+      } else {
+        linkRecord = data
+      }
+    }
+
+    // 3. Checa se as colunas novas existem no banco
+    const { error: checkColumnError } = await supabase.from('links').select('dominio_id').limit(1)
+    if (checkColumnError) {
+       errors.push({ step: 'Checagem de Schema', error: 'A coluna dominio_id NÃO EXISTE na tabela links. Você rodou a migração SQL?' })
+       dbStatus = 'MIGRATE_REQUIRED'
+    }
+
+    return NextResponse.json({
+      status: errors.length > 0 ? 'ERROR' : 'SUCCESS',
+      dbStatus,
+      request: { host, slug, isMainDomain },
+      domainRecord,
+      linkRecord,
+      errors
+    })
+    
+  } catch (err: any) {
+    return NextResponse.json({ error: 'Erro crítico interno', details: err.message }, { status: 500 })
+  }
+}
