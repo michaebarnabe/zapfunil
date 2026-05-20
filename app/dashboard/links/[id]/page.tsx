@@ -44,6 +44,19 @@ export default async function LinkDetailPage({ params }: PageProps) {
 
   if (!link) notFound()
 
+  // Busca o domínio personalizado se existir
+  let linkHost = (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/\/$/, '')
+  if (link.dominio_id) {
+    const { data: domainData } = await supabase
+      .from('domains')
+      .select('domain')
+      .eq('id', link.dominio_id)
+      .single() as any
+    if (domainData?.domain) {
+      linkHost = `https://${domainData.domain}`
+    }
+  }
+
   // Busca cliques recentes (apenas os últimos 20 para exibição)
   const { data: cliques } = await supabase
     .from('cliques')
@@ -66,9 +79,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
   const { data: todosIps } = await supabase.from('cliques').select('ip').eq('link_id', id)
   const visitantesUnicos = new Set(todosIps?.map(i => i.ip)).size
 
-  // Determina o host real para o preview (domínio padrão do sistema)
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br'
-  const zapUrl = `${appUrl.replace(/\/$/, '')}/${link.slug}`
+  const zapUrl = `${linkHost}/${link.slug}`
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   const qrValue = `${zapUrl}?src=qr`
 

@@ -51,18 +51,20 @@ export async function POST(request: NextRequest) {
     const supabase = createServerSupabaseClient()
 
     // Verifica slug único no escopo do domínio
-    let query = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
+    let slugQuery = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
     if (dominio_id) {
-      query = query.eq('dominio_id', dominio_id)
+      // Mesmo slug não pode existir no mesmo domínio customizado
+      slugQuery = slugQuery.eq('dominio_id', dominio_id)
     } else {
-      query = query.is('dominio_id', null)
+      // Para o domínio padrão, só bloqueia se já existir sem dominio_id
+      slugQuery = slugQuery.is('dominio_id', null)
     }
     
-    const { data: slugExistente } = await query.single()
+    const { data: slugExistente } = await slugQuery.maybeSingle()
 
     if (slugExistente) {
       return NextResponse.json(
-        { mensagem: 'Esse link já está em uso neste domínio. Escolha outro.' },
+        { mensagem: 'Esse link já está em uso neste domínio. Escolha outro slug.' },
         { status: 409 }
       )
     }
