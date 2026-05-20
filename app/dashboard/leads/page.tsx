@@ -70,14 +70,37 @@ export default async function LeadsPage() {
     return [s.id, { ...s, slugs: Array.from(new Set(sessionSlugs)) }]
   })).values())
 
+  const knownLeads = uniqueSessions.filter((s: any) => s.nome || s.whatsapp_bound)
+  const anonymousLeads = uniqueSessions.filter((s: any) => !s.nome && !s.whatsapp_bound)
+
+  const anonymousSummary = anonymousLeads.reduce((acc: any, curr: any) => {
+    const classif = curr.classification || 'Frio'
+    if (!acc[classif]) acc[classif] = 0
+    acc[classif]++
+    return acc
+  }, {})
+
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Leads de Intenção</h1>
-        <p className="text-gray-500">Acompanhe os visitantes anônimos e identifique oportunidades de remarketing.</p>
+        <p className="text-gray-500">Acompanhe seus leads identificados e o resumo do tráfego anônimo.</p>
       </div>
 
-      <LeadsClient initialLeads={(uniqueSessions as any[]) || []} />
+      {Object.keys(anonymousSummary).length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {Object.entries(anonymousSummary).map(([key, count]) => (
+            <div key={key} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex flex-col items-center justify-center">
+              <span className="text-sm text-gray-500 font-medium capitalize">{key}</span>
+              <span className="text-2xl font-bold text-gray-900">{String(count)}</span>
+              <span className="text-xs text-gray-400 mt-1">Visitantes Anônimos</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <LeadsClient initialLeads={knownLeads as any[]} />
     </div>
   )
 }
+

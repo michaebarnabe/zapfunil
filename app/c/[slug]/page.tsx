@@ -13,6 +13,11 @@ interface LinkData {
   pixel_meta_id: string | null
   pixel_google_id: string | null
   mensagem_contexto: boolean
+  custom_logo_url: string | null
+  custom_title: string | null
+  custom_description: string | null
+  custom_button_text: string | null
+  custom_theme_color: string | null
 }
 
 interface PageProps {
@@ -271,9 +276,13 @@ export default function LeadCapturePage({ params }: PageProps) {
       {/* Top Header */}
       <header className="max-w-6xl mx-auto w-full px-6 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <span className="font-black text-lg tracking-wider">
-            INTEL<span className="text-brand-500">LEADS</span>
-          </span>
+          {link?.custom_logo_url ? (
+            <img src={link.custom_logo_url} alt="Logo" className="h-8 object-contain" />
+          ) : (
+            <span className="font-black text-lg tracking-wider">
+              INTEL<span className="text-brand-500">LEADS</span>
+            </span>
+          )}
         </div>
         <button 
           onClick={toggleTheme}
@@ -295,10 +304,10 @@ export default function LeadCapturePage({ params }: PageProps) {
               Atendimento Exclusivo
             </div>
             <h1 className="text-3xl font-black tracking-tight leading-none md:text-4xl">
-              Fale conosco pelo WhatsApp
+              {link?.custom_title || 'Fale conosco pelo WhatsApp'}
             </h1>
             <p className="text-sm text-gray-400 max-w-sm mx-auto">
-              Preencha os dados abaixo de forma rápida para iniciar seu contato direto com a nossa equipe.
+              {link?.custom_description || 'Preencha os dados abaixo de forma rápida para iniciar seu contato direto com a nossa equipe.'}
             </p>
           </div>
 
@@ -389,7 +398,8 @@ export default function LeadCapturePage({ params }: PageProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-[#25D366] hover:bg-[#20ba59] disabled:bg-gray-500 text-white py-4 rounded-2xl font-black text-sm tracking-wide shadow-lg shadow-[#25d366]/20 transition-all flex items-center justify-center gap-2 group cursor-pointer"
+                style={{ backgroundColor: link?.custom_theme_color || '#25D366' }}
+                className={`w-full disabled:bg-gray-500 text-white py-4 rounded-2xl font-black text-sm tracking-wide shadow-lg transition-all flex items-center justify-center gap-2 group cursor-pointer hover:brightness-110`}
               >
                 {submitting ? (
                   <>
@@ -398,7 +408,7 @@ export default function LeadCapturePage({ params }: PageProps) {
                   </>
                 ) : (
                   <>
-                    Iniciar Conversa no WhatsApp
+                    {link?.custom_button_text || 'Iniciar Conversa no WhatsApp'}
                     <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}

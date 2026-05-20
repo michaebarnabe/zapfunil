@@ -23,6 +23,11 @@ export default function CriarLinkPage() {
     pixel_google_id: '',
     mensagem_contexto: false,
     captura_leads: false,
+    custom_logo_url: '',
+    custom_title: '',
+    custom_description: '',
+    custom_button_text: '',
+    custom_theme_color: '',
   })
   const [isPro, setIsPro] = useState(false)
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -335,6 +340,69 @@ export default function CriarLinkPage() {
             </CardBody>
           </Card>
         )}
+
+        {/* Aparência */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-purple-500" />
+              <h2 className="font-semibold text-gray-900">Aparência da Página de Captura</h2>
+              <span className="ml-auto text-[10px] font-bold bg-purple-50 border border-purple-200 text-purple-600 px-2 py-0.5 rounded-full uppercase tracking-tight">Opcional</span>
+            </div>
+          </CardHeader>
+          <CardBody className="space-y-4">
+            <p className="text-xs text-gray-400">Personalize a página de captura para combinar com a identidade visual do seu negócio.</p>
+            
+            <Input
+              id="custom-logo"
+              label="URL da Logo"
+              placeholder="Ex: https://meusite.com/logo.png"
+              value={form.custom_logo_url}
+              onChange={(e) => atualizar('custom_logo_url', e.target.value)}
+              error={erros.custom_logo_url}
+              hint="Cole o link (URL) direto para a imagem da sua logo"
+            />
+            
+            <Input
+              id="custom-title"
+              label="Título Principal"
+              placeholder="Ex: Fale conosco pelo WhatsApp"
+              value={form.custom_title}
+              onChange={(e) => atualizar('custom_title', e.target.value)}
+              error={erros.custom_title}
+            />
+
+            <TextArea
+              id="custom-description"
+              label="Descrição"
+              placeholder="Ex: Preencha os dados abaixo de forma rápida..."
+              value={form.custom_description}
+              onChange={(e) => atualizar('custom_description', e.target.value)}
+              error={erros.custom_description}
+              rows={2}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                id="custom-btn-text"
+                label="Texto do Botão"
+                placeholder="Ex: Iniciar Conversa"
+                value={form.custom_button_text}
+                onChange={(e) => atualizar('custom_button_text', e.target.value)}
+                error={erros.custom_button_text}
+              />
+              <Input
+                id="custom-theme-color"
+                label="Cor do Botão (HEX)"
+                placeholder="Ex: #25D366"
+                value={form.custom_theme_color}
+                onChange={(e) => atualizar('custom_theme_color', e.target.value)}
+                error={erros.custom_theme_color}
+                hint="Código HEX da cor (incluindo o #)"
+              />
+            </div>
+          </CardBody>
+        </Card>
 
         {/* Pixel de Rastreamento */}
         <Card>

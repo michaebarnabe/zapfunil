@@ -40,6 +40,11 @@ export const schemaCriarLink = z.object({
   pixel_google_id: z.string().max(20).optional().default(''),
   mensagem_contexto: z.boolean().optional().default(false),
   captura_leads: z.boolean().optional().default(false),
+  custom_logo_url: z.string().url('URL inválida').or(z.literal('')).optional().default(''),
+  custom_title: z.string().max(100).optional().default(''),
+  custom_description: z.string().max(300).optional().default(''),
+  custom_button_text: z.string().max(50).optional().default(''),
+  custom_theme_color: z.string().regex(/^#([0-9A-Fa-f]{3}){1,2}$/i, 'Cor inválida (ex: #25D366)').or(z.literal('')).optional().default(''),
 })
 
 export type CadastroInput = z.infer<typeof schemaCadastro>

@@ -52,6 +52,8 @@ export async function GET(request: NextRequest) {
 
     // Analytics
     const { ip, userAgent, fingerprint } = getVisitorData(request)
+    const city = request.headers.get('x-vercel-ip-city') || null
+    const state = request.headers.get('x-vercel-ip-country-region') || null
     const utmSource = searchParams.get('utm_source') || searchParams.get('src')
     const utmCampaign = searchParams.get('utm_campaign')
     
@@ -117,6 +119,8 @@ export async function GET(request: NextRequest) {
             whatsapp_opened: true,
             behavior_score: score,
             classification,
+            city: city || existing.city,
+            state: state || existing.state,
             fingerprint // Garante que o fingerprint esteja atualizado
           })
           .eq('id', targetSessionId)
@@ -141,7 +145,9 @@ export async function GET(request: NextRequest) {
             visits: 1,
             whatsapp_opened: true,
             behavior_score: score,
-            classification
+            classification,
+            city,
+            state
           })
         
         targetSessionId = vId

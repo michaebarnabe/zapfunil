@@ -20,7 +20,7 @@ export async function GET(
     // Busca o link por slug
     const { data: link, error } = await supabase
       .from('links')
-      .select('id, nome_link, slug, numero_whatsapp, mensagem, pixel_meta_id, pixel_google_id, mensagem_contexto, ativo')
+      .select('id, nome_link, slug, numero_whatsapp, mensagem, pixel_meta_id, pixel_google_id, mensagem_contexto, ativo, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color')
       .ilike('slug', slug)
       .eq('ativo', true)
       .single() as any

@@ -43,6 +43,8 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date().toISOString()
+    const city = request.headers.get('x-vercel-ip-city') || null
+    const state = request.headers.get('x-vercel-ip-country-region') || null
 
     if (existingSession) {
       // Atualiza sessão existente com os dados de contato do lead
@@ -66,7 +68,9 @@ export async function POST(request: NextRequest) {
           visits: newVisits,
           behavior_score: score,
           classification,
-          source: utm_source || existingSession.source
+          source: utm_source || existingSession.source,
+          city: city || existingSession.city,
+          state: state || existingSession.state
         })
         .eq('id', targetSessionId)
     } else {
@@ -97,7 +101,9 @@ export async function POST(request: NextRequest) {
           behavior_score: score,
           classification,
           source: utm_source || null,
-          campaign: utm_campaign || null
+          campaign: utm_campaign || null,
+          city,
+          state
         })
     }
 
