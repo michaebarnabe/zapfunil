@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { createServerSupabaseClient } from '@/lib/supabase'
 
 export async function GET(request: Request) {
   try {
@@ -14,6 +14,9 @@ export async function GET(request: Request) {
     let dominioId: string | null = null
     let domainRecord = null
     let linkRecord = null
+
+    // Usa o cliente admin (service role) para bypassar o RLS
+    const supabase = createServerSupabaseClient()
 
     // 1. Testa a busca pelo domínio (se não for domínio principal)
     if (!isMainDomain && host) {
