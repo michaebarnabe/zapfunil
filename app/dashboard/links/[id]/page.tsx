@@ -46,14 +46,15 @@ export default async function LinkDetailPage({ params }: PageProps) {
 
   // Busca o domínio personalizado se existir
   let linkHost = (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/\/$/, '')
-  if (link.dominio_id) {
-    const { data: domainData } = await supabase
+  let dominio = null
+  if (link.domain_id) {
+    const { data: d } = await supabase
       .from('domains')
-      .select('domain')
-      .eq('id', link.dominio_id)
+      .select('*')
+      .eq('id', link.domain_id)
       .single() as any
-    if (domainData?.domain) {
-      linkHost = `https://${domainData.domain}`
+    if (d?.domain) {
+      linkHost = `https://${d.domain}`
     }
   }
 

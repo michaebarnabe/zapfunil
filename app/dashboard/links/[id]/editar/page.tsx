@@ -70,14 +70,14 @@ export default function EditarLinkPage({ params }: PageProps) {
           categoria: data.categoria || '',
           pixel_meta_id: data.pixel_meta_id || '',
           pixel_google_id: data.pixel_google_id || '',
-          mensagem_contexto: data.mensagem_contexto || false,
-          captura_leads: data.captura_leads || false,
+          mensagem_contexto: !!data.mensagem_contexto,
+          captura_leads: !!data.captura_leads,
           custom_logo_url: data.custom_logo_url || '',
           custom_title: data.custom_title || '',
           custom_description: data.custom_description || '',
           custom_button_text: data.custom_button_text || '',
           custom_theme_color: data.custom_theme_color || '',
-          dominio_id: data.dominio_id || '',
+          dominio_id: data.domain_id || '',
         })
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')

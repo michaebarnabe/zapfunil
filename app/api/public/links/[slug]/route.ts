@@ -49,7 +49,9 @@ export async function GET(
       .eq('ativo', true) as any
       
     if (dominioId) {
-      query = query.eq('dominio_id', dominioId)
+      query = query.eq('domain_id', dominioId)
+    } else {
+      query = query.is('domain_id', null)
     }
 
     const { data: link, error } = await query.single() as any
