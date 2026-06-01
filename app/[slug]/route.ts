@@ -28,17 +28,55 @@ export async function GET(
 
   const supabase = createServerSupabaseClient()
 
-  // Busca o link pelo slug
-  const { data: link, error } = await supabase
+  // ─── Extrair Domínio ─────────────────────────────────────────────
+  const hostRaw = request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+  const host = hostRaw.split(':')[0].toLowerCase() // Remove porta e normaliza
+
+  let domainId: string | null = null
+  const isMainDomain = host.includes('localhost') || host.includes('intellead.com.br') || host.includes('vercel.app')
+
+  if (!isMainDomain && host) {
+    const { data: domainData } = await supabase
+      .from('domains')
+      .select('id')
+      .eq('domain', host)
+      .single()
+
+    if (domainData) {
+      domainId = domainData.id
+    }
+  }
+
+  // ─── Busca o link pelo slug ──────────────────────────────────────
+  let query = supabase
     .from('links')
     .select('*')
-    .eq('slug', slug.toLowerCase())
+    .ilike('slug', slug)
     .eq('ativo', true)
-    .single()
 
-  if (error || !link) {
+  if (domainId) {
+    // Se é um domínio customizado, tenta buscar exatamente no domínio,
+    // ou se o link não tiver domínio atrelado (fallback)
+    query = query.or(`domain_id.eq.${domainId},domain_id.is.null`)
+  } else {
+    // Se não é customizado, só busca links sem domínio (ou se a regra for diferente, altere aqui)
+    // Para evitar quebrar links antigos, podemos não filtrar por domain_id.
+    // Mas para segurança, links do sistema deveriam ter domain_id nulo.
+    query = query.is('domain_id', null)
+  }
+
+  const { data: links, error } = await query
+
+  if (error || !links || links.length === 0) {
     return NextResponse.redirect(new URL('/?link=nao-encontrado', request.url))
   }
+
+  // Pega o primeiro (prioriza o que tem domain_id se houver múltiplos)
+  const link = links.sort((a, b) => {
+    if (a.domain_id && !b.domain_id) return -1
+    if (!a.domain_id && b.domain_id) return 1
+    return 0
+  })[0]
 
   // ─── Dados do clique ─────────────────────────────────────────────
   const referrer = request.headers.get('referer') || null

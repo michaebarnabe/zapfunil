@@ -56,12 +56,22 @@ export async function GET(request: NextRequest) {
       .eq('ativo', true) as any
       
     if (dominioId) {
-      query = query.eq('domain_id', dominioId)
+      query = query.or(`domain_id.eq.${dominioId},domain_id.is.null`)
     } else {
       query = query.is('domain_id', null)
     }
 
-    const { data: link, error: linkError } = await query.single() as any
+    const { data: links, error: linkError } = await query
+
+    // Pega o primeiro (prioriza o que tem domain_id se houver múltiplos)
+    let link: any = null
+    if (links && links.length > 0) {
+      link = links.sort((a: any, b: any) => {
+        if (a.domain_id && !b.domain_id) return -1
+        if (!a.domain_id && b.domain_id) return 1
+        return 0
+      })[0]
+    }
 
     if (linkError || !link || !link.usuarios) {
       console.error('[REDIRECT] Erro ao buscar link:', linkError)
