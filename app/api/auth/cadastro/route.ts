@@ -88,6 +88,7 @@ export async function POST(request: NextRequest) {
     import('@/lib/notifications').then(n => {
       n.enviarEmailBoasVindas(novoUsuario.email, novoUsuario.nome);
       n.enviarSMSAdminNovoCadastro(novoUsuario.nome, novoUsuario.email, novoUsuario.plano);
+      n.enviarEmailAdminNovoCadastro(novoUsuario.nome, novoUsuario.email);
     }).catch(e => console.error('[NOTIFICACOES] Erro ao disparar:', e));
 
     return NextResponse.json(

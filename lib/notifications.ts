@@ -199,6 +199,58 @@ export async function enviarSMSAdminNovoCadastro(nome: string, email: string, pl
   }
 }
 
+/**
+ * Envia notificação por e-mail para o Administrador sobre novo cadastro
+ */
+export async function enviarEmailAdminNovoCadastro(nome: string, email: string) {
+  if (!apiKey) return
+
+  try {
+    const response = await brevo.transactionalEmails.sendTransacEmail({
+      subject: `🚨 Novo Cadastro: ${nome}`,
+      sender: { name: "Sistema INTEL LEAD", email: senderEmail },
+      to: [{ email: senderEmail, name: "Admin INTEL LEAD" }],
+      htmlContent: emailLayout(`
+        <h2>Novo Usuário Registrado</h2>
+        <p>Um novo usuário acabou de se cadastrar na plataforma.</p>
+        <p><strong>Nome:</strong> ${nome}</p>
+        <p><strong>E-mail:</strong> ${email}</p>
+        <p><strong>Data:</strong> ${new Date().toLocaleString('pt-BR')}</p>
+      `)
+    })
+    console.log('[Brevo Email] Alerta de cadastro enviado para admin:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao alertar cadastro:', error.response?.body || error.message || error)
+  }
+}
+
+/**
+ * Envia notificação por e-mail para o Administrador sobre nova assinatura (plano PRO)
+ */
+export async function enviarEmailAdminNovoPlano(nome: string, email: string, valor: string) {
+  if (!apiKey) return
+
+  try {
+    const response = await brevo.transactionalEmails.sendTransacEmail({
+      subject: `💰 Nova Venda PRO: ${nome}`,
+      sender: { name: "Sistema INTEL LEAD", email: senderEmail },
+      to: [{ email: senderEmail, name: "Admin INTEL LEAD" }],
+      htmlContent: emailLayout(`
+        <h2>Nova Assinatura Recebida!</h2>
+        <p>O usuário <strong>${nome}</strong> (${email}) acabou de assinar o plano PRO.</p>
+        <p><strong>Valor:</strong> ${valor}</p>
+        <p><strong>Data:</strong> ${new Date().toLocaleString('pt-BR')}</p>
+        <div style="text-align: center;">
+          <a href="${process.env.NEXT_PUBLIC_APP_URL}/gestao" class="button">Ver no Painel</a>
+        </div>
+      `)
+    })
+    console.log('[Brevo Email] Alerta de assinatura enviado para admin:', response)
+  } catch (error: any) {
+    console.error('[Brevo Email] Erro ao alertar assinatura:', error.response?.body || error.message || error)
+  }
+}
+
 export async function enviarEmailRecuperacaoSenha(email: string, nome: string, link: string) {
   if (!apiKey) return
 

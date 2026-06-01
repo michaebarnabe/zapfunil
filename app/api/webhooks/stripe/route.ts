@@ -60,6 +60,15 @@ export async function POST(req: Request) {
           .eq('id', userId)
 
         console.log(`[Stripe Webhook] Plano atualizado para o usuário: ${userId}`)
+        
+        // Notificação (Fire-and-forget)
+        const customerName = session.customer_details?.name || 'Cliente'
+        const customerEmail = session.customer_details?.email || 'N/A'
+        const amount = session.amount_total ? `R$ ${(session.amount_total / 100).toFixed(2).replace('.', ',')}` : 'PRO'
+        
+        import('@/lib/notifications').then(n => {
+          n.enviarEmailAdminNovoPlano(customerName, customerEmail, amount)
+        }).catch(e => console.error('[NOTIFICACOES] Erro ao disparar nova assinatura:', e))
       }
     }
   }
