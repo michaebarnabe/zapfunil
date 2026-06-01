@@ -43,6 +43,7 @@ export default function EditarLinkPage({ params }: PageProps) {
   const [excluindo, setExcluindo] = useState(false)
   const [fetching, setFetching] = useState(true)
   const [erroGeral, setErroGeral] = useState('')
+  const [showModal, setShowModal] = useState(false)
 
   useEffect(() => {
     async function carregarLink() {
@@ -131,10 +132,6 @@ export default function EditarLinkPage({ params }: PageProps) {
   }
 
   async function handleExcluir() {
-    // Pedir confirmação dupla para segurança
-    const confirmou = confirm('TEM CERTEZA? Essa ação é IRREVERSÍVEL e apagará todas as estatísticas de cliques deste link.')
-    if (!confirmou) return
-
     setExcluindo(true)
     setErroGeral('')
 
@@ -484,8 +481,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                 </div>
                 <Button 
                   type="button" 
-                  onClick={handleExcluir} 
-                  loading={excluindo}
+                  onClick={() => setShowModal(true)} 
                   className="bg-red-600 hover:bg-red-700 text-white border-transparent shadow-md shadow-red-200"
                   id="btn-excluir-link-real"
                 >
@@ -495,6 +491,51 @@ export default function EditarLinkPage({ params }: PageProps) {
           </CardBody>
         </Card>
       </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-8 shadow-2xl space-y-6">
+            <div className="flex items-center gap-4 text-red-600">
+              <div className="h-12 w-12 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                <AlertTriangle className="h-6 w-6" />
+              </div>
+              <h2 className="text-xl font-bold text-gray-900">Atenção: Ação Irreversível</h2>
+            </div>
+            
+            <p className="text-gray-600">
+              Ao excluir o link <strong>https://{host}/{form.slug}</strong>, você perderá <strong>para sempre</strong> todos os leads, registros de cliques e inteligência associada exclusivamente a ele.
+            </p>
+            
+            <div className="bg-brand-50 border border-brand-100 rounded-xl p-4">
+              <p className="text-sm text-brand-800 font-medium flex items-start gap-2">
+                <Sparkles className="h-5 w-5 flex-shrink-0 mt-0.5" />
+                <span>Recomendamos fortemente ir ao Dashboard e <strong>Pausar o link</strong> em vez de excluí-lo. Assim ele para de redirecionar, mas você não perde seu histórico de dados!</span>
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+              <Button 
+                type="button" 
+                variant="outline"
+                className="w-full"
+                onClick={() => setShowModal(false)}
+                disabled={excluindo}
+              >
+                Cancelar e Manter Dados
+              </Button>
+              <Button 
+                type="button" 
+                loading={excluindo}
+                className="w-full bg-red-600 hover:bg-red-700 text-white border-transparent"
+                onClick={handleExcluir}
+              >
+                Sim, excluir permanentemente
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }
