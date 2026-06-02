@@ -68,3 +68,5 @@ migrations/
 skills/
 scratch/
 scripts/
+testsprite_tests/
+supabase/
