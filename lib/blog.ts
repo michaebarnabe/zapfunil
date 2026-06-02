@@ -25,104 +25,163 @@ export interface BlogPost {
 export function getAllSlugs(): string[] {
   if (!fs.existsSync(BLOG_DIR)) return []
   
-  const files = fs.readdirSync(BLOG_DIR)
-  return files
-    .filter(file => file.endsWith('.md'))
-    .map(file => file.replace(/\.md$/, ''))
-}
-
-export function getBlogPost(slug: string): BlogPost | null {
-  const filePath = path.join(BLOG_DIR, `${slug}.md`)
+  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md'))
+  const slugs: string[] = []
   
-  if (!fs.existsSync(filePath)) {
-    return null
+  for (const file of files) {
+    const filePath = path.join(BLOG_DIR, file)
+    const rawContent = fs.readFileSync(filePath, 'utf-8')
+    const metadata = extractMetadata(rawContent, file.replace(/\.md$/, ''))
+    slugs.push(metadata.slug)
   }
   
-  const rawContent = fs.readFileSync(filePath, 'utf-8')
-  
-  // Custom Parser baseado nas seções da IA
-  // Vamos separar usando RegExp que busque por "## NOME DA SESSAO"
-  
-  const extractSection = (header: string, nextHeaderRegex?: RegExp) => {
-    const startIdx = rawContent.indexOf(header)
-    if (startIdx === -1) return ''
+  return slugs
+}
+
+function extractMetadata(rawContent: string, defaultSlug: string): BlogPostMetadata {
+  const extractSection = (headerRegex: RegExp) => {
+    const match = rawContent.match(headerRegex)
+    if (!match) return ''
     
-    const contentStart = startIdx + header.length
+    const startIdx = match.index!
+    const contentStart = startIdx + match[0].length
     
-    // Encontrar o próximo "## " ou o final do arquivo
+    const nextH = rawContent.slice(contentStart).search(/\n#+\s+[A-Z]/)
     let endIdx = -1
-    
-    if (nextHeaderRegex) {
-      const match = rawContent.slice(contentStart).match(nextHeaderRegex)
-      if (match && match.index !== undefined) {
-        endIdx = contentStart + match.index
-      }
-    } else {
-      // Se não especificar regex, pega até o próximo "## "
-      const nextH2 = rawContent.slice(contentStart).search(/\n## [A-Z]/)
-      if (nextH2 !== -1) {
-        endIdx = contentStart + nextH2
-      }
+    if (nextH !== -1) {
+      endIdx = contentStart + nextH
     }
     
     if (endIdx === -1) {
       return rawContent.slice(contentStart).trim()
     }
-    
     return rawContent.slice(contentStart, endIdx).trim()
   }
 
-  const metadadosRaw = extractSection('## METADADOS INTERNOS')
-  const publicContentRaw = extractSection('## CONTEÚDO PÚBLICO')
-  const faqRaw = extractSection('## FAQ')
-  const ctaRaw = extractSection('## CTA')
-  const instrucoesRaw = extractSection('## INSTRUÇÕES DE PUBLICAÇÃO')
-
-  // Extrair metadados das linhas "* Chave: Valor"
+  const metadadosRaw = extractSection(/#+\s+METADADOS INTERNOS/i)
   const metadata: Partial<BlogPostMetadata> = {}
   
   const metaLines = metadadosRaw.split('\n')
-  for (const line of metaLines) {
-    if (line.trim().startsWith('*')) {
-      const cleanLine = line.replace(/^\*\s*/, '')
-      const [key, ...valueArr] = cleanLine.split(':')
-      if (key && valueArr.length > 0) {
-        const val = valueArr.join(':').trim()
-        const k = key.toLowerCase().trim()
-        
-        if (k.includes('título') || k.includes('title')) metadata.title = val
-        if (k.includes('slug')) metadata.slug = val.replace(/^\//, '') // remover barra inicial se houver
-        if (k.includes('description') || k.includes('descrição')) metadata.description = val
-        if (k.includes('palavra-chave') || k.includes('keyword')) metadata.keyword = val
-        if (k.includes('intenção') || k.includes('intent')) metadata.intent = val
-        if (k.includes('categoria') || k.includes('category')) metadata.category = val
+  for (let i = 0; i < metaLines.length; i++) {
+    const line = metaLines[i].trim()
+    if (!line) continue
+    
+    // Suporte para "* Chave: Valor" e também "Chave:\nValor" ou "Chave: Valor"
+    let key = ''
+    let val = ''
+    
+    if (line.includes(':')) {
+      const parts = line.replace(/^\*\s*/, '').split(':')
+      key = parts[0].trim().toLowerCase()
+      val = parts.slice(1).join(':').trim()
+      
+      // Se val for vazio, o valor pode estar na próxima linha
+      if (!val && i + 1 < metaLines.length && !metaLines[i+1].includes(':')) {
+        val = metaLines[i+1].trim()
+      }
+    }
+    
+    if (key && val) {
+      if (key.includes('título') || key.includes('title')) metadata.title = val
+      if (key.includes('slug')) metadata.slug = val.replace(/^\//, '')
+      if (key.includes('description') || key.includes('descrição')) metadata.description = val
+      if (key.includes('palavra-chave') || key.includes('keyword')) metadata.keyword = val
+      if (key.includes('intenção') || key.includes('intent')) metadata.intent = val
+      if (key.includes('categoria') || key.includes('category')) metadata.category = val
+    }
+  }
+
+  if (!metadata.title) {
+    const h1Match = rawContent.match(/^#\s+(.*)/m)
+    if (h1Match) metadata.title = h1Match[1].trim()
+  }
+
+  metadata.slug = metadata.slug || defaultSlug
+  metadata.title = metadata.title || defaultSlug.replace(/-/g, ' ')
+  metadata.description = metadata.description || ''
+
+  return metadata as BlogPostMetadata
+}
+
+export function getBlogPost(slug: string): BlogPost | null {
+  if (!fs.existsSync(BLOG_DIR)) return null
+  
+  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md'))
+  let targetFile = ''
+  let targetRaw = ''
+  let targetMeta = null
+
+  for (const file of files) {
+    const filePath = path.join(BLOG_DIR, file)
+    const rawContent = fs.readFileSync(filePath, 'utf-8')
+    const meta = extractMetadata(rawContent, file.replace(/\.md$/, ''))
+    
+    if (meta.slug === slug) {
+      targetFile = file
+      targetRaw = rawContent
+      targetMeta = meta
+      break
+    }
+  }
+
+  if (!targetFile) return null
+
+  const extractSection = (headerRegex: RegExp) => {
+    const match = targetRaw.match(headerRegex)
+    if (!match) return ''
+    
+    const startIdx = match.index!
+    const contentStart = startIdx + match[0].length
+    const nextH = targetRaw.slice(contentStart).search(/\n#+\s+[A-Z]/)
+    
+    if (nextH === -1) {
+      return targetRaw.slice(contentStart).trim()
+    }
+    return targetRaw.slice(contentStart, contentStart + nextH).trim()
+  }
+
+  const publicContentRaw = extractSection(/#+\s+CONTEÚDO PÚBLICO/i)
+  const faqRaw = extractSection(/#+\s+FAQ/i)
+  const ctaRaw = extractSection(/#+\s+CTA/i)
+  const instrucoesRaw = extractSection(/#+\s+INSTRUÇÕES DE PUBLICAÇÃO/i)
+
+  let schemaJsonLd = null
+  const schemaStart = targetRaw.indexOf('```json') // Procurar no raw total para garantir se não achou em instruções
+  if (schemaStart !== -1) {
+    const schemaEnd = targetRaw.indexOf('```', schemaStart + 7)
+    if (schemaEnd !== -1) {
+      schemaJsonLd = targetRaw.slice(schemaStart + 7, schemaEnd).trim()
+    }
+  }
+  
+  let imagePrompt = null
+  const imgMatch = targetRaw.match(/#+\s+IMAGEM DE CAPA([\s\S]*?)(?=\n#+|$)/i)
+  if (imgMatch) {
+    imagePrompt = imgMatch[1].replace(/Prompt:/i, '').trim()
+  }
+
+  let finalPublicContent = publicContentRaw
+  if (!finalPublicContent) {
+    const h1Match = targetRaw.match(/^#\s+.*$/m)
+    if (h1Match) {
+      const h1Start = h1Match.index!
+      const nextHAfterH1 = targetRaw.slice(h1Start + h1Match[0].length).search(/\n#+\s+(FAQ|CTA|INSTRUÇÕES)/i)
+      if (nextHAfterH1 !== -1) {
+          finalPublicContent = targetRaw.slice(h1Start, h1Start + h1Match[0].length + nextHAfterH1).trim()
+      } else {
+          finalPublicContent = targetRaw.slice(h1Start).trim()
       }
     }
   }
 
-  // Garantir que o slug do metadata coincida ou use o nome do arquivo
-  metadata.slug = metadata.slug || slug
-  metadata.title = metadata.title || slug.replace(/-/g, ' ')
-  metadata.description = metadata.description || ''
-
-  // Extrair Schema JSON-LD de dentro das instruções
-  let schemaJsonLd = null
-  const schemaStart = instrucoesRaw.indexOf('```json')
-  if (schemaStart !== -1) {
-    const schemaEnd = instrucoesRaw.indexOf('```', schemaStart + 7)
-    if (schemaEnd !== -1) {
-      schemaJsonLd = instrucoesRaw.slice(schemaStart + 7, schemaEnd).trim()
-    }
-  }
-
   return {
-    metadata: metadata as BlogPostMetadata,
-    publicContent: publicContentRaw,
+    metadata: targetMeta as BlogPostMetadata,
+    publicContent: finalPublicContent,
     faqRaw,
     ctaRaw,
     schemaJsonLd,
-    imagePrompt: null,
-    rawContent
+    imagePrompt,
+    rawContent: targetRaw
   }
 }
 

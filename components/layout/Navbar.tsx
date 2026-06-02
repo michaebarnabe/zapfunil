@@ -28,6 +28,9 @@ export function Navbar({ usuarioNome }: NavbarProps) {
 
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
+            <Link href="/blog" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors">
+              Blog
+            </Link>
             <Link href="/#como-funciona" className="px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100 transition-colors">
               Como funciona
             </Link>
@@ -70,6 +73,9 @@ export function Navbar({ usuarioNome }: NavbarProps) {
         {/* Mobile Menu */}
         {menuAberto && (
           <div className="md:hidden border-t border-gray-100 py-4 space-y-2 animate-fade-in">
+            <Link href="/blog" className="block px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100">
+              Blog
+            </Link>
             <Link href="/#como-funciona" className="block px-4 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 rounded-lg hover:bg-gray-100">
               Como funciona
             </Link>

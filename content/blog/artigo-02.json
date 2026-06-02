@@ -1,0 +1,109 @@
+{
+"seo": {
+"title": "O Que é Intention Score e Como Ele Aumenta Vendas no WhatsApp",
+"slug": "o-que-e-intention-score",
+"meta_description": "Entenda o que é Intention Score, como funciona a pontuação de intenção de compra e como identificar os melhores leads antes mesmo da primeira conversa.",
+"primary_keyword": "intention score",
+"secondary_keywords": [
+"score de intenção",
+"qualificação de leads",
+"lead scoring whatsapp",
+"priorizar leads",
+"lead qualificado"
+],
+"search_intent": "Informacional",
+"funnel_stage": "MOFU",
+"category": "Qualificação de Leads",
+"subcategory": "Inteligência Comercial"
+},
+
+"publish": {
+"h1": "O Que é Intention Score e Como Ele Aumenta Vendas no WhatsApp",
+
+```
+"introduction": "Nem todos os leads possuem o mesmo potencial de compra. Enquanto alguns estão prontos para fechar negócio, outros estão apenas pesquisando preços ou buscando informações iniciais. O desafio das equipes comerciais é identificar rapidamente quais contatos merecem prioridade. É exatamente para resolver esse problema que surgiu o conceito de Intention Score.",
+
+"sections": [
+  {
+    "h2": "O que é Intention Score?",
+    "content": "Intention Score é uma pontuação utilizada para estimar a probabilidade de um lead se tornar cliente. Em vez de tratar todos os contatos da mesma forma, a empresa passa a utilizar dados comportamentais para identificar quais leads apresentam maior potencial de conversão."
+  },
+  {
+    "h2": "Por que nem todos os leads têm o mesmo valor?",
+    "content": "Muitas empresas cometem o erro de analisar apenas a quantidade de leads gerados. Na prática, o que realmente importa é a qualidade dessas oportunidades. Cem leads desqualificados podem gerar menos vendas do que dez leads altamente interessados."
+  },
+  {
+    "h2": "Como funciona a pontuação de intenção?",
+    "content": "A pontuação pode considerar diversos fatores, como origem da campanha, recorrência de acessos, dispositivo utilizado, horário do clique, localização geográfica e outros sinais comportamentais. Quanto mais alinhados esses sinais estiverem com o perfil dos clientes que normalmente compram, maior tende a ser o score."
+  },
+  {
+    "h2": "Exemplo prático de Intention Score",
+    "content": "Imagine dois visitantes. O primeiro clicou em um anúncio genérico e enviou uma mensagem rapidamente. O segundo pesquisou por uma solução específica, retornou ao site diversas vezes e acessou uma página de preços antes de iniciar contato. Naturalmente o segundo visitante demonstra uma intenção de compra maior."
+  },
+  {
+    "h2": "Benefícios para equipes comerciais",
+    "content": "Ao utilizar score de intenção, vendedores conseguem priorizar contatos mais promissores, reduzir tempo perdido com leads frios e aumentar a produtividade do processo comercial."
+  },
+  {
+    "h2": "Benefícios para gestores de tráfego",
+    "content": "Além das vendas, o score ajuda a identificar quais campanhas atraem leads mais qualificados. Isso permite investir mais orçamento nos canais que realmente geram oportunidades de negócio."
+  },
+  {
+    "h2": "Os erros mais comuns ao avaliar leads",
+    "content": "Um dos erros mais frequentes é considerar todos os leads iguais. Outro erro é utilizar apenas métricas superficiais como quantidade de cliques ou mensagens recebidas sem analisar a qualidade das oportunidades."
+  },
+  {
+    "h2": "Como o IntelLead utiliza Intention Score",
+    "content": "O IntelLead analisa sinais capturados durante a jornada do visitante para gerar uma pontuação de intenção. Isso ajuda empresas a entender quais leads possuem maior potencial de fechamento antes mesmo da primeira interação do vendedor."
+  },
+  {
+    "h2": "Conclusão",
+    "content": "Intention Score não substitui a experiência comercial, mas oferece uma camada adicional de inteligência para ajudar empresas a tomar decisões mais rápidas e eficientes. Em mercados competitivos, priorizar corretamente os melhores leads pode representar uma diferença significativa no faturamento."
+  }
+]
+```
+
+},
+
+"faq": [
+{
+"question": "O que é Intention Score?",
+"answer": "É uma pontuação que estima a probabilidade de um lead se tornar cliente."
+},
+{
+"question": "Intention Score substitui o vendedor?",
+"answer": "Não. Ele auxilia a equipe comercial na priorização dos contatos."
+},
+{
+"question": "Como o score é calculado?",
+"answer": "Através da análise de diversos sinais comportamentais capturados durante a jornada do usuário."
+},
+{
+"question": "Todo negócio pode usar Intention Score?",
+"answer": "Sim. Empresas que trabalham com geração de leads costumam se beneficiar bastante dessa abordagem."
+},
+{
+"question": "O Intention Score aumenta vendas?",
+"answer": "Ele ajuda a identificar oportunidades mais qualificadas, aumentando a eficiência do processo comercial."
+}
+],
+
+"cta": {
+"title": "Descubra quais leads têm maior chance de comprar",
+"description": "Pare de tratar todos os contatos da mesma forma. Utilize inteligência de dados para identificar oportunidades mais qualificadas e aumentar suas conversões.",
+"button_text": "Criar Conta Gratuita",
+"button_url": "/cadastro"
+},
+
+"internal": {
+"image_prompt": "Dashboard SaaS moderno exibindo score de leads, gráficos de qualificação, indicadores de intenção de compra e métricas de conversão. Ambiente corporativo premium, visual tecnológico, proporção 16:9.",
+"schema_type": "FAQPage",
+"interlinks": [
+"/blog/como-rastrear-cliques-whatsapp",
+"/blog/utm-para-whatsapp",
+"/blog/pixel-facebook-whatsapp",
+"/blog/ferramenta-tracking-whatsapp"
+],
+"publish": false
+}
+}

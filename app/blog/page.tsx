@@ -1,6 +1,8 @@
 import { getAllPosts } from '@/lib/blog'
 import Link from 'next/link'
 import { ArrowRight, BookOpen } from 'lucide-react'
+import { Navbar } from '@/components/layout/Navbar'
+import { Footer } from '@/components/layout/Footer'
 
 export const metadata = {
   title: 'Blog SEO IntelLead | Tráfego, Vendas e Analytics para WhatsApp',
@@ -11,8 +13,11 @@ export default function BlogIndex() {
   const posts = getAllPosts()
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-24 pb-20">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col min-h-screen">
+      <Navbar />
+      
+      <main className="flex-grow bg-gray-50 pt-16 pb-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="text-center mb-16 animate-fade-in">
           <div className="inline-flex items-center justify-center p-3 bg-brand-100 rounded-full mb-4">
@@ -59,7 +64,10 @@ export default function BlogIndex() {
           </div>
         )}
 
-      </div>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   )
 }
