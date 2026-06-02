@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import GoogleAnalytics from '../components/analytics/GoogleAnalytics'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'sonner'
@@ -40,8 +41,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={inter.variable}>
       <body className="bg-gray-50 text-gray-900 antialiased">
-        {children}
-        <Toaster position="top-right" richColors />
+      <GoogleAnalytics />
+      {children}
+      <Toaster position="top-right" richColors />
       </body>
     </html>
   )
