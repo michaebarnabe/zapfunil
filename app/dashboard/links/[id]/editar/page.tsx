@@ -516,7 +516,7 @@ export default function EditarLinkPage({ params }: PageProps) {
             <div className="flex flex-col sm:flex-row gap-3 pt-4">
               <Button 
                 type="button" 
-                variant="outline"
+                variant="ghost"
                 className="w-full"
                 onClick={() => setShowModal(false)}
                 disabled={excluindo}
