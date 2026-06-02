@@ -36,7 +36,8 @@ export function getAllSlugs(): string[] {
       try {
         const cleanJson = rawContent.replace(/```json/g, '').replace(/```/g, '').trim()
         const data = JSON.parse(cleanJson)
-        if (data?.seo?.slug) slugs.push(data.seo.slug)
+        const seoData = data.seo || data.seo_metadata || {}
+        if (seoData.slug) slugs.push(seoData.slug)
       } catch (e) {
         console.error('Error parsing JSON blog:', file)
       }
@@ -130,19 +131,21 @@ export function getBlogPost(slug: string): BlogPost | null {
       try {
         const cleanJson = rawContent.replace(/```json/g, '').replace(/```/g, '').trim()
         const data = JSON.parse(cleanJson)
-        if (data?.seo?.slug === slug) {
+        const seoData = data.seo || data.seo_metadata || {}
+        
+        if (seoData.slug === slug) {
           targetFile = file
           targetRaw = rawContent
           isJson = true
           parsedJson = data
           
           targetMeta = {
-            title: data.seo?.title || '',
-            slug: data.seo?.slug || '',
-            description: data.seo?.meta_description || '',
-            keyword: data.seo?.primary_keyword || '',
-            intent: data.seo?.search_intent || '',
-            category: data.seo?.category || ''
+            title: seoData.title || '',
+            slug: seoData.slug || '',
+            description: seoData.meta_description || '',
+            keyword: seoData.primary_keyword || '',
+            intent: seoData.search_intent || '',
+            category: seoData.category || ''
           }
           break
         }
@@ -161,11 +164,12 @@ export function getBlogPost(slug: string): BlogPost | null {
   if (!targetFile || !targetMeta) return null
 
   if (isJson && parsedJson) {
-    let publicContent = `# ${parsedJson.publish?.h1 || targetMeta.title}\n\n`
-    if (parsedJson.publish?.introduction) publicContent += `${parsedJson.publish.introduction}\n\n`
+    const publishData = parsedJson.publish || parsedJson.public_content || {}
+    let publicContent = `# ${publishData.h1 || targetMeta.title}\n\n`
+    if (publishData.introduction) publicContent += `${publishData.introduction}\n\n`
     
-    if (Array.isArray(parsedJson.publish?.sections)) {
-      for (const sec of parsedJson.publish.sections) {
+    if (Array.isArray(publishData.sections)) {
+      for (const sec of publishData.sections) {
         publicContent += `## ${sec.h2}\n${sec.content}\n\n`
       }
     }
