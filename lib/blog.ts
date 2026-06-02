@@ -25,14 +25,25 @@ export interface BlogPost {
 export function getAllSlugs(): string[] {
   if (!fs.existsSync(BLOG_DIR)) return []
   
-  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md'))
+  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md') || file.endsWith('.json'))
   const slugs: string[] = []
   
   for (const file of files) {
     const filePath = path.join(BLOG_DIR, file)
-    const rawContent = fs.readFileSync(filePath, 'utf-8')
-    const metadata = extractMetadata(rawContent, file.replace(/\.md$/, ''))
-    slugs.push(metadata.slug)
+    let rawContent = fs.readFileSync(filePath, 'utf-8')
+    
+    if (file.endsWith('.json')) {
+      try {
+        const cleanJson = rawContent.replace(/```json/g, '').replace(/```/g, '').trim()
+        const data = JSON.parse(cleanJson)
+        if (data?.seo?.slug) slugs.push(data.seo.slug)
+      } catch (e) {
+        console.error('Error parsing JSON blog:', file)
+      }
+    } else {
+      const metadata = extractMetadata(rawContent, file.replace(/\.md$/, ''))
+      slugs.push(metadata.slug)
+    }
   }
   
   return slugs
@@ -66,7 +77,6 @@ function extractMetadata(rawContent: string, defaultSlug: string): BlogPostMetad
     const line = metaLines[i].trim()
     if (!line) continue
     
-    // Suporte para "* Chave: Valor" e também "Chave:\nValor" ou "Chave: Valor"
     let key = ''
     let val = ''
     
@@ -75,7 +85,6 @@ function extractMetadata(rawContent: string, defaultSlug: string): BlogPostMetad
       key = parts[0].trim().toLowerCase()
       val = parts.slice(1).join(':').trim()
       
-      // Se val for vazio, o valor pode estar na próxima linha
       if (!val && i + 1 < metaLines.length && !metaLines[i+1].includes(':')) {
         val = metaLines[i+1].trim()
       }
@@ -106,26 +115,95 @@ function extractMetadata(rawContent: string, defaultSlug: string): BlogPostMetad
 export function getBlogPost(slug: string): BlogPost | null {
   if (!fs.existsSync(BLOG_DIR)) return null
   
-  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md'))
+  const files = fs.readdirSync(BLOG_DIR).filter(file => file.endsWith('.md') || file.endsWith('.json'))
   let targetFile = ''
   let targetRaw = ''
   let targetMeta = null
+  let isJson = false
+  let parsedJson: any = null
 
   for (const file of files) {
     const filePath = path.join(BLOG_DIR, file)
     const rawContent = fs.readFileSync(filePath, 'utf-8')
-    const meta = extractMetadata(rawContent, file.replace(/\.md$/, ''))
     
-    if (meta.slug === slug) {
-      targetFile = file
-      targetRaw = rawContent
-      targetMeta = meta
-      break
+    if (file.endsWith('.json')) {
+      try {
+        const cleanJson = rawContent.replace(/```json/g, '').replace(/```/g, '').trim()
+        const data = JSON.parse(cleanJson)
+        if (data?.seo?.slug === slug) {
+          targetFile = file
+          targetRaw = rawContent
+          isJson = true
+          parsedJson = data
+          
+          targetMeta = {
+            title: data.seo?.title || '',
+            slug: data.seo?.slug || '',
+            description: data.seo?.meta_description || '',
+            keyword: data.seo?.primary_keyword || '',
+            intent: data.seo?.search_intent || '',
+            category: data.seo?.category || ''
+          }
+          break
+        }
+      } catch (e) {}
+    } else {
+      const meta = extractMetadata(rawContent, file.replace(/\.md$/, ''))
+      if (meta.slug === slug) {
+        targetFile = file
+        targetRaw = rawContent
+        targetMeta = meta
+        break
+      }
     }
   }
 
-  if (!targetFile) return null
+  if (!targetFile || !targetMeta) return null
 
+  if (isJson && parsedJson) {
+    let publicContent = `# ${parsedJson.publish?.h1 || targetMeta.title}\n\n`
+    if (parsedJson.publish?.introduction) publicContent += `${parsedJson.publish.introduction}\n\n`
+    
+    if (Array.isArray(parsedJson.publish?.sections)) {
+      for (const sec of parsedJson.publish.sections) {
+        publicContent += `## ${sec.h2}\n${sec.content}\n\n`
+      }
+    }
+
+    let faqRaw = ''
+    let schemaJsonLd = null
+    
+    if (Array.isArray(parsedJson.faq) && parsedJson.faq.length > 0) {
+      for (const q of parsedJson.faq) {
+        faqRaw += `### ${q.question}\n${q.answer}\n\n`
+      }
+      
+      schemaJsonLd = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": parsedJson.faq.map((q: any) => ({
+          "@type": "Question",
+          "name": q.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": q.answer
+          }
+        }))
+      }, null, 2)
+    }
+
+    return {
+      metadata: targetMeta as BlogPostMetadata,
+      publicContent: publicContent.trim(),
+      faqRaw: faqRaw.trim(),
+      ctaRaw: '',
+      schemaJsonLd,
+      imagePrompt: parsedJson.internal?.image_prompt || null,
+      rawContent: targetRaw
+    }
+  }
+
+  // Fallback para Markdown Antigo
   const extractSection = (headerRegex: RegExp) => {
     const match = targetRaw.match(headerRegex)
     if (!match) return ''
@@ -146,7 +224,7 @@ export function getBlogPost(slug: string): BlogPost | null {
   const instrucoesRaw = extractSection(/#+\s+INSTRUÇÕES DE PUBLICAÇÃO/i)
 
   let schemaJsonLd = null
-  const schemaStart = targetRaw.indexOf('```json') // Procurar no raw total para garantir se não achou em instruções
+  const schemaStart = targetRaw.indexOf('```json')
   if (schemaStart !== -1) {
     const schemaEnd = targetRaw.indexOf('```', schemaStart + 7)
     if (schemaEnd !== -1) {
