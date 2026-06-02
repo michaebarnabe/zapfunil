@@ -40,10 +40,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" className={inter.variable}>
+      <head>
+        <GoogleAnalytics />
+      </head>
       <body className="bg-gray-50 text-gray-900 antialiased">
-      <GoogleAnalytics />
-      {children}
-      <Toaster position="top-right" richColors />
+        {children}
+        <Toaster position="top-right" richColors />
       </body>
     </html>
   )
