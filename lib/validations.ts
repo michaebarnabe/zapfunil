@@ -45,7 +45,15 @@ export const schemaCriarLink = z.object({
   custom_description: z.string().max(300).optional().default(''),
   custom_button_text: z.string().max(50).optional().default(''),
   custom_theme_color: z.string().regex(/^#([0-9A-Fa-f]{3}){1,2}$/i, 'Cor inválida (ex: #25D366)').or(z.literal('')).optional().default(''),
-  dominio_id: z.string().uuid().optional().nullable(),
+  dominio_id: z.string().uuid().or(z.literal('')).optional().nullable().transform(val => val === '' ? null : val),
+}).refine((data) => {
+  if (!data.dominio_id) {
+    return /^[a-z0-9]{3}-.+/.test(data.slug)
+  }
+  return true
+}, {
+  message: 'No domínio gratuito, o link deve começar com um prefixo de 3 caracteres e hífen (ex: abc-nome)',
+  path: ['slug']
 })
 
 export type CadastroInput = z.infer<typeof schemaCadastro>

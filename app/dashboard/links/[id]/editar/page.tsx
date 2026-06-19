@@ -219,7 +219,8 @@ export default function EditarLinkPage({ params }: PageProps) {
                   className="mb-6 h-10 px-3 text-xs flex gap-1 border-gray-200 hover:bg-brand-50"
                   onClick={() => {
                     const prefix = Math.random().toString(36).substring(2, 5)
-                    atualizar('slug', `${prefix}-${form.slug || 'link'}`)
+                    const slugSemPrefixo = form.slug.replace(/^[a-z0-9]{3}-/, '')
+                    atualizar('slug', `${prefix}-${slugSemPrefixo || 'link'}`)
                   }}
                 >
                   <Sparkles className="h-3 w-3 text-brand-500" />

@@ -95,6 +95,7 @@ export async function PATCH(
         captura_leads: captura_leads || false,
         custom_logo_url: custom_logo_url || null,
         custom_title: custom_title || null,
+        custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
         domain_id: dominio_id || null,
