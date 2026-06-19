@@ -48,11 +48,11 @@ export const schemaCriarLink = z.object({
   dominio_id: z.string().uuid().or(z.literal('')).optional().nullable().transform(val => val === '' ? null : val),
 }).refine((data) => {
   if (!data.dominio_id) {
-    return /^[a-z0-9]{3}-.+/.test(data.slug)
+    return /.+-[a-z0-9]{3}$/.test(data.slug)
   }
   return true
 }, {
-  message: 'No domínio gratuito, o link deve começar com um prefixo de 3 caracteres e hífen (ex: abc-nome)',
+  message: 'No domínio gratuito, o link deve terminar com um hífen e prefixo de 3 caracteres (ex: nome-abc)',
   path: ['slug']
 })
 

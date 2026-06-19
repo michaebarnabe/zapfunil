@@ -100,11 +100,13 @@ export default function EditarLinkPage({ params }: PageProps) {
 
     const resultado = schemaCriarLink.safeParse(form)
     if (!resultado.success) {
+      console.error('[VALIDATION FAILED]', resultado.error.format())
       const fieldErrors: Record<string, string> = {}
       resultado.error.errors.forEach((err) => {
         if (err.path[0]) fieldErrors[String(err.path[0])] = err.message
       })
       setErros(fieldErrors)
+      setErroGeral('Por favor, corrija os erros sinalizados em vermelho no formulário.')
       return
     }
 
@@ -219,8 +221,8 @@ export default function EditarLinkPage({ params }: PageProps) {
                   className="mb-6 h-10 px-3 text-xs flex gap-1 border-gray-200 hover:bg-brand-50"
                   onClick={() => {
                     const prefix = Math.random().toString(36).substring(2, 5)
-                    const slugSemPrefixo = form.slug.replace(/^[a-z0-9]{3}-/, '')
-                    atualizar('slug', `${prefix}-${slugSemPrefixo || 'link'}`)
+                    const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
+                    atualizar('slug', `${slugSemPrefixo || 'link'}-${prefix}`)
                   }}
                 >
                   <Sparkles className="h-3 w-3 text-brand-500" />
