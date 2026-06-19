@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { obterSessao } from '@/lib/auth'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { schemaCriarLink } from '@/lib/validations'
+import { schemaCriarLinkObject } from '@/lib/validations'
 import { formatarNumeroWhatsApp } from '@/lib/utils'
 
 // GET /api/links/[id] — busca um link específico
@@ -47,7 +47,7 @@ export async function PATCH(
     const body = await request.json()
 
     // Validação
-    const resultado = schemaCriarLink.safeParse(body)
+    const resultado = schemaCriarLinkObject.safeParse(body)
     if (!resultado.success) {
       return NextResponse.json(
         { mensagem: 'Dados inválidos', erros: resultado.error.errors },
@@ -57,6 +57,36 @@ export async function PATCH(
 
     const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, dominio_id } = resultado.data
     const supabase = createServerSupabaseClient()
+
+    // Busca o link original para comparação de slug e domínio
+    const { data: originalLink, error: fetchError } = await supabase
+      .from('links')
+      .select('slug, domain_id')
+      .eq('id', id)
+      .eq('usuario_id', sessao.userId)
+      .single()
+
+    if (fetchError || !originalLink) {
+      return NextResponse.json({ mensagem: 'Link não encontrado' }, { status: 404 })
+    }
+
+    // Se o slug foi alterado ou o domínio mudou para o gratuito, valida a regra do sufixo
+    if ((slug.toLowerCase() !== originalLink.slug || dominio_id !== originalLink.domain_id) && !dominio_id) {
+      if (!/.+-[a-z0-9]{3}$/.test(slug)) {
+        return NextResponse.json(
+          {
+            mensagem: 'Dados inválidos',
+            erros: [
+              {
+                path: ['slug'],
+                message: 'No domínio gratuito, o link deve terminar com um hífen e prefixo de 3 caracteres (ex: nome-abc)'
+              }
+            ]
+          },
+          { status: 400 }
+        )
+      }
+    }
 
     // Verifica se slug novo já existe no mesmo domínio (e não é o dele mesmo)
     let query = supabase
@@ -71,9 +101,9 @@ export async function PATCH(
       query = query.is('domain_id', null)
     }
 
-    const { data: existente } = await query.single()
+    const { data: existente } = await query
 
-    if (existente) {
+    if (existente && existente.length > 0) {
       return NextResponse.json(
         { mensagem: 'Este slug já está sendo usado por outro link neste domínio' },
         { status: 409 }

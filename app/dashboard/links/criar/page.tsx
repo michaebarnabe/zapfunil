@@ -448,7 +448,19 @@ export default function CriarLinkPage() {
                   <select
                     className="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
                     value={form.dominio_id}
-                    onChange={(e) => atualizar('dominio_id', e.target.value)}
+                    onChange={(e) => {
+                      const newDomId = e.target.value
+                      atualizar('dominio_id', newDomId)
+                      if (newDomId) {
+                        const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
+                        atualizar('slug', slugSemPrefixo)
+                      } else {
+                        if (form.slug && !/-[a-z0-9]{3}$/.test(form.slug)) {
+                          const prefix = Math.random().toString(36).substring(2, 5)
+                          atualizar('slug', `${form.slug}-${prefix}`)
+                        }
+                      }
+                    }}
                   >
                     <option value="">Padrão ({(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')})</option>
                     {domains.map((d) => (

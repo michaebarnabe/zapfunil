@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
-import { schemaCriarLink } from '@/lib/validations'
+import { schemaCriarLinkObject } from '@/lib/validations'
 import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
 import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, TrendingUp } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
@@ -44,6 +44,8 @@ export default function EditarLinkPage({ params }: PageProps) {
   const [fetching, setFetching] = useState(true)
   const [erroGeral, setErroGeral] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [initialSlug, setInitialSlug] = useState('')
+  const [initialDomainId, setInitialDomainId] = useState('')
 
   useEffect(() => {
     async function carregarLink() {
@@ -80,6 +82,8 @@ export default function EditarLinkPage({ params }: PageProps) {
           custom_theme_color: data.custom_theme_color || '',
           dominio_id: data.domain_id || '',
         })
+        setInitialSlug(data.slug)
+        setInitialDomainId(data.domain_id || '')
       } catch (err) {
         setErroGeral('Não foi possível carregar os dados do link. Verifique se ele ainda existe.')
       } finally {
@@ -98,7 +102,7 @@ export default function EditarLinkPage({ params }: PageProps) {
     e.preventDefault()
     setErroGeral('')
 
-    const resultado = schemaCriarLink.safeParse(form)
+    const resultado = schemaCriarLinkObject.safeParse(form)
     if (!resultado.success) {
       console.error('[VALIDATION FAILED]', resultado.error.format())
       const fieldErrors: Record<string, string> = {}
@@ -108,6 +112,19 @@ export default function EditarLinkPage({ params }: PageProps) {
       setErros(fieldErrors)
       setErroGeral('Por favor, corrija os erros sinalizados em vermelho no formulário.')
       return
+    }
+
+    const slugAlterado = form.slug !== initialSlug
+    const dominioAlterado = form.dominio_id !== initialDomainId
+    if ((slugAlterado || dominioAlterado) && !form.dominio_id) {
+      if (!/.+-[a-z0-9]{3}$/.test(form.slug)) {
+        setErros(prev => ({ 
+          ...prev, 
+          slug: 'No domínio gratuito, o link deve terminar com um hífen e prefixo de 3 caracteres (ex: nome-abc)' 
+        }))
+        setErroGeral('Por favor, corrija os erros sinalizados em vermelho no formulário.')
+        return
+      }
     }
 
     setLoading(true)
@@ -239,7 +256,19 @@ export default function EditarLinkPage({ params }: PageProps) {
                   <select
                     className="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
                     value={form.dominio_id}
-                    onChange={(e) => atualizar('dominio_id', e.target.value)}
+                    onChange={(e) => {
+                      const newDomId = e.target.value
+                      atualizar('dominio_id', newDomId)
+                      if (newDomId) {
+                        const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
+                        atualizar('slug', slugSemPrefixo)
+                      } else {
+                        if (form.slug && !/-[a-z0-9]{3}$/.test(form.slug)) {
+                          const prefix = Math.random().toString(36).substring(2, 5)
+                          atualizar('slug', `${form.slug}-${prefix}`)
+                        }
+                      }
+                    }}
                   >
                     <option value="">Padrão ({(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')})</option>
                     {domains.map((d) => (

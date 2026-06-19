@@ -19,8 +19,8 @@ export const schemaLogin = z.object({
   senha: z.string().min(1, 'Informe a senha'),
 })
 
-// Schema de criação de link
-export const schemaCriarLink = z.object({
+// Schema de criação de link (objeto base sem o refinamento do sufixo)
+export const schemaCriarLinkObject = z.object({
   nome_link: z.string()
     .min(2, 'Nome deve ter pelo menos 2 caracteres')
     .max(100, 'Nome muito longo'),
@@ -46,7 +46,10 @@ export const schemaCriarLink = z.object({
   custom_button_text: z.string().max(50).optional().default(''),
   custom_theme_color: z.string().regex(/^#([0-9A-Fa-f]{3}){1,2}$/i, 'Cor inválida (ex: #25D366)').or(z.literal('')).optional().default(''),
   dominio_id: z.string().uuid().or(z.literal('')).optional().nullable().transform(val => val === '' ? null : val),
-}).refine((data) => {
+})
+
+// Schema completo com a validação de sufixo no domínio padrão
+export const schemaCriarLink = schemaCriarLinkObject.refine((data) => {
   if (!data.dominio_id) {
     return /.+-[a-z0-9]{3}$/.test(data.slug)
   }
