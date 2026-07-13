@@ -31,6 +31,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     .eq('agencia_id', sessao.agencia_id)
     .order('nome')
 
+  // Buscar dados da agência para pegar domínio global
+  const { data: agencia } = await supabase
+    .from('agencias')
+    .select('slug_dominio')
+    .eq('id', sessao.agencia_id)
+    .single()
+
   if (!selectedClienteId) {
     return (
       <div className="space-y-6 animate-fade-in">
@@ -276,7 +283,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{link.nome_link}</p>
                     <p className="text-xs text-gray-400 truncate break-all">
-                      {new URL(gerarUrlIntelLead(link.slug)).host}/<span className="text-primary">{link.slug}</span>
+                      {new URL(gerarUrlIntelLead(link.slug, clienteAtual?.slug_dominio, agencia?.slug_dominio)).host}/<span className="text-primary">{link.slug}</span>
                     </p>
                   </div>
                 </div>

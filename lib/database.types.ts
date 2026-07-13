@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_insights: {
+        Row: {
+          id: string
+          cliente_id: string
+          resumo_markdown: string
+          metricas_resumo: Json | null
+          data_geracao: string
+        }
+        Insert: {
+          id?: string
+          cliente_id: string
+          resumo_markdown: string
+          metricas_resumo?: Json | null
+          data_geracao?: string
+        }
+        Update: {
+          id?: string
+          cliente_id?: string
+          resumo_markdown?: string
+          metricas_resumo?: Json | null
+          data_geracao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_insights_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       agencias: {
         Row: {
           ativo: boolean

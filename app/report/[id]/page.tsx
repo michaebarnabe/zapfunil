@@ -1,9 +1,10 @@
 import { cookies, headers } from 'next/headers'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
-import { Lock, BarChart, Sparkles } from 'lucide-react'
+import { Lock, BarChart, Sparkles, BrainCircuit } from 'lucide-react'
 import PasswordForm from './PasswordForm'
 import type { Metadata } from 'next'
+import ReactMarkdown from 'react-markdown'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,6 +74,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const totalLinks = links?.length || 0
   const totalCliques = links?.reduce((acc, link: any) => acc + (link.cliques?.[0]?.count || 0), 0) || 0
 
+  // Buscar o Resumo Executivo mais recente
+  const { data: latestInsight } = await supabase
+    .from('ai_insights')
+    .select('resumo_markdown, data_geracao')
+    .eq('cliente_id', cliente.id)
+    .order('data_geracao', { ascending: false })
+    .limit(1)
+    .single()
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900" style={{ '--primary-color': corPrimaria } as any}>
       <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
@@ -122,17 +132,30 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           </Card>
         </div>
 
-        {relatorio.analise_ia && (
-          <Card className="border-primary/20 shadow-md">
-            <CardHeader className="bg-primary/5 border-b border-primary/10">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-                <h3 className="font-bold text-gray-900">Análise da Inteligência Artificial</h3>
+        {latestInsight && (
+          <Card className="border-primary/30 shadow-xl overflow-hidden relative">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+            <CardHeader className="bg-gradient-to-b from-primary/5 to-transparent border-b border-primary/10 pb-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-primary/10 rounded-lg">
+                    <BrainCircuit className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-xl text-gray-900 tracking-tight">Resumo Executivo Diário</h3>
+                    <p className="text-xs text-gray-500 font-medium">Análise gerada por IA baseada nos dados consolidados</p>
+                  </div>
+                </div>
+                <div className="text-right hidden sm:block">
+                  <span className="inline-block px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold uppercase tracking-wider">
+                    Atualizado em {new Date(latestInsight.data_geracao).toLocaleDateString('pt-BR')}
+                  </span>
+                </div>
               </div>
             </CardHeader>
-            <CardBody className="p-6">
-              <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap">
-                {relatorio.analise_ia}
+            <CardBody className="p-8">
+              <div className="prose prose-blue prose-sm sm:prose-base max-w-none text-gray-700">
+                <ReactMarkdown>{latestInsight.resumo_markdown}</ReactMarkdown>
               </div>
             </CardBody>
           </Card>
