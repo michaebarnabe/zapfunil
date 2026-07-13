@@ -3,6 +3,7 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { trackVisitorEvent } from '@/lib/analytics/visitor'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
 import { gerarUrlWhatsApp } from '@/lib/utils'
+import { sendCAPIEvent } from '@/lib/analytics/capi'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,7 +44,8 @@ export async function POST(request: NextRequest) {
     }
 
     const now = new Date().toISOString()
-    const city = request.headers.get('x-vercel-ip-city') || null
+    const rawCity = request.headers.get('x-vercel-ip-city')
+    const city = rawCity ? decodeURIComponent(rawCity) : null
     const state = request.headers.get('x-vercel-ip-country-region') || null
 
     if (existingSession) {
@@ -114,6 +116,19 @@ export async function POST(request: NextRequest) {
       slug,
       metadata: { nome, email, telefone, utm_source, utm_campaign }
     })
+
+    // Disparo Facebook CAPI
+    if (link.pixel_meta_id && link.pixel_meta_token) {
+      // Background fire
+      sendCAPIEvent({
+        pixelId: link.pixel_meta_id,
+        accessToken: link.pixel_meta_token,
+        eventName: 'Lead',
+        eventSourceUrl: request.url,
+        clientIp: request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || '0.0.0.0',
+        clientUserAgent: request.headers.get('user-agent') || 'Unknown'
+      }).catch(err => console.error('[CAPI] Form Error', err))
+    }
 
     // 4. Preparar mensagem inteligente do WhatsApp
     let mensagemFinal = link.mensagem || ''

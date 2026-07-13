@@ -35,6 +35,7 @@ export function addDaysBRT(date: Date, days: number): Date {
 
 export interface SessionData {
   userId: string
+  agencia_id?: string | null
   email: string
   nome: string
   plano: string

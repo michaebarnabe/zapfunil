@@ -55,13 +55,13 @@ export async function PATCH(
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, dominio_id } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, cliente_id } = resultado.data
     const supabase = createServerSupabaseClient()
 
-    // Busca o link original para comparação de slug e domínio
+    // Busca o link original para comparação de slug
     const { data: originalLink, error: fetchError } = await supabase
       .from('links')
-      .select('slug, domain_id')
+      .select('slug, cliente_id')
       .eq('id', id)
       .eq('usuario_id', sessao.userId)
       .single()
@@ -70,37 +70,13 @@ export async function PATCH(
       return NextResponse.json({ mensagem: 'Link não encontrado' }, { status: 404 })
     }
 
-    // Se o slug foi alterado ou o domínio mudou para o gratuito, valida a regra do sufixo
-    if ((slug.toLowerCase() !== originalLink.slug || dominio_id !== originalLink.domain_id) && !dominio_id) {
-      if (!/.+-[a-z0-9]{3}$/.test(slug)) {
-        return NextResponse.json(
-          {
-            mensagem: 'Dados inválidos',
-            erros: [
-              {
-                path: ['slug'],
-                message: 'No domínio gratuito, o link deve terminar com um hífen e prefixo de 3 caracteres (ex: nome-abc)'
-              }
-            ]
-          },
-          { status: 400 }
-        )
-      }
-    }
-
-    // Verifica se slug novo já existe no mesmo domínio (e não é o dele mesmo)
+    // Verifica se slug novo já existe no escopo global
     let query = supabase
       .from('links')
       .select('id')
       .eq('slug', slug.toLowerCase())
       .neq('id', id) as any
       
-    if (dominio_id) {
-      query = query.eq('domain_id', dominio_id)
-    } else {
-      query = query.is('domain_id', null)
-    }
-
     const { data: existente } = await query
 
     if (existente && existente.length > 0) {
@@ -128,7 +104,7 @@ export async function PATCH(
         custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
-        domain_id: dominio_id || null,
+        cliente_id: cliente_id || null,
       } as any)
       .eq('id', id)
       .eq('usuario_id', sessao.userId)

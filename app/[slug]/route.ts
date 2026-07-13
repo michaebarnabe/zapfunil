@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp } from '@/lib/utils'
 import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
+import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
+import { getVisitorData, trackVisitorEvent, generateClickToken } from '@/lib/analytics/visitor'
+import { sendCAPIEvent } from '@/lib/analytics/capi'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,55 +31,17 @@ export async function GET(
 
   const supabase = createServerSupabaseClient()
 
-  // ─── Extrair Domínio ─────────────────────────────────────────────
-  const hostRaw = request.headers.get('x-intellead-host') || request.headers.get('host') || ''
-  const host = hostRaw.split(':')[0].toLowerCase() // Remove porta e normaliza
-
-  let domainId: string | null = null
-  const isMainDomain = host.includes('localhost') || host.includes('intellead.com.br') || host.includes('vercel.app')
-
-  if (!isMainDomain && host) {
-    const { data: domainData } = await supabase
-      .from('domains')
-      .select('id')
-      .eq('domain', host)
-      .single()
-
-    if (domainData) {
-      domainId = domainData.id
-    }
-  }
-
   // ─── Busca o link pelo slug ──────────────────────────────────────
-  let query = supabase
+  const { data: link, error } = await supabase
     .from('links')
     .select('*')
     .ilike('slug', slug)
     .eq('ativo', true)
+    .single()
 
-  if (domainId) {
-    // Se é um domínio customizado, tenta buscar exatamente no domínio,
-    // ou se o link não tiver domínio atrelado (fallback)
-    query = query.or(`domain_id.eq.${domainId},domain_id.is.null`)
-  } else {
-    // Se não é customizado, só busca links sem domínio (ou se a regra for diferente, altere aqui)
-    // Para evitar quebrar links antigos, podemos não filtrar por domain_id.
-    // Mas para segurança, links do sistema deveriam ter domain_id nulo.
-    query = query.is('domain_id', null)
-  }
-
-  const { data: links, error } = await query
-
-  if (error || !links || links.length === 0) {
+  if (error || !link) {
     return NextResponse.redirect(new URL('/?link=nao-encontrado', request.url))
   }
-
-  // Pega o primeiro (prioriza o que tem domain_id se houver múltiplos)
-  const link = links.sort((a, b) => {
-    if (a.domain_id && !b.domain_id) return -1
-    if (!a.domain_id && b.domain_id) return 1
-    return 0
-  })[0]
 
   // ─── Dados do clique ─────────────────────────────────────────────
   const referrer = request.headers.get('referer') || null
@@ -100,8 +65,15 @@ export async function GET(
   const intention_score = scoreResult.score
 
   // ─── Analytics Geo-IP (Opcional) ──────────────────────────────────
+  // ─── Analytics Geo-IP (Opcional) ──────────────────────────────────
+  const vercelCity = request.headers.get('x-vercel-ip-city')
+  const vercelRegion = request.headers.get('x-vercel-ip-country-region')
+
   const buscarLocalizacao = async (userIp: string | null) => {
     try {
+      if (vercelCity && vercelRegion) {
+        return { cidade: decodeURIComponent(vercelCity), estado: vercelRegion }
+      }
       if (!userIp || userIp === '::1' || userIp === '127.0.0.1' || userIp.startsWith('192.168.')) {
         return { cidade: 'Desenvolvimento', estado: 'Local' }
       }
@@ -139,6 +111,103 @@ export async function GET(
       })
     
     if (err) console.error('[SLUG] Erro ao registrar clique:', err)
+
+    // --- Integração com o CRM Inteligente ---
+    try {
+      const { fingerprint } = getVisitorData(request)
+      let targetSessionId = crypto.randomUUID()
+      let existing: any = null
+
+      const { data: fpData } = await supabase
+        .from('visitor_sessions' as any)
+        .select('*')
+        .eq('fingerprint', fingerprint)
+        .order('last_seen_at', { ascending: false })
+        .limit(1) as any
+      
+      if (fpData && fpData.length > 0) {
+        existing = fpData[0]
+        targetSessionId = existing.id
+      }
+
+      const now = new Date().toISOString()
+
+      if (existing) {
+        const newVisits = (existing.visits || 0) + 1
+        const { score, classification } = calculateBehaviorScore({
+          visits: newVisits,
+          whatsapp_opened: true,
+          first_seen_at: existing.first_seen_at,
+          last_seen_at: now
+        })
+
+        await supabase
+          .from('visitor_sessions' as any)
+          .update({
+            last_seen_at: now,
+            visits: newVisits,
+            whatsapp_opened: true,
+            behavior_score: score,
+            classification,
+            city: loc.cidade || existing.city,
+            state: loc.estado || existing.state
+          })
+          .eq('id', targetSessionId)
+      } else {
+        const { score, classification } = calculateBehaviorScore({
+          visits: 1,
+          whatsapp_opened: true,
+          first_seen_at: now,
+          last_seen_at: now
+        })
+
+        await supabase
+          .from('visitor_sessions' as any)
+          .insert({
+            id: targetSessionId,
+            fingerprint,
+            device: device_type,
+            browser: userAgent?.substring(0, 200),
+            source: utm_source,
+            campaign: utm_campaign,
+            visits: 1,
+            whatsapp_opened: true,
+            behavior_score: score,
+            classification,
+            city: loc.cidade,
+            state: loc.estado
+          })
+      }
+
+      await supabase.from('click_sessions' as any).insert({
+        visitor_id: targetSessionId,
+        link_id: link.id,
+        click_token: generateClickToken(),
+        status: 'opened'
+      })
+
+      await trackVisitorEvent({
+        sessionId: targetSessionId,
+        event: 'redirect_start',
+        slug,
+        metadata: { utm_source, utm_campaign }
+      })
+
+      // --- Disparo do Facebook CAPI (Server-Side) ---
+      const linkAny = link as any
+      if (linkAny.pixel_meta_id && linkAny.pixel_meta_token) {
+        await sendCAPIEvent({
+          pixelId: linkAny.pixel_meta_id,
+          accessToken: linkAny.pixel_meta_token,
+          eventName: 'Lead',
+          eventSourceUrl: request.url,
+          clientIp: ip || '0.0.0.0',
+          clientUserAgent: userAgent || 'Unknown'
+        })
+      }
+    } catch (e) {
+      console.error('[SLUG] Erro no tracking CRM:', e)
+    }
   })()
 
   // ─── Redirect ─────────────────────────────────────────────────────

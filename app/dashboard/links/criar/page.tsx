@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
@@ -19,6 +19,7 @@ export default function CriarLinkPage() {
     mensagem: '',
     categoria: '',
     pixel_meta_id: '',
+    pixel_meta_token: '',
     pixel_google_id: '',
     mensagem_contexto: false,
     captura_leads: false,
@@ -27,15 +28,17 @@ export default function CriarLinkPage() {
     custom_description: '',
     custom_button_text: '',
     custom_theme_color: '',
-    dominio_id: '',
+    cliente_id: '',
   })
-  const [isPro, setIsPro] = useState(false)
-  const [domains, setDomains] = useState<{ id: string, domain: string }[]>([])
+  const [clientes, setClientes] = useState<{ id: string, nome: string, slug_dominio: string }[]>([])
+  const [agencia, setAgencia] = useState<{ nome_fantasia: string, slug_dominio: string } | null>(null)
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [erroGeral, setErroGeral] = useState('')
   const [isReviewing, setIsReviewing] = useState(false)
   const [previewDarkMode, setPreviewDarkMode] = useState(true)
+
+  const searchParams = useSearchParams()
 
   useEffect(() => {
     carregarDados()
@@ -43,20 +46,26 @@ export default function CriarLinkPage() {
 
   async function carregarDados() {
     try {
-      const [usuarioRes, domainsRes] = await Promise.all([
-        fetch('/api/auth/me'),
-        fetch('/api/domains')
+      const [clientesResp, agenciaResp] = await Promise.all([
+        fetch('/api/clientes'),
+        fetch('/api/agencia')
       ])
       
-      const usuarioData = await usuarioRes.json()
-      if (usuarioData.usuario) {
-        setIsPro(usuarioData.usuario.isPro)
+      const clientesData = await clientesResp.json()
+      const agenciaData = await agenciaResp.json()
+
+      if (agenciaData.agencia) {
+        setAgencia(agenciaData.agencia)
       }
 
-      const domainsData = await domainsRes.json()
-      if (domainsData.domains) {
-        // filter verified domains
-        setDomains(domainsData.domains.filter((d: any) => d.verified))
+      if (clientesData.clientes) {
+        setClientes(clientesData.clientes)
+        
+        // Auto-selecionar o cliente se vier por parâmetro
+        const defaultCliente = searchParams.get('cliente_id')
+        if (defaultCliente && clientesData.clientes.find((c: any) => c.id === defaultCliente)) {
+          atualizar('cliente_id', defaultCliente)
+        }
       }
     } catch (error) {
       console.error('Erro ao carregar dados:', error)
@@ -71,16 +80,15 @@ export default function CriarLinkPage() {
   function gerarSlugAutomatico() {
     if (form.nome_link) {
       const slugNormal = normalizarSlug(form.nome_link)
-      if (!form.dominio_id) {
-        const prefix = Math.random().toString(36).substring(2, 5)
-        atualizar('slug', `${slugNormal}-${prefix}`)
-      } else {
-        atualizar('slug', slugNormal)
-      }
+      const prefix = Math.random().toString(36).substring(2, 5)
+      atualizar('slug', `${slugNormal}-${prefix}`)
     }
   }
 
-  const hostNameSelected = domains.find(d => d.id === form.dominio_id)?.domain || (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const clienteSelecionado = form.cliente_id ? clientes.find(c => c.id === form.cliente_id) : null
+  const hostNameSelected = clienteSelecionado 
+    ? clienteSelecionado.slug_dominio 
+    : (agencia?.slug_dominio || (process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, ''))
   const host = hostNameSelected
 
   const previewUrl = form.numero_whatsapp && form.mensagem
@@ -133,10 +141,10 @@ export default function CriarLinkPage() {
   }
 
   const mensagensExemplo = [
-    'Olá! Vim pelo Instagram e quero mais informações.',
-    'Oi, vim pelo anúncio e tenho interesse no produto.',
+    'Olá! Gostaria de mais informações sobre o produto.',
+    'Oi! Tenho interesse no serviço, podemos conversar?',
     'Olá! Gostaria de fazer um orçamento.',
-    'Vim pelo site e quero saber mais detalhes.',
+    'Quero saber mais detalhes, por favor.',
   ]
 
   return (
@@ -440,38 +448,26 @@ export default function CriarLinkPage() {
                 onBlur={gerarSlugAutomatico}
               />
 
-              {domains.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Domínio Base
-                  </label>
-                  <select
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-brand-500 focus:ring-brand-500 text-sm"
-                    value={form.dominio_id}
-                    onChange={(e) => {
-                      const newDomId = e.target.value
-                      atualizar('dominio_id', newDomId)
-                      if (newDomId) {
-                        const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
-                        atualizar('slug', slugSemPrefixo)
-                      } else {
-                        if (form.slug && !/-[a-z0-9]{3}$/.test(form.slug)) {
-                          const prefix = Math.random().toString(36).substring(2, 5)
-                          atualizar('slug', `${form.slug}-${prefix}`)
-                        }
-                      }
-                    }}
-                  >
-                    <option value="">Padrão ({(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')})</option>
-                    {domains.map((d) => (
-                      <option key={d.id} value={d.id}>{d.domain}</option>
-                    ))}
-                  </select>
-                  <p className="mt-1 text-xs text-gray-500">
-                    O domínio pelo qual este link será acessado.
-                  </p>
+              {/* Destino Contextual: Agência ou Cliente */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Destino do Link
+                </label>
+                <div className="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600 font-medium">
+                  {clienteSelecionado ? (
+                    <span>
+                      Criando para o cliente: <strong>{clienteSelecionado.nome}</strong>
+                    </span>
+                  ) : (
+                    <span>
+                      Criando para a agência: <strong>{agencia?.nome_fantasia || 'Geral'}</strong>
+                    </span>
+                  )}
                 </div>
-              )}
+                <p className="mt-1 text-xs text-gray-500">
+                  {clienteSelecionado ? 'Os leads capturados irão para o CRM deste cliente.' : 'Os leads capturados irão para o CRM geral da sua agência.'}
+                </p>
+              </div>
 
               <div>
                 <div className="flex items-end gap-2">
@@ -549,13 +545,13 @@ export default function CriarLinkPage() {
               <div>
                 <TextArea
                   id="mensagem"
-                  label="Mensagem automática"
-                  placeholder="Olá! Vim pelo Instagram e quero mais informações."
+                  label="Mensagem inicial do cliente"
+                  placeholder="Ex: Olá! Gostaria de mais informações sobre o serviço."
                   value={form.mensagem}
                   onChange={(e) => atualizar('mensagem', e.target.value)}
                   error={erros.mensagem}
                   rows={4}
-                  hint={`${form.mensagem.length}/500 caracteres`}
+                  hint="⚠️ O rastreamento (Instagram, Google, etc) é feito automaticamente. Use este MESMO link em todas as plataformas! Esta mensagem é apenas para quebrar o gelo."
                 />
 
                 {/* Mensagens de exemplo */}
@@ -597,7 +593,7 @@ export default function CriarLinkPage() {
                       </p>
                       <div className="mt-2 py-1.5 px-2.5 bg-brand-50 rounded-lg border border-brand-100 inline-block">
                          <p className="text-[10px] text-brand-700 italic">
-                            Ex: "... [Ref: Instagram | Score: 85 | São Paulo - SP]"
+                            Ex: "... [Ref: Instagram/Google/Site | Score: 85 | São Paulo - SP]"
                          </p>
                       </div>
                     </div>
@@ -748,6 +744,14 @@ export default function CriarLinkPage() {
                 value={form.pixel_meta_id}
                 onChange={(e) => atualizar('pixel_meta_id', e.target.value)}
                 hint="Apenas o ID numérico do Pixel, encontrado no Gerenciador de Eventos"
+              />
+              <Input
+                id="pixel-meta-token"
+                label="Token do Conversions API (CAPI) - Opcional mas Recomendado"
+                placeholder="Ex: EAAGm0PX4ZCpwBA..."
+                value={form.pixel_meta_token}
+                onChange={(e) => atualizar('pixel_meta_token', e.target.value)}
+                hint="Garante disparo server-side perfeito driblando AdBlockers (Gerado nas conf. do Pixel)"
               />
               <PixelHelper idValue={form.pixel_meta_id} type="meta" />
               

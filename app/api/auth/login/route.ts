@@ -65,6 +65,7 @@ export async function POST(request: NextRequest) {
       role: (usuario as any).role,
       telefone: (usuario as any).telefone,
       trial_expires_at: usuario.trial_expires_at,
+      agencia_id: usuario.agencia_id,
     })
 
     return NextResponse.json({

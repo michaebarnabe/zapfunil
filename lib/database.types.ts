@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -14,9 +14,147 @@ export type Database = {
   }
   public: {
     Tables: {
+      agencias: {
+        Row: {
+          ativo: boolean
+          cor_primaria: string | null
+          data_criacao: string
+          documento_responsavel: string | null
+          id: string
+          logo_url: string | null
+          nome_fantasia: string
+          plano_id: string | null
+          site_url: string | null
+          slug_dominio: string | null
+          stripe_customer_id: string | null
+          trial_expires_at: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          cor_primaria?: string | null
+          data_criacao?: string
+          documento_responsavel?: string | null
+          id?: string
+          logo_url?: string | null
+          nome_fantasia: string
+          plano_id?: string | null
+          site_url?: string | null
+          slug_dominio?: string | null
+          stripe_customer_id?: string | null
+          trial_expires_at?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          cor_primaria?: string | null
+          data_criacao?: string
+          documento_responsavel?: string | null
+          id?: string
+          logo_url?: string | null
+          nome_fantasia?: string
+          plano_id?: string | null
+          site_url?: string | null
+          slug_dominio?: string | null
+          stripe_customer_id?: string | null
+          trial_expires_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agencias_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "planos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      click_sessions: {
+        Row: {
+          click_token: string
+          created_at: string | null
+          id: string
+          link_id: string | null
+          metadata: Json | null
+          status: string | null
+          visitor_id: string | null
+        }
+        Insert: {
+          click_token: string
+          created_at?: string | null
+          id?: string
+          link_id?: string | null
+          metadata?: Json | null
+          status?: string | null
+          visitor_id?: string | null
+        }
+        Update: {
+          click_token?: string
+          created_at?: string | null
+          id?: string
+          link_id?: string | null
+          metadata?: Json | null
+          status?: string | null
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "click_sessions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "links"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "click_sessions_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "view_estatisticas_links"
+            referencedColumns: ["link_id"]
+          },
+          {
+            foreignKeyName: "click_sessions_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "visitor_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          agencia_id: string
+          data_criacao: string
+          id: string
+          nome: string
+          status: string | null
+        }
+        Insert: {
+          agencia_id: string
+          data_criacao?: string
+          id?: string
+          nome: string
+          status?: string | null
+        }
+        Update: {
+          agencia_id?: string
+          data_criacao?: string
+          id?: string
+          nome?: string
+          status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cliques: {
         Row: {
           cidade: string | null
+          cliente_id: string | null
           cliques_ip_count: number | null
           data_clique: string
           device_type: string | null
@@ -37,6 +175,7 @@ export type Database = {
         }
         Insert: {
           cidade?: string | null
+          cliente_id?: string | null
           cliques_ip_count?: number | null
           data_clique?: string
           device_type?: string | null
@@ -57,6 +196,7 @@ export type Database = {
         }
         Update: {
           cidade?: string | null
+          cliente_id?: string | null
           cliques_ip_count?: number | null
           data_clique?: string
           device_type?: string | null
@@ -77,6 +217,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "cliques_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "cliques_link_id_fkey"
             columns: ["link_id"]
             isOneToOne: false
@@ -94,36 +241,59 @@ export type Database = {
       }
       domains: {
         Row: {
+          agencia_id: string | null
+          cf_custom_hostname_id: string | null
+          cliente_id: string | null
           created_at: string
           domain: string
           id: string
+          ownership_verification: string | null
+          tipo: string | null
           user_id: string
           verification_token: string
           verified: boolean
-          cf_custom_hostname_id?: string | null
-          ownership_verification?: string | null
         }
         Insert: {
+          agencia_id?: string | null
+          cf_custom_hostname_id?: string | null
+          cliente_id?: string | null
           created_at?: string
           domain: string
           id?: string
+          ownership_verification?: string | null
+          tipo?: string | null
           user_id: string
           verification_token: string
           verified?: boolean
-          cf_custom_hostname_id?: string | null
-          ownership_verification?: string | null
         }
         Update: {
+          agencia_id?: string | null
+          cf_custom_hostname_id?: string | null
+          cliente_id?: string | null
           created_at?: string
           domain?: string
           id?: string
+          ownership_verification?: string | null
+          tipo?: string | null
           user_id?: string
           verification_token?: string
           verified?: boolean
-          cf_custom_hostname_id?: string | null
-          ownership_verification?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "domains_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "domains_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "domains_user_id_fkey"
             columns: ["user_id"]
@@ -156,10 +326,19 @@ export type Database = {
       }
       links: {
         Row: {
+          agencia_id: string | null
           ativo: boolean
+          captura_leads: boolean | null
           categoria: string | null
+          cliente_id: string | null
+          custom_button_text: string | null
+          custom_description: string | null
+          custom_logo_url: string | null
+          custom_theme_color: string | null
+          custom_title: string | null
           data_criacao: string
           domain_id: string | null
+          dominio_id: string | null
           dominio_sistema_id: string | null
           id: string
           mensagem: string
@@ -170,14 +349,22 @@ export type Database = {
           pixel_meta_id: string | null
           report_token: string | null
           slug: string
-          usuario_id: string
-          captura_leads: boolean
+          usuario_id: string | null
         }
         Insert: {
+          agencia_id?: string | null
           ativo?: boolean
+          captura_leads?: boolean | null
           categoria?: string | null
+          cliente_id?: string | null
+          custom_button_text?: string | null
+          custom_description?: string | null
+          custom_logo_url?: string | null
+          custom_theme_color?: string | null
+          custom_title?: string | null
           data_criacao?: string
           domain_id?: string | null
+          dominio_id?: string | null
           dominio_sistema_id?: string | null
           id?: string
           mensagem: string
@@ -188,14 +375,22 @@ export type Database = {
           pixel_meta_id?: string | null
           report_token?: string | null
           slug: string
-          usuario_id: string
-          captura_leads?: boolean
+          usuario_id?: string | null
         }
         Update: {
+          agencia_id?: string | null
           ativo?: boolean
+          captura_leads?: boolean | null
           categoria?: string | null
+          cliente_id?: string | null
+          custom_button_text?: string | null
+          custom_description?: string | null
+          custom_logo_url?: string | null
+          custom_theme_color?: string | null
+          custom_title?: string | null
           data_criacao?: string
           domain_id?: string | null
+          dominio_id?: string | null
           dominio_sistema_id?: string | null
           id?: string
           mensagem?: string
@@ -206,13 +401,33 @@ export type Database = {
           pixel_meta_id?: string | null
           report_token?: string | null
           slug?: string
-          usuario_id?: string
-          captura_leads?: boolean
+          usuario_id?: string | null
         }
         Relationships: [
           {
+            foreignKeyName: "links_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "links_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "links_domain_id_fkey"
             columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "domains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "links_dominio_id_fkey"
+            columns: ["dominio_id"]
             isOneToOne: false
             referencedRelation: "domains"
             referencedColumns: ["id"]
@@ -233,16 +448,81 @@ export type Database = {
           },
         ]
       }
+      planos: {
+        Row: {
+          ativo: boolean
+          data_criacao: string
+          id: string
+          limite_clientes: number
+          nome: string
+        }
+        Insert: {
+          ativo?: boolean
+          data_criacao?: string
+          id?: string
+          limite_clientes?: number
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          data_criacao?: string
+          id?: string
+          limite_clientes?: number
+          nome?: string
+        }
+        Relationships: []
+      }
+      relatorios: {
+        Row: {
+          analise_ia: string | null
+          cliente_id: string
+          data_criacao: string
+          id: string
+          is_active: boolean
+          last_updated_at: string
+          senha_hash: string | null
+        }
+        Insert: {
+          analise_ia?: string | null
+          cliente_id: string
+          data_criacao?: string
+          id?: string
+          is_active?: boolean
+          last_updated_at?: string
+          senha_hash?: string | null
+        }
+        Update: {
+          analise_ia?: string | null
+          cliente_id?: string
+          data_criacao?: string
+          id?: string
+          is_active?: boolean
+          last_updated_at?: string
+          senha_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relatorios_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       usuarios: {
         Row: {
+          agencia_id: string | null
           assinatura_data: string | null
           cancela_ao_final: boolean | null
           data_criacao: string
+          dominios_extras_comprados: number | null
           email: string
           id: string
           nome: string
           plano: string
           plano_expiracao: string | null
+          primeiro_login: string | null
           pro_expires_at: string | null
           reset_token: string | null
           reset_token_expires_at: string | null
@@ -251,17 +531,19 @@ export type Database = {
           stripe_customer_id: string | null
           telefone: string | null
           trial_expires_at: string | null
-          primeiro_login: string | null
         }
         Insert: {
+          agencia_id?: string | null
           assinatura_data?: string | null
           cancela_ao_final?: boolean | null
           data_criacao?: string
+          dominios_extras_comprados?: number | null
           email: string
           id?: string
           nome: string
           plano?: string
           plano_expiracao?: string | null
+          primeiro_login?: string | null
           pro_expires_at?: string | null
           reset_token?: string | null
           reset_token_expires_at?: string | null
@@ -270,17 +552,19 @@ export type Database = {
           stripe_customer_id?: string | null
           telefone?: string | null
           trial_expires_at?: string | null
-          primeiro_login?: string | null
         }
         Update: {
+          agencia_id?: string | null
           assinatura_data?: string | null
           cancela_ao_final?: boolean | null
           data_criacao?: string
+          dominios_extras_comprados?: number | null
           email?: string
           id?: string
           nome?: string
           plano?: string
           plano_expiracao?: string | null
+          primeiro_login?: string | null
           pro_expires_at?: string | null
           reset_token?: string | null
           reset_token_expires_at?: string | null
@@ -289,7 +573,115 @@ export type Database = {
           stripe_customer_id?: string | null
           telefone?: string | null
           trial_expires_at?: string | null
-          primeiro_login?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuarios_agencia_id_fkey"
+            columns: ["agencia_id"]
+            isOneToOne: false
+            referencedRelation: "agencias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visitor_events: {
+        Row: {
+          event: string
+          id: string
+          metadata: Json | null
+          session_id: string | null
+          slug: string | null
+          timestamp: string | null
+        }
+        Insert: {
+          event: string
+          id?: string
+          metadata?: Json | null
+          session_id?: string | null
+          slug?: string | null
+          timestamp?: string | null
+        }
+        Update: {
+          event?: string
+          id?: string
+          metadata?: Json | null
+          session_id?: string | null
+          slug?: string | null
+          timestamp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitor_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "visitor_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      visitor_sessions: {
+        Row: {
+          behavior_score: number | null
+          browser: string | null
+          campaign: string | null
+          city: string | null
+          classification: string | null
+          created_at: string | null
+          device: string | null
+          email: string | null
+          fingerprint: string | null
+          first_seen_at: string | null
+          id: string
+          last_seen_at: string | null
+          nome: string | null
+          source: string | null
+          state: string | null
+          telefone: string | null
+          visits: number | null
+          whatsapp_bound: boolean | null
+          whatsapp_opened: boolean | null
+        }
+        Insert: {
+          behavior_score?: number | null
+          browser?: string | null
+          campaign?: string | null
+          city?: string | null
+          classification?: string | null
+          created_at?: string | null
+          device?: string | null
+          email?: string | null
+          fingerprint?: string | null
+          first_seen_at?: string | null
+          id?: string
+          last_seen_at?: string | null
+          nome?: string | null
+          source?: string | null
+          state?: string | null
+          telefone?: string | null
+          visits?: number | null
+          whatsapp_bound?: boolean | null
+          whatsapp_opened?: boolean | null
+        }
+        Update: {
+          behavior_score?: number | null
+          browser?: string | null
+          campaign?: string | null
+          city?: string | null
+          classification?: string | null
+          created_at?: string | null
+          device?: string | null
+          email?: string | null
+          fingerprint?: string | null
+          first_seen_at?: string | null
+          id?: string
+          last_seen_at?: string | null
+          nome?: string | null
+          source?: string | null
+          state?: string | null
+          telefone?: string | null
+          visits?: number | null
+          whatsapp_bound?: boolean | null
+          whatsapp_opened?: boolean | null
         }
         Relationships: []
       }
@@ -326,7 +718,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      get_auth_agencia_id: { Args: never; Returns: string }
     }
     Enums: {
       [_ in never]: never
@@ -459,3 +851,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

@@ -129,11 +129,14 @@ export function identificarOrigem(referrer: string | null): string {
 
 /**
  * Gera a URL pública de um link da plataforma INTEL LEAD
+ * Resolve a prioridade: Domínio do Cliente > Domínio da Agência > Domínio do Sistema
  */
-export function gerarUrlIntelLead(slug: string, dominio?: string): string {
-  if (dominio) {
+export function gerarUrlIntelLead(slug: string, cliente_dominio?: string | null, agencia_dominio?: string | null): string {
+  let dominioFinal = cliente_dominio || agencia_dominio || null
+
+  if (dominioFinal) {
     // Garante que o domínio não tenha protocolo para evitar duplicidade
-    const domLimpo = dominio.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    const domLimpo = dominioFinal.replace(/^https?:\/\//, '').replace(/\/$/, '')
     return `https://${domLimpo}/${slug}`
   }
 

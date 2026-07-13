@@ -8,6 +8,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        primary: 'var(--primary-color, #25D366)',
         brand: {
           50:  '#f0fdf4',
           100: '#dcfce7',

@@ -36,17 +36,13 @@ export async function GET(request: Request) {
       }
     }
 
-    // 2. Testa a busca pelo link (com ou sem dominio_id)
+    // 2. Testa a busca pelo link
     if (slug) {
       let query = supabase
         .from('links')
         .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
         .ilike('slug', slug)
         .eq('ativo', true) as any
-        
-      if (dominioId) {
-        query = query.eq('domain_id', dominioId)
-      }
 
       const { data, error } = await query.single() as any
       
@@ -55,7 +51,7 @@ export async function GET(request: Request) {
         // Busca TODOS os links com esse slug para diagnóstico
         const { data: todosLinks } = await supabase
           .from('links')
-          .select('id, slug, ativo, domain_id')
+          .select('id, slug, ativo')
           .ilike('slug', slug) as any
         errors.push({ 
           step: 'Diagnóstico: todos os links com este slug', 
@@ -70,13 +66,8 @@ export async function GET(request: Request) {
     // 3. Lista todos os slugs do banco para diagnóstico
     const { data: todosOsLinks } = await supabase
       .from('links')
-      .select('id, slug, ativo, domain_id')
+      .select('id, slug, ativo')
       .limit(50) as any
-    const { error: checkColumnError } = await supabase.from('links').select('domain_id').limit(1)
-    if (checkColumnError) {
-       errors.push({ step: 'Checagem de Schema', error: 'A coluna domain_id NÃO EXISTE na tabela links. Você rodou a migração SQL?' })
-       dbStatus = 'MIGRATE_REQUIRED'
-    }
 
     return NextResponse.json({
       status: errors.length > 0 ? 'ERROR' : 'SUCCESS',

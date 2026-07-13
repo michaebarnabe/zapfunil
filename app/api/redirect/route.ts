@@ -27,51 +27,14 @@ export async function GET(request: NextRequest) {
 
     const supabase = createServerSupabaseClient()
 
-    const host = searchParams.get('host') || ''
     
-    // Resolve domínio
-    let dominioId: string | null = null
-    const isMainDomain = host.includes('localhost') || host.includes('intellead.com.br') || host.includes('vercel.app')
-    
-    if (!isMainDomain && host) {
-      const { data: domainData } = await supabase
-        .from('domains')
-        .select('id')
-        .eq('domain', host.toLowerCase())
-        .single()
-        
-      if (domainData) {
-        dominioId = domainData.id
-      } else {
-        // Se acessou por um domínio desconhecido, falha
-        return NextResponse.redirect(new URL('/?link=dominio-invalido', process.env.NEXT_PUBLIC_APP_URL || request.url))
-      }
-    }
-
-    // Busca o link pelo slug e domínio (insensível a maiúsculas/minúsculas)
-    let query = supabase
+    // Busca o link pelo slug (insensível a maiúsculas/minúsculas)
+    const { data: link, error: linkError } = await supabase
       .from('links')
       .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
       .ilike('slug', slug)
-      .eq('ativo', true) as any
-      
-    if (dominioId) {
-      query = query.or(`domain_id.eq.${dominioId},domain_id.is.null`)
-    } else {
-      query = query.is('domain_id', null)
-    }
-
-    const { data: links, error: linkError } = await query
-
-    // Pega o primeiro (prioriza o que tem domain_id se houver múltiplos)
-    let link: any = null
-    if (links && links.length > 0) {
-      link = links.sort((a: any, b: any) => {
-        if (a.domain_id && !b.domain_id) return -1
-        if (!a.domain_id && b.domain_id) return 1
-        return 0
-      })[0]
-    }
+      .eq('ativo', true)
+      .single() as any
 
     if (linkError || !link || !link.usuarios) {
       console.error('[REDIRECT] Erro ao buscar link:', linkError)

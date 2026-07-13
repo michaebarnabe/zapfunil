@@ -18,8 +18,15 @@ export async function GET(request: NextRequest) {
   const supabase = createServerSupabaseClient()
 
   // Busca os eventos do visitante
-  // Segurança: Só permitimos ver se o visitante interagiu com pelo menos um link do usuário logado
-  const { data: userLinks } = await supabase.from('links').select('slug').eq('usuario_id', sessao.userId)
+  // Segurança: Só permitimos ver se o visitante interagiu com pelo menos um link da agência logada
+  let linkQuery = supabase.from('links').select('slug')
+  if (sessao.agencia_id) {
+    linkQuery = linkQuery.eq('agencia_id', sessao.agencia_id)
+  } else {
+    linkQuery = linkQuery.eq('usuario_id', sessao.userId)
+  }
+
+  const { data: userLinks } = await linkQuery
   const slugs = userLinks?.map(l => l.slug.toLowerCase()) || []
 
   const { data: hasInteraction } = (await supabase

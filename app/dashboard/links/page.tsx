@@ -13,25 +13,41 @@ export const metadata: Metadata = {
   title: 'Meus Links',
 }
 
-export default async function LinksPage() {
+export default async function LinksPage({ searchParams }: { searchParams: Promise<{ cliente_id?: string }> }) {
   const sessao = await obterSessao()
+  const resolvedParams = await searchParams
+  const selectedClienteId = resolvedParams.cliente_id
   const supabase = createServerSupabaseClient()
 
-  const { data: links } = await supabase
+  let query = supabase
     .from('links')
     .select(`
       *,
       cliques(count)
     `)
-    .eq('usuario_id', sessao!.userId)
+    .eq('agencia_id', sessao!.agencia_id)
     .order('data_criacao', { ascending: false })
 
-  const { data: userDomains } = await supabase
-    .from('domains')
-    .select('id, domain')
-    .eq('user_id', sessao!.userId)
+  if (selectedClienteId) {
+    query = query.eq('cliente_id', selectedClienteId)
+  } else {
+    query = query.is('cliente_id', null)
+  }
 
-  const domainMap = new Map(userDomains?.map(d => [d.id, d.domain]) || [])
+  const { data: links } = await query
+
+  const { data: clientes } = await supabase
+    .from('clientes')
+    .select('id, slug_dominio')
+    .eq('agencia_id', sessao!.agencia_id)
+
+  const clienteMap = new Map(clientes?.map(c => [c.id, c.slug_dominio]) || [])
+
+  const { data: agencia } = await supabase
+    .from('agencias')
+    .select('slug_dominio')
+    .eq('id', sessao!.agencia_id)
+    .single()
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -41,7 +57,7 @@ export default async function LinksPage() {
           <h1 className="text-2xl font-bold text-gray-900">Meus Links</h1>
           <p className="text-gray-500 mt-1">{links?.length || 0} link{(links?.length || 0) !== 1 ? 's' : ''} criado{(links?.length || 0) !== 1 ? 's' : ''}</p>
         </div>
-        <Link href="/dashboard/links/criar">
+        <Link href={selectedClienteId ? `/dashboard/links/criar?cliente_id=${selectedClienteId}` : "/dashboard/links/criar"}>
           <Button id="btn-novo-link">
             <Plus className="h-4 w-4" />
             Novo link
@@ -60,7 +76,7 @@ export default async function LinksPage() {
             <p className="text-sm text-gray-500 mb-6 max-w-xs mx-auto">
               Crie seu primeiro link de WhatsApp com mensagem automática
             </p>
-            <Link href="/dashboard/links/criar">
+            <Link href={selectedClienteId ? `/dashboard/links/criar?cliente_id=${selectedClienteId}` : "/dashboard/links/criar"}>
               <Button>
                 <Plus className="h-4 w-4" />
                 Criar primeiro link
@@ -83,8 +99,9 @@ export default async function LinksPage() {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {links.map((link) => {
-                  const dominio = link.domain_id ? domainMap.get(link.domain_id) : undefined
-                  const zapUrl = gerarUrlIntelLead(link.slug, dominio)
+                  const clienteDominio = link.cliente_id ? clienteMap.get(link.cliente_id) : undefined
+                  const agenciaDominio = agencia?.slug_dominio
+                  const zapUrl = gerarUrlIntelLead(link.slug, clienteDominio, agenciaDominio)
                   const totalCliques = (link as any).cliques?.[0]?.count || 0
 
                   return (

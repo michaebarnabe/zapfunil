@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { nome, email, senha } = resultado.data
+    const { nome, email, senha, nomeAgencia, siteUrl, documentoResponsavel } = resultado.data
     const supabase = createServerSupabaseClient()
 
     // Verifica se email já existe
@@ -73,7 +73,39 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Cria sessão automaticamente com trial
+    // Cria agência
+    let urlSlug = nomeAgencia.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Math.floor(Math.random() * 1000)
+    if (siteUrl) {
+      try {
+        const hostname = new URL(siteUrl).hostname
+        urlSlug = hostname.replace(/^www\./, '')
+      } catch {}
+    }
+
+    const { data: novaAgencia, error: errAgencia } = await supabase
+      .from('agencias')
+      .insert({
+        nome_fantasia: nomeAgencia.trim(),
+        slug_dominio: urlSlug,
+        site_url: siteUrl || null,
+        documento_responsavel: documentoResponsavel,
+        plano_id: null // Pode ser associado depois ou via trigger
+      })
+      .select()
+      .single()
+
+    if (errAgencia || !novaAgencia) {
+      console.error('[POST /api/auth/cadastro] Erro ao criar agência:', errAgencia)
+      // Idealmente, deve-se reverter a criação do usuário se falhar (rollback), mas para o MVP vamos prosseguir
+    } else {
+      // Atualiza usuário com agencia_id
+      await supabase
+        .from('usuarios')
+        .update({ agencia_id: novaAgencia.id })
+        .eq('id', novoUsuario.id)
+    }
+
+    // Cria sessão automaticamente com trial e agencia_id
     await criarSessao({
       userId: novoUsuario.id,
       email: novoUsuario.email,
@@ -82,6 +114,7 @@ export async function POST(request: NextRequest) {
       role: (novoUsuario as any).role || 'user',
       telefone: (novoUsuario as any).telefone || null,
       trial_expires_at: novoUsuario.trial_expires_at,
+      agencia_id: novaAgencia?.id || null,
     })
 
     // --- NOTIFICAÇÕES (Fire-and-forget) ---

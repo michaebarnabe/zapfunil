@@ -53,8 +53,16 @@ export function middleware(request: NextRequest) {
   // Proteção de Rotas e Persistência de Visitor ID
   // ────────────────────────────────────────────────────────────────
   
-  // Criamos a resposta padrão primeiro para poder injetar cookies se necessário
-  let response = NextResponse.next()
+  // Injetar o Hostname nos headers da requisição para ser lido no Server Component
+  const host = request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.set('x-intellead-host', host)
+
+  let response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  })
 
   const rotaProtegida = ROTAS_PROTEGIDAS.some((r) => pathname.startsWith(r))
   if (rotaProtegida) {
@@ -78,8 +86,9 @@ export function middleware(request: NextRequest) {
       const temAcesso = isPro || isTrialValido
       const isPaginaPlano = pathname === '/dashboard/plano' || pathname === '/dashboard/plano/checkout'
 
-      if (!temAcesso && !isPaginaPlano && !pathname.startsWith('/gestao') && pathname !== '/dashboard') {
-        return NextResponse.redirect(new URL('/dashboard', request.url))
+      // Se o trial expirou e não tem plano ativo, força para a página de pagamento
+      if (!temAcesso && !isPaginaPlano && !pathname.startsWith('/gestao')) {
+        return NextResponse.redirect(new URL('/dashboard/plano', request.url))
       }
     } catch (e) {
       console.error('[Middleware] Erro ao validar sessão:', e)

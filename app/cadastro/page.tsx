@@ -15,6 +15,9 @@ export default function CadastroPage() {
     email: '',
     senha: '',
     confirmarSenha: '',
+    nomeAgencia: '',
+    siteUrl: '',
+    documentoResponsavel: '',
   })
   const [erros, setErros] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -124,7 +127,46 @@ export default function CadastroPage() {
               required
             />
 
-            <div className="relative">
+            <div className="pt-4 mt-4 border-t border-gray-100">
+              <h3 className="text-sm font-bold text-gray-900 mb-4">Dados da Agência</h3>
+              <div className="space-y-4">
+                <Input
+                  id="nomeAgencia"
+                  type="text"
+                  label="Nome da Agência"
+                  placeholder="Sua Agência"
+                  value={form.nomeAgencia}
+                  onChange={(e) => atualizar('nomeAgencia', e.target.value)}
+                  error={erros.nomeAgencia}
+                  required
+                />
+                
+                <Input
+                  id="documentoResponsavel"
+                  type="text"
+                  label="CNPJ ou CPF"
+                  placeholder="00.000.000/0000-00"
+                  value={form.documentoResponsavel}
+                  onChange={(e) => atualizar('documentoResponsavel', e.target.value)}
+                  error={erros.documentoResponsavel}
+                  required
+                />
+                
+                <Input
+                  id="siteUrl"
+                  type="url"
+                  label="Site da Agência"
+                  placeholder="https://sua-agencia.com.br"
+                  value={form.siteUrl}
+                  onChange={(e) => atualizar('siteUrl', e.target.value)}
+                  error={erros.siteUrl}
+                />
+              </div>
+            </div>
+
+            <div className="pt-4 mt-4 border-t border-gray-100">
+              <h3 className="text-sm font-bold text-gray-900 mb-4">Segurança</h3>
+              <div className="relative">
               <Input
                 id="senha-cadastro"
                 type={mostrarSenha ? 'text' : 'password'}
@@ -157,6 +199,7 @@ export default function CadastroPage() {
               autoComplete="new-password"
               required
             />
+            </div>
 
             <Button
               type="submit"

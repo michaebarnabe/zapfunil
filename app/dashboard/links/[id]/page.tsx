@@ -44,19 +44,24 @@ export default async function LinkDetailPage({ params }: PageProps) {
 
   if (!link) notFound()
 
-  // Busca o domínio personalizado se existir
-  let linkHost = (process.env.NEXT_PUBLIC_APP_URL || 'https://intellead.com.br').replace(/\/$/, '')
-  let dominio = null
-  if (link.domain_id) {
-    const { data: d } = await supabase
-      .from('domains')
-      .select('*')
-      .eq('id', link.domain_id)
-      .single() as any
-    if (d?.domain) {
-      linkHost = `https://${d.domain}`
-    }
+  // Busca domínio do cliente se o link for de um cliente
+  let clienteDominio = undefined
+  if (link.cliente_id) {
+    const { data: c } = await supabase
+      .from('clientes')
+      .select('slug_dominio')
+      .eq('id', link.cliente_id)
+      .single()
+    if (c) clienteDominio = c.slug_dominio
   }
+
+  // Busca domínio da agência
+  const { data: a } = await supabase
+    .from('agencias')
+    .select('slug_dominio')
+    .eq('id', link.agencia_id)
+    .single()
+  const agenciaDominio = a?.slug_dominio
 
   // Busca cliques recentes (apenas os últimos 20 para exibição)
   const { data: cliques } = await supabase
@@ -80,7 +85,7 @@ export default async function LinkDetailPage({ params }: PageProps) {
   const { data: todosIps } = await supabase.from('cliques').select('ip').eq('link_id', id)
   const visitantesUnicos = new Set(todosIps?.map(i => i.ip)).size
 
-  const zapUrl = `${linkHost}/${link.slug}`
+  const zapUrl = gerarUrlIntelLead(link.slug, clienteDominio, agenciaDominio)
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, link.mensagem)
   const qrValue = `${zapUrl}?src=qr`
 

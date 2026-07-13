@@ -15,7 +15,9 @@ import {
   ShieldCheck,
   AlertTriangle,
   ArrowRight,
-  Settings
+  Settings,
+  Building2,
+  Plus
 } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -35,10 +37,13 @@ interface Cliente {
 
 export default function GestaoPage() {
   const [loading, setLoading] = useState(true)
-  const [abaAtiva, setAbaAtiva] = useState<'clientes' | 'config' | null>(null)
+  const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'agencias' | 'config' | null>(null)
   const [clientes, setClientes] = useState<Cliente[]>([])
+  const [agencias, setAgencias] = useState<any[]>([])
+  const [loadingAgencias, setLoadingAgencias] = useState(false)
   const [metricas, setMetricas] = useState({ total: 0, trials: 0, pros: 0, expirando: 0, dominios: 0 })
   const [busca, setBusca] = useState('')
+  const [buscaAgencia, setBuscaAgencia] = useState('')
   const [whitelist, setWhitelist] = useState<any[]>([])
   const [novoEmail, setNovoEmail] = useState('')
   const [origemEmail, setOrigemEmail] = useState('')
@@ -48,8 +53,15 @@ export default function GestaoPage() {
   const [nomeInfluencer, setNomeInfluencer] = useState('')
   const [loadingInfluencer, setLoadingInfluencer] = useState(false)
 
+  const [modalAgenciaAberto, setModalAgenciaAberto] = useState(false)
+  const [formAgencia, setFormAgencia] = useState({
+    nome_fantasia: '', slug_dominio: '', site_url: '', documento_responsavel: '', cor_primaria: '#25D366',
+    dono: { nome: '', email: '', senha: '' }
+  })
+  const [salvandoAgencia, setSalvandoAgencia] = useState(false)
+
   useEffect(() => {
-    setAbaAtiva('clientes')
+    setAbaAtiva('usuarios')
   }, [])
 
   const carregarDados = async () => {
@@ -75,8 +87,25 @@ export default function GestaoPage() {
   useEffect(() => {
     if (abaAtiva === 'config') {
       carregarWhitelist()
+    } else if (abaAtiva === 'agencias') {
+      carregarAgencias()
     }
   }, [abaAtiva])
+
+  const carregarAgencias = async () => {
+    try {
+      setLoadingAgencias(true)
+      const res = await fetch('/api/gestao/agencias')
+      const data = await res.json()
+      if (data.agencias) {
+        setAgencias(data.agencias)
+      }
+    } catch (err) {
+      console.error('Erro ao carregar agências')
+    } finally {
+      setLoadingAgencias(false)
+    }
+  }
 
   const carregarWhitelist = async () => {
     try {
@@ -210,6 +239,34 @@ export default function GestaoPage() {
       }
     } catch (err) {
       toast.error('Erro ao excluir conta')
+    }
+  }
+
+  const handleSalvarNovaAgencia = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSalvandoAgencia(true)
+    try {
+      const res = await fetch('/api/gestao/agencias', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formAgencia)
+      })
+      if (res.ok) {
+        toast.success('Agência criada com sucesso')
+        setModalAgenciaAberto(false)
+        setFormAgencia({
+          nome_fantasia: '', slug_dominio: '', site_url: '', documento_responsavel: '', cor_primaria: '#25D366',
+          dono: { nome: '', email: '', senha: '' }
+        })
+        carregarAgencias()
+      } else {
+        const data = await res.json()
+        toast.error(data.mensagem || 'Erro ao criar agência')
+      }
+    } catch (err) {
+      toast.error('Erro de conexão')
+    } finally {
+      setSalvandoAgencia(false)
     }
   }
 
@@ -352,23 +409,29 @@ export default function GestaoPage() {
       </div>
 
       {/* Switch de Abas */}
-      <div className="flex gap-1 p-1 bg-gray-100 rounded-2xl w-fit">
+      <div className="flex gap-1 p-1 bg-gray-100 rounded-2xl w-fit overflow-x-auto max-w-full">
         <button 
-          onClick={() => setAbaAtiva('clientes')}
-          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${(abaAtiva || 'clientes') === 'clientes' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+          onClick={() => setAbaAtiva('usuarios')}
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${(abaAtiva || 'usuarios') === 'usuarios' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
         >
-          Clientes
+          Usuários
+        </button>
+        <button 
+          onClick={() => setAbaAtiva('agencias')}
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${abaAtiva === 'agencias' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+        >
+          Agências
         </button>
         <button 
           onClick={() => setAbaAtiva('config')}
-          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${abaAtiva === 'config' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+          className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all whitespace-nowrap ${abaAtiva === 'config' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
         >
           Configurações
         </button>
       </div>
 
       {/* Só mostra conteúdo quando abaAtiva for definida */}
-      {abaAtiva === 'clientes' && ( <>
+      {abaAtiva === 'usuarios' && ( <>
       {/* Cards de Métricas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-none shadow-sm">
@@ -413,11 +476,11 @@ export default function GestaoPage() {
         </Card>
       </div>
 
-      {/* Tabela de Clientes */}
+      {/* Tabela de Usuários */}
       <Card className="border-none shadow-sm">
         <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100">
           <div>
-            <CardTitle className="text-lg">Clientes Detalhados</CardTitle>
+            <CardTitle className="text-lg">Usuários Detalhados</CardTitle>
             <CardDescription>Gerencie datas de contratação e expiração por usuário.</CardDescription>
           </div>
           <div className="relative w-full md:w-72">
@@ -530,6 +593,191 @@ export default function GestaoPage() {
         </Link>
       </div>
       </>
+      )}
+
+      {/* Aba Agências */}
+      {abaAtiva === 'agencias' && (
+        <div className="space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100">
+              <div>
+                <CardTitle className="text-lg">Agências Cadastradas</CardTitle>
+                <CardDescription>Visualize e gerencie os parceiros SaaS (White Label).</CardDescription>
+              </div>
+              <div className="flex gap-3 w-full md:w-auto">
+                <div className="relative flex-1 md:w-64">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Input 
+                    value={buscaAgencia}
+                    onChange={e => setBuscaAgencia(e.target.value)}
+                    placeholder="Buscar agência..." 
+                    className="pl-10"
+                  />
+                </div>
+                <Button onClick={() => setModalAgenciaAberto(true)} className="gap-2 shrink-0">
+                  <Plus className="h-4 w-4" /> Nova Agência
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-gray-50/50 text-gray-400 text-[10px] uppercase font-bold tracking-wider">
+                    <tr>
+                      <th className="px-6 py-4">Nome Fantasia</th>
+                      <th className="px-6 py-4">Domínio (Acesso)</th>
+                      <th className="px-6 py-4">CNPJ / Site</th>
+                      <th className="px-6 py-4">Qtd. Clientes</th>
+                      <th className="px-6 py-4">Criação</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {loadingAgencias ? (
+                      Array.from({ length: 3 }).map((_, i) => (
+                         <tr key={i} className="animate-pulse">
+                          <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-32"></div></td>
+                          <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-24"></div></td>
+                          <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-24"></div></td>
+                          <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-10"></div></td>
+                          <td className="px-6 py-4"><div className="h-4 bg-gray-100 rounded w-20"></div></td>
+                        </tr>
+                      ))
+                    ) : agencias.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-6 py-12 text-center text-gray-500">
+                          Nenhuma agência encontrada.
+                        </td>
+                      </tr>
+                    ) : (
+                      agencias.filter(a => a.nome_fantasia?.toLowerCase().includes(buscaAgencia.toLowerCase())).map((ag) => (
+                        <tr key={ag.id} className="hover:bg-gray-50/50 transition-colors">
+                          <td className="px-6 py-4">
+                            <div className="font-semibold text-gray-900 flex items-center gap-2">
+                              <Building2 className="h-4 w-4 text-brand-500" />
+                              {ag.nome_fantasia}
+                            </div>
+                            {ag.usuarios?.[0] && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                Dono: {ag.usuarios[0].email}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="inline-flex px-2 py-1 bg-gray-100 text-gray-600 rounded-md text-xs font-mono">
+                              {ag.slug_dominio || '-'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-xs">
+                            <div className="text-gray-900">{ag.documento_responsavel || '-'}</div>
+                            {ag.site_url && (
+                              <a href={ag.site_url} target="_blank" className="text-brand-600 hover:underline">
+                                {new URL(ag.site_url).hostname}
+                              </a>
+                            )}
+                          </td>
+                          <td className="px-6 py-4 text-sm font-bold text-gray-700">
+                            {ag.clientes?.[0]?.count || 0}
+                          </td>
+                          <td className="px-6 py-4 text-sm text-gray-500">
+                            {formatarDataExibicao(ag.data_criacao)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Modal Criar Agência */}
+      {modalAgenciaAberto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm overflow-y-auto">
+          <Card className="w-full max-w-2xl border-none shadow-2xl my-8">
+            <CardHeader className="border-b border-gray-100">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-xl">Nova Agência</CardTitle>
+                  <CardDescription>Cadastre uma agência manualmente e seu administrador.</CardDescription>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setModalAgenciaAberto(false)}>×</Button>
+              </div>
+            </CardHeader>
+            <form onSubmit={handleSalvarNovaAgencia}>
+              <CardContent className="pt-6 space-y-6">
+                
+                {/* Dados da Agência */}
+                <div>
+                  <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <Building2 className="h-4 w-4 text-brand-500" /> 1. Dados da Agência
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input 
+                      label="Nome Fantasia *" 
+                      required
+                      value={formAgencia.nome_fantasia}
+                      onChange={e => setFormAgencia({...formAgencia, nome_fantasia: e.target.value})}
+                    />
+                    <Input 
+                      label="CNPJ/CPF" 
+                      value={formAgencia.documento_responsavel}
+                      onChange={e => setFormAgencia({...formAgencia, documento_responsavel: e.target.value})}
+                    />
+                    <Input 
+                      label="Domínio Personalizado (ex: intel.suaagencia.com)" 
+                      value={formAgencia.slug_dominio}
+                      onChange={e => setFormAgencia({...formAgencia, slug_dominio: e.target.value})}
+                    />
+                    <Input 
+                      label="Site URL" 
+                      type="url"
+                      value={formAgencia.site_url}
+                      onChange={e => setFormAgencia({...formAgencia, site_url: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-100 pt-6">
+                  <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+                    <Users className="h-4 w-4 text-indigo-500" /> 2. Conta do Dono da Agência (Opcional)
+                  </h3>
+                  <p className="text-xs text-gray-500 mb-4">
+                    Se preenchido, criaremos um usuário Administrador PRO automaticamente atrelado a esta agência.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Input 
+                      label="Nome do Dono" 
+                      value={formAgencia.dono.nome}
+                      onChange={e => setFormAgencia({...formAgencia, dono: {...formAgencia.dono, nome: e.target.value}})}
+                    />
+                    <Input 
+                      label="E-mail" 
+                      type="email"
+                      value={formAgencia.dono.email}
+                      onChange={e => setFormAgencia({...formAgencia, dono: {...formAgencia.dono, email: e.target.value}})}
+                    />
+                    <Input 
+                      label="Senha de Acesso" 
+                      type="text"
+                      placeholder="Mínimo 6 caracteres"
+                      value={formAgencia.dono.senha}
+                      onChange={e => setFormAgencia({...formAgencia, dono: {...formAgencia.dono, senha: e.target.value}})}
+                    />
+                  </div>
+                </div>
+
+              </CardContent>
+              <CardFooter className="bg-gray-50/50 flex justify-end gap-3 border-t border-gray-100 py-4">
+                <Button variant="ghost" type="button" onClick={() => setModalAgenciaAberto(false)}>Cancelar</Button>
+                <Button type="submit" disabled={salvandoAgencia} className="gap-2">
+                  {salvandoAgencia ? 'Criando...' : 'Criar Agência'}
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+        </div>
       )}
 
       {/* Aba Configurações - Whitelist de Influenciadores */}

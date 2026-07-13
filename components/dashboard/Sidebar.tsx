@@ -9,13 +9,11 @@ import { Button } from '@/components/ui/button'
 import { FeedbackModal } from './FeedbackModal'
 
 const navItems = [
-  { href: '/dashboard', label: 'Início', icon: Home },
-  { href: '/dashboard/links', label: 'Meus Links', icon: Link2 },
+  { href: '/dashboard', label: 'Visão Geral', icon: Home },
+  { href: '/dashboard/clientes', label: 'Clientes', icon: Users },
+  { href: '/dashboard/links', label: 'Links', icon: Link2 },
   { href: '/dashboard/leads', label: 'Leads (CRM)', icon: Users },
-  { href: '/dashboard/links/criar', label: 'Criar Link', icon: Plus },
-  { href: '/dashboard/estatisticas', label: 'Estatísticas', icon: BarChart2 },
-  { href: '/dashboard/dominios', label: 'Domínios', icon: Globe },
-  { href: '/dashboard/perfil', label: 'Meu Perfil', icon: User },
+  { href: '/dashboard/agencia', label: 'Config. da Agência', icon: Settings },
   { href: '/dashboard/plano', label: 'Meu Plano', icon: TrendingUp },
 ]
 
@@ -31,6 +29,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [isInfluencer, setIsInfluencer] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [modoQA, setModoQA] = useState<'admin' | 'agencia'>('admin')
 
   // Fecha o menu ao mudar de rota no mobile
   useEffect(() => {
@@ -79,6 +78,27 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
 
       {/* Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        {/* Switch de QA para Admins */}
+        {isAdmin && (
+          <div className="px-3 py-2 mb-2 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-center justify-between">
+            <span className="text-[10px] font-bold text-indigo-800 uppercase tracking-wider">Modo de Visão</span>
+            <div className="flex bg-white rounded-lg p-0.5 shadow-sm border border-indigo-100">
+              <button 
+                onClick={() => setModoQA('admin')}
+                className={cn('px-2 py-1 text-[10px] font-bold rounded-md transition-colors', modoQA === 'admin' ? 'bg-indigo-600 text-white' : 'text-gray-500 hover:bg-gray-50')}
+              >
+                ADMIN
+              </button>
+              <button 
+                onClick={() => setModoQA('agencia')}
+                className={cn('px-2 py-1 text-[10px] font-bold rounded-md transition-colors', modoQA === 'agencia' ? 'bg-brand-600 text-white' : 'text-gray-500 hover:bg-gray-50')}
+              >
+                AGÊNCIA
+              </button>
+            </div>
+          </div>
+        )}
+
         {navItems.map((item) => {
           const isActive = pathname === item.href
           return (
@@ -98,10 +118,10 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
           )
         })}
 
-        {/* Link de Gestão (Visível apenas para Admin) */}
-        {isAdmin && (
+        {/* Link de Gestão (Visível apenas para Admin no Modo Admin) */}
+        {isAdmin && modoQA === 'admin' && (
           <div className="pt-4 mt-4 border-t border-gray-100">
-            <p className="px-3 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Administração</p>
+            <p className="px-3 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Administração Master</p>
             <Link
               href="/gestao"
               className={cn(
@@ -112,7 +132,7 @@ export function DashboardSidebar({ isOpen, setIsOpen }: SidebarProps) {
               )}
             >
               <Settings className={cn('h-5 w-5', pathname.startsWith('/gestao') ? 'text-indigo-500' : 'text-gray-400')} />
-              Gestão do Sistema
+              Gestão Global (Admin)
             </Link>
           </div>
         )}

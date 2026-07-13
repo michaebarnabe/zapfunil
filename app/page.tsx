@@ -178,23 +178,49 @@ export default function HomePage() {
               <p className="text-xl text-gray-500 max-w-2xl mx-auto font-medium">Todas as ferramentas de BI incluídas no seu plano. Escolha escalar.</p>
             </div>
 
-            <div className="max-w-2xl mx-auto">
-              {/* Plano Pro Unico */}
-              <div className="rounded-[3rem] border-4 border-brand-500 bg-white p-12 relative shadow-2xl shadow-brand-500/20 transform hover:scale-[1.02] transition-all">
-                <div className="absolute -top-6 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center rounded-full bg-brand-500 px-8 py-2.5 text-sm font-black uppercase tracking-widest text-white shadow-xl">
-                    PLANO PROFISSIONAL
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {/* STARTER */}
+              <div className="rounded-[3rem] border border-gray-200 bg-white p-10 relative shadow-lg transform hover:scale-[1.02] transition-all flex flex-col">
+                <div className="mb-8 text-center">
+                  <h3 className="text-3xl font-black text-gray-900 mb-2 uppercase">Starter</h3>
+                  <p className="text-gray-500 font-semibold">Até 5 Clientes Gerenciados</p>
+                </div>
+                <div className="text-center mb-8">
+                  <div className="text-5xl font-black text-gray-900 tracking-tighter">R$ 97<span className="text-xl font-bold text-gray-400">/mês</span></div>
+                </div>
+                <ul className="space-y-4 mb-8 flex-1">
+                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
+                    <li key={f} className="flex items-center gap-3 text-gray-900">
+                      <div className="h-5 w-5 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="h-3 w-3 text-brand-600" />
+                      </div>
+                      <span className="font-bold text-sm leading-tight">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/cadastro" className="block mt-auto">
+                  <Button variant="outline" className="w-full h-14 text-lg font-black border-2 border-brand-500 text-brand-600 hover:bg-brand-50">
+                    Começar Trial
+                  </Button>
+                </Link>
+              </div>
+
+              {/* PRO */}
+              <div className="rounded-[3rem] border-4 border-brand-500 bg-white p-10 relative shadow-2xl shadow-brand-500/20 transform hover:scale-[1.05] transition-all flex flex-col z-10">
+                <div className="absolute -top-5 left-1/2 -translate-x-1/2">
+                  <span className="inline-flex items-center rounded-full bg-brand-500 px-6 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-xl">
+                    MAIS POPULAR
                   </span>
                 </div>
-                <div className="mb-10 text-center">
-                  <h3 className="text-4xl font-black text-gray-900 mb-2">PRO COMPLETE</h3>
-                  <p className="text-gray-500 font-semibold">Toda a inteligência liberada</p>
+                <div className="mb-8 text-center">
+                  <h3 className="text-4xl font-black text-gray-900 mb-2 uppercase">Agência PRO</h3>
+                  <p className="text-brand-600 font-bold">Até 20 Clientes Gerenciados</p>
                 </div>
-                <div className="text-center mb-10">
-                  <div className="text-7xl font-black text-gray-900 tracking-tighter">R$ 49,90<span className="text-xl font-bold text-gray-400">/mês</span></div>
+                <div className="text-center mb-8">
+                  <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 197<span className="text-xl font-bold text-gray-400">/mês</span></div>
                 </div>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
-                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels de Conversão', 'Mensagens Dinâmicas'].map(f => (
+                <ul className="space-y-4 mb-8 flex-1">
+                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
                     <li key={f} className="flex items-center gap-3 text-gray-900">
                       <div className="h-6 w-6 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-brand-500/30">
                         <CheckCircle className="h-4 w-4 text-white" />
@@ -203,12 +229,37 @@ export default function HomePage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/cadastro" className="block">
-                  <Button className="w-full h-20 text-2xl font-black shadow-2xl shadow-brand-500/30">
-                    Começar 14 Dias Trial
+                <Link href="/cadastro" className="block mt-auto">
+                  <Button className="w-full h-16 text-xl font-black shadow-xl shadow-brand-500/30">
+                    Começar Trial
                   </Button>
                 </Link>
-                <p className="text-center mt-6 text-xs text-gray-400 font-bold uppercase tracking-widest italic">Sem fidelidade. Cancele quando quiser.</p>
+              </div>
+
+              {/* SCALE */}
+              <div className="rounded-[3rem] border border-gray-200 bg-white p-10 relative shadow-lg transform hover:scale-[1.02] transition-all flex flex-col">
+                <div className="mb-8 text-center">
+                  <h3 className="text-3xl font-black text-gray-900 mb-2 uppercase">Scale</h3>
+                  <p className="text-gray-500 font-semibold">Até 50 Clientes Gerenciados</p>
+                </div>
+                <div className="text-center mb-8">
+                  <div className="text-5xl font-black text-gray-900 tracking-tighter">R$ 497<span className="text-xl font-bold text-gray-400">/mês</span></div>
+                </div>
+                <ul className="space-y-4 mb-8 flex-1">
+                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
+                    <li key={f} className="flex items-center gap-3 text-gray-900">
+                      <div className="h-5 w-5 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="h-3 w-3 text-brand-600" />
+                      </div>
+                      <span className="font-bold text-sm leading-tight">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/cadastro" className="block mt-auto">
+                  <Button variant="outline" className="w-full h-14 text-lg font-black border-2 border-brand-500 text-brand-600 hover:bg-brand-50">
+                    Começar Trial
+                  </Button>
+                </Link>
               </div>
             </div>
           </div>

@@ -4,20 +4,28 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { schemaCriarLink } from '@/lib/validations'
 import { formatarNumeroWhatsApp } from '@/lib/utils'
 
-// GET /api/links — lista links do usuário autenticado
+// GET /api/links — lista links da agência autenticada
 export async function GET(request: NextRequest) {
   try {
     const sessao = await obterSessao()
-    if (!sessao) {
+    if (!sessao || !sessao.agencia_id) {
       return NextResponse.json({ mensagem: 'Não autorizado' }, { status: 401 })
     }
 
+    const { searchParams } = new URL(request.url)
+    const cliente_id = searchParams.get('cliente_id')
+
     const supabase = createServerSupabaseClient()
-    const { data, error } = await supabase
+    let query = supabase
       .from('links')
       .select('*, cliques(count)')
-      .eq('usuario_id', sessao.userId)
-      .order('data_criacao', { ascending: false })
+      .eq('agencia_id', sessao.agencia_id)
+      
+    if (cliente_id) {
+      query = query.eq('cliente_id', cliente_id)
+    }
+
+    const { data, error } = await query.order('data_criacao', { ascending: false })
 
     if (error) throw error
 
@@ -32,7 +40,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const sessao = await obterSessao()
-    if (!sessao) {
+    if (!sessao || !sessao.agencia_id) {
       return NextResponse.json({ mensagem: 'Não autorizado' }, { status: 401 })
     }
 
@@ -47,19 +55,19 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, dominio_id } = resultado.data
+    const { nome_link, slug, numero_whatsapp, mensagem, categoria, pixel_meta_id, pixel_google_id, mensagem_contexto, captura_leads, custom_logo_url, custom_title, custom_description, custom_button_text, custom_theme_color, cliente_id } = resultado.data
     const supabase = createServerSupabaseClient()
 
-    // Verifica slug único no escopo do domínio
-    let slugQuery = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
-    if (dominio_id) {
-      // Mesmo slug não pode existir no mesmo domínio customizado
-      slugQuery = slugQuery.eq('domain_id', dominio_id)
-    } else {
-      // Para o domínio padrão, só bloqueia se já existir sem domain_id
-      slugQuery = slugQuery.is('domain_id', null)
+    // Valida se cliente_id pertence a agência (Apenas segurança adicional)
+    if (cliente_id) {
+      const { data: cliente } = await supabase.from('clientes').select('id').eq('id', cliente_id).eq('agencia_id', sessao.agencia_id).single()
+      if (!cliente) {
+        return NextResponse.json({ mensagem: 'Cliente inválido ou não pertence à agência' }, { status: 403 })
+      }
     }
-    
+
+    // Verifica slug único no escopo global (poderia ser por cliente/agência dependendo da regra, mas global é mais seguro)
+    let slugQuery = supabase.from('links').select('id').eq('slug', slug.toLowerCase()) as any
     const { data: slugExistente } = await slugQuery.maybeSingle()
 
     if (slugExistente) {
@@ -69,14 +77,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // No novo modelo Trial/PRO, quem tem acesso ao dashboard pode criar links ilimitados.
-    // O bloqueio de acesso global é feito pelo middleware.
-
     // Cria link
     const { data: novoLink, error } = await supabase
       .from('links')
       .insert({
-        usuario_id: sessao.userId,
+        agencia_id: sessao.agencia_id,
+        cliente_id: cliente_id || null,
+        usuario_id: sessao.userId, // Opcional
         slug: slug.toLowerCase(),
         nome_link,
         numero_whatsapp: formatarNumeroWhatsApp(numero_whatsapp),
@@ -91,7 +98,6 @@ export async function POST(request: NextRequest) {
         custom_description: custom_description || null,
         custom_button_text: custom_button_text || null,
         custom_theme_color: custom_theme_color || null,
-        domain_id: dominio_id || null,
         ativo: true,
       } as any)
       .select()
