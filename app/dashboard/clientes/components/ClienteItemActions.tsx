@@ -13,7 +13,6 @@ export function ClienteItemActions({ cliente }: { cliente: any }) {
   
   const [nome, setNome] = useState(cliente.nome)
   const [email, setEmail] = useState(cliente.email || '')
-  const [slugDominio, setSlugDominio] = useState(cliente.slug_dominio || '')
   const [status, setStatus] = useState(cliente.status || 'ativo')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -25,7 +24,7 @@ export function ClienteItemActions({ cliente }: { cliente: any }) {
       const res = await fetch(`/api/clientes/${cliente.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, slug_dominio: slugDominio, status }),
+        body: JSON.stringify({ nome, email, status }),
       })
       const data = await res.json()
       
@@ -103,18 +102,6 @@ export function ClienteItemActions({ cliente }: { cliente: any }) {
                     className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm"
                     placeholder="contato@cliente.com"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Domínio Próprio (Opcional)</label>
-                  <input
-                    type="text"
-                    value={slugDominio}
-                    onChange={(e) => setSlugDominio(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-sm"
-                    placeholder="meucliente.com.br"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">Deixe em branco para usar o domínio da sua agência.</p>
                 </div>
 
                 <div>

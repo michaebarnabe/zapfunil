@@ -2,12 +2,11 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { obterSessao } from '@/lib/auth'
 import { z } from 'zod'
-import { addDomainToVercel } from '@/lib/vercel'
+import { normalizarSlug } from '@/lib/utils'
 
 const schema = z.object({
   nome: z.string().min(1, 'Nome do cliente é obrigatório'),
-  email: z.string().email('E-mail inválido').optional().or(z.literal('')),
-  slug_dominio: z.string().optional().or(z.literal(''))
+  email: z.string().email('E-mail inválido').optional().or(z.literal(''))
 })
 
 export async function GET() {
@@ -85,7 +84,7 @@ export async function POST(req: Request) {
         agencia_id: sessao.agencia_id,
         nome: result.data.nome,
         email: result.data.email || null,
-        slug_dominio: result.data.slug_dominio ? result.data.slug_dominio.toLowerCase().trim() : null,
+        slug_dominio: normalizarSlug(result.data.nome),
         status: 'ativo'
       })
       .select()

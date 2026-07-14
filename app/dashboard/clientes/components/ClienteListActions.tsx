@@ -9,7 +9,6 @@ export function ClienteListActions({ reachedLimit }: { reachedLimit: boolean }) 
   const [isOpen, setIsOpen] = useState(false)
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
-  const [slugDominio, setSlugDominio] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   const handleCreate = async () => {
@@ -20,7 +19,7 @@ export function ClienteListActions({ reachedLimit }: { reachedLimit: boolean }) 
       const res = await fetch('/api/clientes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, email, slug_dominio: slugDominio }),
+        body: JSON.stringify({ nome, email }),
       })
       const data = await res.json()
       
@@ -83,18 +82,6 @@ export function ClienteListActions({ reachedLimit }: { reachedLimit: boolean }) 
                     className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     placeholder="contato@cliente.com"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Domínio Próprio (Opcional)</label>
-                  <input
-                    type="text"
-                    value={slugDominio}
-                    onChange={(e) => setSlugDominio(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
-                    placeholder="meucliente.com.br"
-                  />
-                  <p className="text-xs text-gray-400 mt-1">Deixe em branco para usar o domínio da sua agência.</p>
                 </div>
               </div>
 

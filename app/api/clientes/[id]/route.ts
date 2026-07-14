@@ -37,12 +37,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const body = await req.json()
     const supabase = createServerSupabaseClient()
     
+    // Importa o utilitário dinamicamente para evitar erro de inicialização
+    const { normalizarSlug } = await import('@/lib/utils')
+
     const { data, error } = await supabase
       .from('clientes')
       .update({ 
         nome: body.nome, 
         email: body.email || null,
-        slug_dominio: body.slug_dominio ? body.slug_dominio.toLowerCase().trim() : null,
+        slug_dominio: normalizarSlug(body.nome),
         status: body.status 
       })
       .eq('id', id)
