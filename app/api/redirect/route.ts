@@ -5,6 +5,7 @@ import { calcularScore as calcularIntentionScore, detectarDevice } from '@/lib/a
 import { getCurrentDateBRT } from '@/lib/auth'
 import { getVisitorData, trackVisitorEvent, generateClickToken } from '@/lib/analytics/visitor'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
+import { gerarUrlIntelLead } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,19 +26,59 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
     }
 
+    const hostRaw = searchParams.get('host') || request.headers.get('x-intellead-host') || request.headers.get('host') || ''
+    const host = hostRaw.replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase()
+
     const supabase = createServerSupabaseClient()
 
-    
-    // Busca o link pelo slug (insensível a maiúsculas/minúsculas)
-    const { data: link, error: linkError } = await supabase
+    // Busca TODOS os links com esse slug (insensível a maiúsculas/minúsculas)
+    const { data: possibleLinks, error: linkError } = await supabase
       .from('links')
-      .select('*, usuarios(plano, trial_expires_at, pro_expires_at)')
+      .select('*, usuarios(plano, trial_expires_at, pro_expires_at, agencia_id)')
       .ilike('slug', slug)
-      .eq('ativo', true)
-      .single() as any
+      .eq('ativo', true) as any
 
-    if (linkError || !link || !link.usuarios) {
-      console.error('[REDIRECT] Erro ao buscar link:', linkError)
+    if (linkError || !possibleLinks || possibleLinks.length === 0) {
+      console.error('[REDIRECT] Erro ao buscar link ou não encontrado:', linkError)
+      return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+    }
+
+    // Isolar links baseados no host acessado
+    const clienteIds = possibleLinks.map((l: any) => l.cliente_id).filter(Boolean)
+    const agenciaIds = possibleLinks.map((l: any) => l.usuarios?.agencia_id).filter(Boolean)
+
+    const { data: agencias } = await supabase.from('agencias').select('id, slug_dominio').in('id', agenciaIds)
+    const { data: clientes } = await supabase.from('clientes').select('id, slug_dominio').in('id', clienteIds)
+    
+    const agenciaMap = new Map(agencias?.map(a => [a.id, a.slug_dominio]) || [])
+    const clienteMap = new Map(clientes?.map(c => [c.id, c.slug_dominio]) || [])
+
+    let link = null
+
+    // Se for localhost ou domínio principal de teste, pega o primeiro para não quebrar ambiente de dev
+    if (host.includes('localhost') || host.includes('vercel.app')) {
+      link = possibleLinks[0]
+    } else {
+      for (const l of possibleLinks) {
+        const cSlug = l.cliente_id ? clienteMap.get(l.cliente_id) : null
+        const aSlug = l.usuarios?.agencia_id ? agenciaMap.get(l.usuarios.agencia_id) : null
+        
+        try {
+          const generatedUrl = gerarUrlIntelLead(l.slug, cSlug, aSlug)
+          const generatedHost = new URL(generatedUrl).host.toLowerCase()
+          
+          if (generatedHost === host) {
+            link = l
+            break
+          }
+        } catch (e) {
+          console.error('[REDIRECT] Erro comparando hosts:', e)
+        }
+      }
+    }
+
+    if (!link || !link.usuarios) {
+      console.warn(`[REDIRECT] Nenhum link encontrado para o host ${host} com o slug ${slug}`)
       return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
     }
 

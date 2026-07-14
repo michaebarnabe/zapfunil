@@ -131,20 +131,34 @@ export function identificarOrigem(referrer: string | null): string {
  * Gera a URL pública de um link da plataforma INTEL LEAD
  * Resolve a prioridade: Domínio do Cliente > Domínio da Agência > Domínio do Sistema
  */
-export function gerarUrlIntelLead(slug: string, cliente_dominio?: string | null, agencia_dominio?: string | null): string {
-  let dominioFinal = cliente_dominio || agencia_dominio || null
-
-  if (dominioFinal) {
-    // Garante que o domínio não tenha protocolo para evitar duplicidade
-    const domLimpo = dominioFinal.replace(/^https?:\/\//, '').replace(/\/$/, '')
-    return `https://${domLimpo}/${slug}`
-  }
-
-  const baseUrl = (
+export function gerarUrlIntelLead(slug: string, cliente_slug?: string | null, agencia_dominio?: string | null): string {
+  const baseUrlFallback = (
     process.env.NEXT_PUBLIC_APP_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null) ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null) ||
     'http://localhost:3000'
   ).replace(/\/$/, '') 
-  return `${baseUrl}/${slug}`
+  
+  const protocol = baseUrlFallback.startsWith('http://') ? 'http://' : 'https://'
+  const appDomain = baseUrlFallback.replace(/^https?:\/\//, '')
+
+  // 1. Define o domínio base da agência
+  let baseHost = appDomain
+  if (agencia_dominio) {
+    if (agencia_dominio.includes('.')) {
+      // Agência usa domínio white-label (ex: agenciaabc.com.br)
+      baseHost = agencia_dominio.replace(/^https?:\/\//, '').replace(/\/$/, '')
+    } else {
+      // Agência usa subdomínio da plataforma (ex: agenciaabc.zapfunil.com.br)
+      baseHost = `${agencia_dominio}.${appDomain}`
+    }
+  }
+
+  // 2. Anexa o subdomínio do cliente, se existir
+  if (cliente_slug) {
+    const cLimpo = cliente_slug.replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase().trim()
+    return `${protocol}${cLimpo}.${baseHost}/${slug}`
+  }
+
+  return `${protocol}${baseHost}/${slug}`
 }

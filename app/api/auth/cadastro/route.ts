@@ -3,6 +3,7 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { criarSessao, getTrialExpirationDate } from '@/lib/auth'
 import { schemaCadastro } from '@/lib/validations'
 import { createHash } from 'crypto'
+import { addDomainToVercel } from '@/lib/vercel'
 
 function hashSenha(senha: string): string {
   return createHash('sha256').update(senha + process.env.JWT_SECRET).digest('hex')
@@ -116,6 +117,11 @@ export async function POST(request: NextRequest) {
       trial_expires_at: novoUsuario.trial_expires_at,
       agencia_id: novaAgencia?.id || null,
     })
+
+    // Registra o domínio na Vercel (se for um domínio customizado)
+    if (urlSlug) {
+      addDomainToVercel(urlSlug).catch(e => console.error('[Vercel API] Erro em background:', e))
+    }
 
     // --- NOTIFICAÇÕES (Fire-and-forget) ---
     import('@/lib/notifications').then(n => {

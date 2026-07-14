@@ -46,8 +46,16 @@ export default async function ClientesPage() {
 
   // Construct the base URL for the agency's custom domain
   const protocol = process.env.NODE_ENV === 'development' ? 'http://' : 'https://'
-  const appDomain = process.env.NEXT_PUBLIC_APP_URL?.replace('https://', '').replace('http://', '') || 'intellead.com.br'
-  const customDomain = agenciaInfo?.slug_dominio ? `${agenciaInfo.slug_dominio}.${appDomain}` : appDomain
+  const appDomain = process.env.NEXT_PUBLIC_APP_URL?.replace('https://', '').replace('http://', '').replace(/\/$/, '') || 'intellead.com.br'
+  
+  let customDomain = appDomain
+  if (agenciaInfo?.slug_dominio) {
+    if (agenciaInfo.slug_dominio.includes('.')) {
+      customDomain = agenciaInfo.slug_dominio
+    } else {
+      customDomain = `${agenciaInfo.slug_dominio}.${appDomain}`
+    }
+  }
   const baseUrl = `${protocol}${customDomain}`
 
   return (
@@ -102,9 +110,9 @@ export default async function ClientesPage() {
                     <td className="px-6 py-4 text-sm">
                       {cliente.email && <div className="text-gray-600">{cliente.email}</div>}
                       {cliente.slug_dominio ? (
-                        <div className="text-xs text-brand-600 font-mono mt-1">{cliente.slug_dominio}</div>
+                        <div className="text-xs text-brand-600 font-mono mt-1">{cliente.slug_dominio}.{customDomain}</div>
                       ) : (
-                        <div className="text-xs text-gray-400 mt-1 italic">Domínio da Agência</div>
+                        <div className="text-xs text-gray-400 mt-1 italic">Domínio da Agência ({customDomain})</div>
                       )}
                     </td>
                     <td className="px-6 py-4">

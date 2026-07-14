@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { obterSessao } from '@/lib/auth'
 import { z } from 'zod'
+import { addDomainToVercel } from '@/lib/vercel'
 
 const schema = z.object({
   nome: z.string().min(1, 'Nome do cliente é obrigatório'),
