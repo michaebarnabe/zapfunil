@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input, TextArea } from '@/components/ui/input'
 import { Card, CardBody, CardHeader } from '@/components/ui/card'
 import { schemaCriarLinkObject } from '@/lib/validations'
-import { normalizarSlug, gerarUrlWhatsApp } from '@/lib/utils'
+import { toast } from 'sonner'
+import { normalizarSlug, gerarUrlIntelLead } from '@/lib/utils'
 import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, TrendingUp } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
@@ -184,10 +185,13 @@ export default function EditarLinkPage({ params }: PageProps) {
   if (fetching) return <div className="p-12 text-center text-gray-500 animate-pulse">Buscando configurações do link...</div>
 
   const clienteSelecionado = form.cliente_id ? clientes.find(c => c.id === form.cliente_id) : null
-  const hostNameSelected = clienteSelecionado 
-    ? clienteSelecionado.slug_dominio 
-    : (agencia?.slug_dominio || (process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, ''))
-  const host = hostNameSelected
+  let host = ''
+  try {
+    const previewUrl = gerarUrlIntelLead('dummy', clienteSelecionado?.slug_dominio, agencia?.slug_dominio)
+    host = new URL(previewUrl).host
+  } catch (e) {
+    host = 'intellead.com.br'
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-fade-in pb-20">

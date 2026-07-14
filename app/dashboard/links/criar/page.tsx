@@ -86,11 +86,13 @@ export default function CriarLinkPage() {
   }
 
   const clienteSelecionado = form.cliente_id ? clientes.find(c => c.id === form.cliente_id) : null
-  const hostNameSelected = clienteSelecionado 
-    ? clienteSelecionado.slug_dominio 
-    : (agencia?.slug_dominio || (process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, ''))
-  const host = hostNameSelected
-
+  let host = ''
+  try {
+    const previewUrl = gerarUrlIntelLead('dummy', clienteSelecionado?.slug_dominio, agencia?.slug_dominio)
+    host = new URL(previewUrl).host
+  } catch (e) {
+    host = 'intellead.com.br'
+  }
   const previewUrl = form.numero_whatsapp && form.mensagem
     ? gerarUrlWhatsApp(form.numero_whatsapp, form.mensagem)
     : null
