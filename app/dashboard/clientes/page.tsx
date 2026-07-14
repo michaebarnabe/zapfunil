@@ -120,7 +120,7 @@ export default async function ClientesPage() {
                       <div className="flex items-center justify-end gap-2">
                         {cliente.relatorios?.[0]?.id && (
                         <Link href={`${baseUrl}/report/${cliente.relatorios[0].id}`} target="_blank">
-                           <Button size="sm" variant="outline" className="h-9 px-4 text-xs font-bold rounded-lg border-gray-200 hover:text-primary transition-all">
+                           <Button size="sm" variant="secondary" className="h-9 px-4 text-xs font-bold rounded-lg border-gray-200 hover:text-primary transition-all bg-transparent border">
                              Ver Relatório
                            </Button>
                         </Link>
@@ -131,7 +131,7 @@ export default async function ClientesPage() {
                         </Button>
                       </Link>
                       <Link href={`/dashboard/leads?cliente_id=${cliente.id}`}>
-                        <Button size="sm" variant="outline" className="h-9 px-4 text-xs font-bold rounded-lg border-brand-200 text-brand-700 hover:bg-brand-50 transition-all">
+                        <Button size="sm" variant="secondary" className="h-9 px-4 text-xs font-bold rounded-lg border-brand-200 text-brand-700 hover:bg-brand-50 transition-all bg-transparent border">
                           Ver CRM
                         </Button>
                       </Link>

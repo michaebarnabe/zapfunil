@@ -10,9 +10,10 @@ export const dynamic = 'force-dynamic'
 
 export default async function PlanoPage() {
   const sessao = await obterSessao()
+  if (!sessao || !sessao.agencia_id) return null
 
-  const isTrial = isTrialValido(sessao?.trial_expires_at)
-  const diasRestantesTrial = getDiasRestantesTrial(sessao?.trial_expires_at)
+  const isTrial = isTrialValido(sessao.trial_expires_at)
+  const diasRestantesTrial = getDiasRestantesTrial(sessao.trial_expires_at)
 
   const supabase = createServerSupabaseClient()
 
@@ -20,13 +21,13 @@ export default async function PlanoPage() {
   const { data: agenciaInfo } = await supabase
     .from('agencias')
     .select('plano_id, planos(nome, limite_clientes)')
-    .eq('id', sessao?.agencia_id)
+    .eq('id', sessao.agencia_id)
     .single()
 
   const { data: clientes } = await supabase
     .from('clientes')
     .select('id')
-    .eq('agencia_id', sessao?.agencia_id)
+    .eq('agencia_id', sessao.agencia_id)
 
   const clientesUsados = clientes?.length || 0
   const limiteAtual = (agenciaInfo?.planos as any)?.limite_clientes || 0
@@ -107,7 +108,7 @@ export default async function PlanoPage() {
               ))}
             </ul>
             <Link href="/dashboard/plano/checkout?plano=starter" className="block mt-auto">
-              <Button variant="outline" className="w-full font-bold border-2 border-brand-500 text-brand-600 hover:bg-brand-50">Assinar Starter</Button>
+              <Button variant="secondary" className="w-full font-bold border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">Assinar Starter</Button>
             </Link>
           </div>
 
@@ -152,7 +153,7 @@ export default async function PlanoPage() {
               ))}
             </ul>
             <Link href="/dashboard/plano/checkout?plano=scale" className="block mt-auto">
-              <Button variant="outline" className="w-full font-bold border-2 border-brand-500 text-brand-600 hover:bg-brand-50">Assinar Scale</Button>
+              <Button variant="secondary" className="w-full font-bold border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">Assinar Scale</Button>
             </Link>
           </div>
         </div>

@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 
 export default async function LinksPage({ searchParams }: { searchParams: Promise<{ cliente_id?: string }> }) {
   const sessao = await obterSessao()
+  if (!sessao || !sessao.agencia_id) return null
+
   const resolvedParams = await searchParams
   const selectedClienteId = resolvedParams.cliente_id
   const supabase = createServerSupabaseClient()
@@ -25,7 +27,7 @@ export default async function LinksPage({ searchParams }: { searchParams: Promis
       *,
       cliques(count)
     `)
-    .eq('agencia_id', sessao!.agencia_id)
+    .eq('agencia_id', sessao.agencia_id)
     .order('data_criacao', { ascending: false })
 
   if (selectedClienteId) {

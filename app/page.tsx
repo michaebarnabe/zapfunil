@@ -43,20 +43,20 @@ export default function HomePage() {
 
               {/* Subtítulo */}
               <p className="text-xl md:text-2xl text-gray-500 mb-12 max-w-3xl mx-auto animate-slide-up delay-100 leading-relaxed font-medium">
-                O IntelLead é o cérebro que identifica leads de alta intenção, revela seus melhores horários de venda e elimina o "abismo" entre o seu anúncio e a conversa no WhatsApp.
+                O IntelLead atua como seu cérebro inteligente: identifica leads de alta intenção, revela os horários de pico de vendas e elimina o \"abismo\" entre anúncios e conversas no WhatsApp.
               </p>
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-5 justify-center items-center animate-slide-up delay-200">
                 <Link href="/cadastro" className="w-full sm:w-auto">
                   <Button size="lg" className="w-full sm:w-auto h-16 px-10 text-xl font-bold shadow-2xl shadow-brand-500/30 hover:scale-105 transition-all">
-                    Começar teste gratuito
+                                          Começar teste gratuito de 14 dias
                     <ArrowRight className="h-6 w-6 ml-2" />
                   </Button>
                 </Link>
                 <Link href="#diferenciais" className="w-full sm:w-auto">
                   <Button variant="secondary" size="lg" className="w-full sm:w-auto h-16 px-10 text-xl border-2">
-                    Ver Inteligência
+                                        Ver Inteligência e Conversão
                   </Button>
                 </Link>
               </div>
@@ -89,13 +89,13 @@ export default function HomePage() {
                 </h2>
                 <div className="space-y-6 text-gray-400 text-lg">
                   <p>
-                    Hoje, você cria anúncios, as pessoas clicam, mas você não tem ideia de <strong>quem elas são</strong> até que mandem a primeira mensagem.
+                    Hoje, você gasta dinheiro em anúncios, mas não tem visibilidade sobre quem realmente está interagindo até o primeiro "Oi" no WhatsApp.
                   </p>
                   <p>
-                    Muitos cliques são apenas curiosos, bots ou tráfego desqualificado que custam caro e tomam o tempo do seu time de vendas.
+                    Grande parte dos cliques são curiosos, bots ou tráfego que não converte, drenando seu orçamento e sobrecarregando seu time de vendas.
                   </p>
                   <p className="text-white font-bold">
-                    O IntelLead resolve a cegueira de dados no início do seu funil.
+                    O IntelLead ilumina o funil, entregando dados acionáveis antes mesmo da primeira mensagem.
                   </p>
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default function HomePage() {
                  </div>
                  <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Intention Score</h3>
                  <p className="text-gray-600 leading-relaxed font-medium">
-                    Nosso algoritmo proprietário analisa comportamento, dispositivo e contexto para dar uma nota de 0 a 100 para o lead. **Saiba quem é o comprador antes do "Oi".**
+                     Nosso algoritmo proprietário analisa comportamento, dispositivo e contexto para atribuir uma nota de 0 a 100 ao lead. **Descubra quem está pronto para comprar antes mesmo de dizer "Oi"**.
                  </p>
               </div>
 
@@ -152,7 +152,7 @@ export default function HomePage() {
                  </div>
                  <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Heatmap 24/7</h3>
                  <p className="text-gray-600 leading-relaxed font-medium">
-                    Otimize seu time de vendas. Descubra os dias e horários exatos em que seu público está mais propenso a converter e direcione seus esforços no tráfego pago.
+                     Visualize em tempo real os dias e horários exatos em que seu público está mais propenso a converter. Direcione o tráfego pago com precisão cirúrgica e aumente seu ROI.
                  </p>
               </div>
 
@@ -163,7 +163,7 @@ export default function HomePage() {
                  </div>
                  <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Privacidade Hardened</h3>
                  <p className="text-gray-600 leading-relaxed font-medium">
-                    Segurança de nível enterprise. Seus dados de leads e tokens de relatórios são protegidos por criptografia e isolamento total de banco de dados. Sua base é sagrada.
+                     Segurança enterprise-grade. Todos os dados de leads e relatórios são criptografados e isolados, garantindo total privacidade para sua base de clientes.
                  </p>
               </div>
             </div>
@@ -175,7 +175,9 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center mb-20 animate-slide-up opacity-0 fill-mode-forwards">
               <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tighter">Investimento Inteligente</h2>
-              <p className="text-xl text-gray-500 max-w-2xl mx-auto font-medium">Todas as ferramentas de BI incluídas no seu plano. Escolha escalar.</p>
+              <p className="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
+                 Todas as ferramentas de Business Intelligence incluídas. Escolha o plano que acompanha o crescimento da sua agência.
+               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -186,8 +188,11 @@ export default function HomePage() {
                   <p className="text-gray-500 font-semibold">Até 5 Clientes Gerenciados</p>
                 </div>
                 <div className="text-center mb-8">
-                  <div className="text-5xl font-black text-gray-900 tracking-tighter">R$ 97<span className="text-xl font-bold text-gray-400">/mês</span></div>
-                </div>
+                 <div className="text-5xl font-black text-gray-900 tracking-tighter">
+                   R$ 97<span className="text-xl font-bold text-gray-400">/mês</span>
+                 </div>
+                 <p className="text-sm text-gray-500 mt-2">Teste grátis por 14 dias – sem cartão.</p>
+               </div>
                 <ul className="space-y-4 mb-8 flex-1">
                   {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
                     <li key={f} className="flex items-center gap-3 text-gray-900">
@@ -199,7 +204,7 @@ export default function HomePage() {
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block mt-auto">
-                  <Button variant="outline" className="w-full h-14 text-lg font-black border-2 border-brand-500 text-brand-600 hover:bg-brand-50">
+                  <Button variant="secondary" className="w-full h-14 text-lg font-black border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">
                     Começar Trial
                   </Button>
                 </Link>
@@ -256,7 +261,7 @@ export default function HomePage() {
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block mt-auto">
-                  <Button variant="outline" className="w-full h-14 text-lg font-black border-2 border-brand-500 text-brand-600 hover:bg-brand-50">
+                  <Button variant="secondary" className="w-full h-14 text-lg font-black border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">
                     Começar Trial
                   </Button>
                 </Link>

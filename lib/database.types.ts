@@ -155,22 +155,28 @@ export type Database = {
         Row: {
           agencia_id: string
           data_criacao: string
+          email: string | null
           id: string
           nome: string
+          slug_dominio: string | null
           status: string | null
         }
         Insert: {
           agencia_id: string
           data_criacao?: string
+          email?: string | null
           id?: string
           nome: string
+          slug_dominio?: string | null
           status?: string | null
         }
         Update: {
           agencia_id?: string
           data_criacao?: string
+          email?: string | null
           id?: string
           nome?: string
+          slug_dominio?: string | null
           status?: string | null
         }
         Relationships: [

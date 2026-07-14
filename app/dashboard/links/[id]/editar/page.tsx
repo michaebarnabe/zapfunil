@@ -36,7 +36,6 @@ export default function EditarLinkPage({ params }: PageProps) {
     custom_description: '',
     custom_button_text: '',
     custom_theme_color: '',
-    custom_theme_color: '',
     cliente_id: '',
   })
   const [clientes, setClientes] = useState<{ id: string, nome: string, slug_dominio: string }[]>([])
