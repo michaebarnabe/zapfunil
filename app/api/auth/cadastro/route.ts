@@ -97,7 +97,17 @@ export async function POST(request: NextRequest) {
 
     if (errAgencia || !novaAgencia) {
       console.error('[POST /api/auth/cadastro] Erro ao criar agência:', errAgencia)
-      // Idealmente, deve-se reverter a criação do usuário se falhar (rollback), mas para o MVP vamos prosseguir
+      // Rollback da criação do usuário
+      await supabase.from('usuarios').delete().eq('id', novoUsuario.id)
+      
+      let msg = 'Erro ao criar agência.'
+      if (errAgencia?.code === '23505') {
+        msg = 'Este site/domínio já está cadastrado em outra agência.'
+      }
+      return NextResponse.json(
+        { mensagem: msg },
+        { status: 400 }
+      )
     } else {
       // Atualiza usuário com agencia_id
       await supabase
