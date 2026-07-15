@@ -67,6 +67,7 @@
 @layer utilities {
   /* Animações e Delays */
   .animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+  .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
   .animate-slide-up { animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .animate-float { animation: float 6s ease-in-out infinite; }
   .animate-reveal-left { animation: revealLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
