@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { obterSessao, isTrialValido } from '@/lib/auth'
 import { DashboardShell } from '@/components/dashboard/DashboardShell'
+import { SupportChat } from '@/components/chat/SupportChat'
 
 export default async function DashboardLayout({
   children,
@@ -18,6 +19,7 @@ export default async function DashboardLayout({
   return (
     <DashboardShell usuarioNome={sessao.nome} usuarioPlano={planLabel}>
       {children}
+      <SupportChat />
     </DashboardShell>
   )
 }
