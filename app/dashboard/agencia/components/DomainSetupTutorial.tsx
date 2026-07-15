@@ -35,84 +35,41 @@ export function DomainSetupTutorial({ slugDominio }: DomainSetupTutorialProps) {
         </CardHeader>
 
         <CardBody className="pt-4 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden max-w-2xl">
+            <div className="absolute top-0 right-0 bg-blue-100 text-blue-700 text-[10px] font-bold px-3 py-1.5 rounded-bl-lg">
+              OBRIGATÓRIO
+            </div>
+            <h3 className="font-semibold text-gray-900 flex items-center gap-2 mb-4">
+              Apontamentos DNS Necessários
+            </h3>
             
-            {/* Opção 1 */}
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 rounded-bl-lg">
-                RECOMENDADO
-              </div>
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                Opção 1: Domínio Dedicado
-              </h3>
-              <p className="text-xs text-gray-500 mt-1 mb-4">
-                Escolha esta opção se você comprou este domínio APENAS para usar na plataforma (ele não tem um site institucional no ar).
-              </p>
-              
-              <div className="space-y-3">
-                <div className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  <div className="flex justify-between items-center text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                    <span>Tipo</span>
-                    <span>Nome</span>
-                    <span>Valor (Destino)</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm font-mono text-gray-800">
-                    <span className="font-bold">A</span>
-                    <span>@</span>
-                    <span className="select-all">76.76.21.21</span>
-                  </div>
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <div className="flex justify-between items-center text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                  <span>Tipo</span>
+                  <span>Nome</span>
+                  <span>Valor (Destino)</span>
                 </div>
-                
-                <div className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  <div className="flex justify-between items-center text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                    <span>Tipo</span>
-                    <span>Nome</span>
-                    <span>Valor (Destino)</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm font-mono text-gray-800">
-                    <span className="font-bold">CNAME</span>
-                    <span>*</span>
-                    <span className="select-all">cname.vercel-dns.com</span>
-                  </div>
+                <div className="flex justify-between items-center text-sm font-mono text-gray-800">
+                  <span className="font-bold">A</span>
+                  <span>@</span>
+                  <span className="select-all">76.76.21.21</span>
+                </div>
+              </div>
+              
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                <div className="flex justify-between items-center text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                  <span>Tipo</span>
+                  <span>Nome</span>
+                  <span>Valor (Destino)</span>
+                </div>
+                <div className="flex justify-between items-center text-sm font-mono text-gray-800">
+                  <span className="font-bold">CNAME</span>
+                  <span>*</span>
+                  <span className="select-all">cname.vercel-dns.com</span>
                 </div>
               </div>
             </div>
-
-            {/* Opção 2 */}
-            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-              <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                Opção 2: Preservar Site Atual
-              </h3>
-              <p className="text-xs text-gray-500 mt-1 mb-4">
-                Escolha esta opção se você JÁ TEM um site no ar neste domínio e quer que a plataforma assuma apenas os subdomínios dos clientes.
-              </p>
-              
-              <div className="space-y-3">
-                <div className="bg-amber-50 p-3 rounded-lg border border-amber-100">
-                  <div className="flex justify-between items-center text-sm font-mono text-amber-900">
-                    <span className="text-xs font-semibold font-sans">Mantenha o Tipo A atual do seu site</span>
-                  </div>
-                </div>
-                
-                <div className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                  <div className="flex justify-between items-center text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
-                    <span>Tipo</span>
-                    <span>Nome</span>
-                    <span>Valor (Destino)</span>
-                  </div>
-                  <div className="flex justify-between items-center text-sm font-mono text-gray-800">
-                    <span className="font-bold">CNAME</span>
-                    <span>*</span>
-                    <span className="select-all">cname.vercel-dns.com</span>
-                  </div>
-                </div>
-                <p className="text-[10px] text-gray-400 leading-tight">
-                  <AlertTriangle className="inline-block h-3 w-3 mr-1" />
-                  Nesta opção, pode ser necessário verificar a propriedade adicionando um registro TXT fornecido pelo suporte.
-                </p>
-              </div>
-            </div>
-
           </div>
 
           <div className="flex items-center gap-2 bg-blue-100/50 p-3 rounded-lg text-sm text-blue-800">
