@@ -49,15 +49,33 @@ export function TutorialCNAME({
 
   const steps = [
     {
+      id: 'aviso',
+      title: '⚠️ Leia antes de configurar',
+      description: 'Ao apontar o domínio para cá, outros serviços vinculados a ele poderão ser afetados.',
+      isDns: false,
+      dnsType: '',
+      dnsName: '',
+      dnsValue: ''
+    },
+    {
       id: 'dns',
-      title: 'Aponte seu domínio para nós',
+      title: 'Opção 1 — Registros A e CNAME',
       description: isApex 
-        ? 'Como você está usando um domínio principal (raiz), crie um registro do tipo A apontando para o nosso servidor.' 
+        ? 'Acesse o painel DNS do provedor e crie um registro do tipo A apontando para o nosso servidor. Em seguida, crie também um registro CNAME wildcard.' 
         : 'Crie um registro do tipo CNAME no seu provedor de DNS apontando para o nosso servidor.',
       isDns: true,
       dnsType: isApex ? 'A' : 'CNAME',
       dnsName: isApex ? '@' : (dominio?.split('.')[0] || 'www'),
       dnsValue: isApex ? '76.76.21.21' : 'cname.vercel-dns.com'
+    },
+    {
+      id: 'ns',
+      title: 'Opção 2 — Trocar Nameservers (NS)',
+      description: 'Se o domínio será usado exclusivamente aqui, você pode trocar os Nameservers diretamente no registrador do domínio (Registro.br, GoDaddy, etc.).',
+      isDns: false,
+      dnsType: '',
+      dnsName: '',
+      dnsValue: ''
     }
   ]
 
@@ -207,7 +225,54 @@ export function TutorialCNAME({
                     </div>
                   )}
 
-                  {step.id === 'propagacao' && (
+                  {step.id === 'aviso' && (
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
+                        <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-semibold text-amber-900">Impacto nos serviços existentes</p>
+                          <p className="text-sm text-amber-800 mt-1">
+                            Ao criar o registro <strong>Tipo A</strong> ou trocar os <strong>Nameservers</strong>, qualquer serviço vinculado a esse
+                            domínio (site anterior, e-mail, outros sistemas) <strong>será desconectado ou ficará fora do ar</strong>.
+                            Certifique-se de que o cliente está ciente disso antes de realizar o apontamento.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {step.id === 'ns' && (
+                    <div className="space-y-3">
+                      <div className="bg-brand-900 rounded-2xl p-5 font-mono text-sm shadow-2xl shadow-brand-900/10 space-y-4">
+                        <div>
+                          <p className="text-[10px] uppercase font-black tracking-widest text-brand-400 mb-1.5">Nameserver 1</p>
+                          <div className="flex items-center justify-between">
+                            <p className="text-white font-bold">ns1.vercel-dns.com</p>
+                            <button onClick={() => copyToClipboard('ns1.vercel-dns.com', 91)} className="text-brand-300 hover:text-white transition-colors p-1">
+                              {copiedStep === 91 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="h-px bg-white/5" />
+                        <div>
+                          <p className="text-[10px] uppercase font-black tracking-widest text-brand-400 mb-1.5">Nameserver 2</p>
+                          <div className="flex items-center justify-between">
+                            <p className="text-white font-bold">ns2.vercel-dns.com</p>
+                            <button onClick={() => copyToClipboard('ns2.vercel-dns.com', 92)} className="text-brand-300 hover:text-white transition-colors p-1">
+                              {copiedStep === 92 ? <CheckCircle2 className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-2 p-3 bg-red-50 rounded-xl border border-red-100">
+                        <AlertCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
+                        <p className="text-xs text-red-800 font-medium">
+                          Trocar os Nameservers transfere o controle total do DNS do domínio para cá.
+                          Todos os registros anteriores (e-mail, site, etc.) deixarão de funcionar até serem recriados.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                     <div className="flex items-center gap-3 p-4 bg-yellow-50 rounded-2xl border border-yellow-100">
                       <div className="flex-shrink-0 h-10 w-10 bg-yellow-400/20 rounded-xl flex items-center justify-center">
                         <Loader2 className="h-5 w-5 text-yellow-600 animate-spin" />
@@ -216,7 +281,6 @@ export function TutorialCNAME({
                         A propagação de DNS costuma levar de 5 a 30 minutos.
                       </p>
                     </div>
-                  )}
                 </div>
               )}
             </div>

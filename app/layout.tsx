@@ -1,22 +1,27 @@
 import type { Metadata } from 'next'
 import GoogleAnalytics from '../components/analytics/GoogleAnalytics'
-import { Inter } from 'next/font/google'
+import { Outfit, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'sonner'
 import { headers } from 'next/headers'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
-const inter = Inter({
+const outfit = Outfit({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-outfit',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
 })
 
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers()
   const host = headersList.get('x-intellead-host') || ''
 
-  let title = 'INTEL LEAD — Analytics Intelligence para WhatsApp'
-  let description = 'A plataforma definitiva de inteligência para links de WhatsApp. Rastreie, analise e converta mais com INTEL LEAD.'
+  let title = 'INTEL LEAD — O Micro CRM e Analytics Definitivo para WhatsApp'
+  let description = 'Descubra a intenção de compra antes do primeiro "Oi". O IntelLead captura leads, monitora origens e entrega insights precisos com IA para agências escalarem vendas no WhatsApp.'
   
   if (host && !host.includes('vercel.app') && !host.includes('localhost')) {
     try {
@@ -75,7 +80,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="pt-BR" className={inter.variable}>
+    <html lang="pt-BR" className={`${outfit.variable} ${jakarta.variable}`}>
       <head>
         <GoogleAnalytics />
         {primaryColor && (
@@ -86,7 +91,7 @@ export default async function RootLayout({
           `}</style>
         )}
       </head>
-      <body className="bg-gray-50 text-gray-900 antialiased">
+      <body className="bg-gray-50 text-gray-900 antialiased font-sans selection:bg-brand-500/30">
         {children}
         <Toaster position="top-right" richColors />
       </body>

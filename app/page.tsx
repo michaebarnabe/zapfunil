@@ -3,116 +3,92 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { Button } from '@/components/ui/button'
 import {
-  TrendingUp, Link2, BarChart2, QrCode, MousePointerClick,
-  CheckCircle, ArrowRight, MessageSquare, Globe, Instagram, Zap, Shield, Target, Clock
+  TrendingUp, BarChart2, CheckCircle, ArrowRight, Shield, Target, Clock, Zap, Brain, Repeat
 } from 'lucide-react'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'INTEL LEAD — Inteligência e Conversão para WhatsApp',
-  description: 'Transforme cliques em dados lucrativos. Score de intenção, heatmap de vendas e rastreamento avançado para o seu funil de WhatsApp.',
+  title: 'INTEL LEAD — O Micro CRM Definitivo para WhatsApp',
+  description: 'Transforme cliques em dados lucrativos. Insights por IA, score de intenção e rastreamento avançado para escalar seu funil de WhatsApp.',
 }
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-white font-sans text-gray-900 selection:bg-brand-500/30">
       <Navbar />
 
       <main>
         {/* === HERO === */}
-        <section className="relative overflow-hidden bg-white hero-gradient min-h-[95vh] flex items-center">
-          {/* Elementos decorativos de fundo */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none overflow-hidden">
-             <div className="absolute top-[10%] right-[10%] w-96 h-96 bg-brand-200/10 rounded-full blur-3xl animate-float"></div>
-             <div className="absolute bottom-[20%] left-[5%] w-80 h-80 bg-blue-100/20 rounded-full blur-3xl animate-float delay-300"></div>
-          </div>
+        <section className="relative overflow-hidden pt-32 pb-20 lg:pt-48 lg:pb-32 flex flex-col items-center justify-center min-h-[90vh]">
+          {/* Fundo minimalista Apple-style */}
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-50 via-white to-white"></div>
+          
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            {/* Badge Constante Atualização */}
+            <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-gray-50/80 backdrop-blur-sm px-4 py-1.5 text-sm font-semibold text-gray-600 mb-8 animate-fade-in shadow-sm">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-brand-500"></span>
+              </span>
+              Nova Atualização: IA para Insights de ROI
+            </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 md:py-32">
-            <div className="text-center max-w-5xl mx-auto">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-brand-50 px-4 py-1.5 text-sm font-bold text-brand-700 mb-8 animate-fade-in">
-                <Zap className="h-4 w-4 text-brand-500 fill-current" />
-                A Primeira Camada de Inteligência para Funis de WhatsApp
-              </div>
+            <h1 className="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-gray-900 mb-8 animate-slide-up leading-[1.05]">
+              O cérebro por trás das <br className="hidden md:block"/>
+              suas <span className="text-brand-600 bg-brand-50 px-2 rounded-xl">vendas no WhatsApp.</span>
+            </h1>
 
-              {/* Título */}
-              <h1 className="text-5xl sm:text-7xl md:text-8xl font-black text-gray-900 mb-8 animate-slide-up leading-[0.95] tracking-tighter">
-                Enxergue o <span className="text-brand-600">Invisível</span> <br/>
-                no seu Funil.
-              </h1>
+            <p className="text-lg md:text-2xl text-gray-500 mb-10 max-w-3xl mx-auto animate-slide-up delay-100 font-medium leading-relaxed">
+              O IntelLead é o Micro CRM B2B2B criado para <strong className="text-gray-900">Agências de Marketing Digital</strong> que levam tráfego pago para o WhatsApp. Qualifique leads pelo Score de Intenção, descubra a origem de cada clique e receba Insights de Inteligência Artificial para escalar suas campanhas com precisão.
+            </p>
 
-              {/* Subtítulo */}
-              <p className="text-xl md:text-2xl text-gray-500 mb-12 max-w-3xl mx-auto animate-slide-up delay-100 leading-relaxed font-medium">
-                O IntelLead atua como seu cérebro inteligente: identifica leads de alta intenção, revela os horários de pico de vendas e elimina o \"abismo\" entre anúncios e conversas no WhatsApp.
-              </p>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-5 justify-center items-center animate-slide-up delay-200">
-                <Link href="/cadastro" className="w-full sm:w-auto">
-                  <Button size="lg" className="w-full sm:w-auto h-16 px-10 text-xl font-bold shadow-2xl shadow-brand-500/30 hover:scale-105 transition-all">
-                                          Começar teste gratuito de 14 dias
-                    <ArrowRight className="h-6 w-6 ml-2" />
-                  </Button>
-                </Link>
-                <Link href="#diferenciais" className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" className="w-full sm:w-auto h-16 px-10 text-xl border-2">
-                                        Ver Inteligência e Conversão
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="mt-12 flex items-center justify-center gap-8 text-sm text-gray-400 animate-fade-in delay-500 font-bold uppercase tracking-widest">
-                <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-500" /> Sem Cartão</span>
-                <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-500" /> 14 Dias Trial</span>
-                <span className="flex items-center gap-2"><CheckCircle className="h-4 w-4 text-brand-500" /> Setup Instantâneo</span>
-              </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-slide-up delay-200 w-full px-4 sm:px-0">
+              <Link href="/cadastro" className="w-full sm:w-auto">
+                <Button size="lg" className="w-full sm:w-auto h-16 px-10 text-lg font-bold rounded-2xl shadow-xl shadow-brand-500/20 hover:scale-[1.02] transition-all bg-brand-600 hover:bg-brand-700 text-white">
+                  Começar Teste de 14 Dias Grátis
+                </Button>
+              </Link>
+              <Link href="#features" className="w-full sm:w-auto">
+                <Button variant="secondary" size="lg" className="w-full sm:w-auto h-16 px-10 text-lg font-semibold rounded-2xl border-gray-200 text-gray-600 hover:bg-gray-50 hover:text-gray-900">
+                  Ver como a IA funciona
+                </Button>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* === O ABISMO DO CLIQUE === */}
-        <section className="py-24 bg-gray-900 text-white overflow-hidden relative">
-          <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
-            <div className="grid grid-cols-12 h-full">
-              {Array.from({ length: 12 }).map((_, i) => (
-                <div key={i} className="border-r border-white h-full"></div>
-              ))}
-            </div>
-          </div>
-          
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* === O ABISMO DO CLIQUE (Didático) === */}
+        <section className="py-24 bg-gray-50 border-y border-gray-100">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
               <div>
-                <span className="text-brand-400 font-black uppercase tracking-widest text-sm mb-4 block">O Problema Real</span>
-                <h2 className="text-4xl md:text-5xl font-black mb-8 leading-tight">
-                  Pare de queimar dinheiro no <span className="text-red-500 italic">"Abismo do Clique"</span>
+                <span className="text-brand-600 font-bold uppercase tracking-widest text-sm mb-4 block">O Problema Real</span>
+                <h2 className="font-display text-4xl md:text-5xl font-bold mb-6 tracking-tight text-gray-900">
+                  Pare de jogar dinheiro no <span className="text-gray-400 italic font-medium line-through">"abismo do wa.me"</span>
                 </h2>
-                <div className="space-y-6 text-gray-400 text-lg">
+                <div className="space-y-6 text-gray-600 text-lg leading-relaxed">
                   <p>
-                    Hoje, você gasta dinheiro em anúncios, mas não tem visibilidade sobre quem realmente está interagindo até o primeiro "Oi" no WhatsApp.
+                    Quando você manda tráfego direto para o WhatsApp usando links comuns, você perde <strong className="text-gray-900">todos os dados da jornada</strong> do lead. Você não sabe de onde ele veio, qual anúncio converteu ou se ele tem real intenção de compra.
                   </p>
                   <p>
-                    Grande parte dos cliques são curiosos, bots ou tráfego que não converte, drenando seu orçamento e sobrecarregando seu time de vendas.
-                  </p>
-                  <p className="text-white font-bold">
-                    O IntelLead ilumina o funil, entregando dados acionáveis antes mesmo da primeira mensagem.
+                    O IntelLead intercepta o clique em milissegundos na Edge Network (zero delay). Nós capturamos a geolocalização, cruzamos o histórico e entregamos o lead com um <strong className="text-gray-900">Score de Intenção</strong> pronto no seu CRM.
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {[
-                  { icon: <Target className="h-6 w-6" />, title: "Qualificação Zero", desc: "Você trata todos os leads iguais antes de falar com eles." },
-                  { icon: <TrendingUp className="h-6 w-6" />, title: "ROI Cego", desc: "Não sabe exatamente qual criativo gerou a venda final." },
-                  { icon: <Clock className="h-6 w-6" />, title: "Equipe Ociosa", desc: "Seu time de vendas online quando não há tráfego quente." },
-                  { icon: <Globe className="h-6 w-6" />, title: "Perda de Marca", desc: "Links genéricos (wa.me) que não passam autoridade." },
+                  { icon: <Target className="h-6 w-6" />, title: "Qualificação Zero", desc: "Tratar curiosos e compradores da mesma forma drena sua equipe." },
+                  { icon: <TrendingUp className="h-6 w-6" />, title: "ROI Invisível", desc: "Como escalar um anúncio se você não sabe qual deles gerou a venda?" },
+                  { icon: <Clock className="h-6 w-6" />, title: "Tempo Perdido", desc: "Equipe comercial frustrada atendendo leads sem intenção." },
+                  { icon: <Shield className="h-6 w-6" />, title: "Privacidade", desc: "100% aderente sem uso de APIs não-oficiais arriscadas." },
                 ].map((item, i) => (
-                  <div key={i} className="bg-white/5 border border-white/10 p-8 rounded-3xl backdrop-blur-sm">
-                    <div className="h-12 w-12 bg-white/10 rounded-2xl flex items-center justify-center mb-4 text-brand-400">
+                  <div key={i} className="bg-white border border-gray-100 p-8 rounded-3xl shadow-sm hover:shadow-md transition-shadow">
+                    <div className="h-12 w-12 bg-gray-50 rounded-2xl flex items-center justify-center mb-4 text-brand-600 border border-gray-100">
                       {item.icon}
                     </div>
-                    <h4 className="font-bold mb-2">{item.title}</h4>
-                    <p className="text-sm text-gray-500">{item.desc}</p>
+                    <h4 className="font-bold text-gray-900 mb-2">{item.title}</h4>
+                    <p className="text-sm text-gray-500 leading-relaxed">{item.desc}</p>
                   </div>
                 ))}
               </div>
@@ -120,149 +96,173 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* === INTELIGÊNCIA MÁXIMA === */}
-        <section id="diferenciais" className="py-32 bg-white">
+        {/* === BENTO GRID DE FEATURES === */}
+        <section id="features" className="py-32 bg-white">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-24">
-               <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-8 tracking-tighter">
-                 A Camada de <span className="text-brand-600">Data Intelligence</span> <br/>
-                 que seu WhatsApp merece.
+            <div className="text-center mb-20">
+               <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 tracking-tight">
+                 Engenharia projetada para <br/>
+                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-green-400">alta conversão.</span>
                </h2>
-               <p className="text-xl text-gray-500 max-w-3xl mx-auto font-medium">
-                 Não somos apenas um link. Somos a ferramenta que entrega os dados necessários para você escalar seu negócio de forma lucrativa.
+               <p className="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
+                 Uma suíte de ferramentas de nível Enterprise que mantém suas agências e clientes sempre um passo à frente.
                </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {/* Card 1: Score */}
-              <div className="group bg-gray-50 rounded-[2.5rem] p-10 border border-transparent hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl">
-                 <div className="h-16 w-16 bg-brand-100 text-brand-600 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all">
-                    <TrendingUp className="h-8 w-8" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[24rem]">
+              
+              {/* Feature 1: IA Insights (Destaque Largo) */}
+              <div className="md:col-span-2 bg-gray-50 rounded-[2rem] p-10 border border-gray-100 relative overflow-hidden group hover:bg-gray-100 transition-colors">
+                 <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <Brain className="h-48 w-48 text-brand-600" />
                  </div>
-                 <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Intention Score</h3>
-                 <p className="text-gray-600 leading-relaxed font-medium">
-                     Nosso algoritmo proprietário analisa comportamento, dispositivo e contexto para atribuir uma nota de 0 a 100 ao lead. **Descubra quem está pronto para comprar antes mesmo de dizer "Oi"**.
-                 </p>
+                 <div className="relative z-10 h-full flex flex-col justify-between">
+                   <div className="h-16 w-16 bg-white shadow-sm border border-gray-100 text-brand-600 rounded-2xl flex items-center justify-center mb-6">
+                      <Brain className="h-8 w-8" />
+                   </div>
+                   <div>
+                     <h3 className="font-display text-3xl font-bold text-gray-900 mb-3 tracking-tight">Insights Gerados por IA</h3>
+                     <p className="text-gray-600 text-lg leading-relaxed max-w-md">
+                         Nossa Inteligência Artificial analisa milhares de cliques e cruzamentos de dados para te dizer **exatamente o que fazer**. Descubra tendências ocultas de ROI, horários de pico e falhas de retenção sem precisar ser um cientista de dados.
+                     </p>
+                   </div>
+                 </div>
               </div>
 
-              {/* Card 2: Heatmap */}
-              <div className="group bg-gray-50 rounded-[2.5rem] p-10 border border-transparent hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl translate-y-0 md:translate-y-8">
-                 <div className="h-16 w-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                    <BarChart2 className="h-8 w-8" />
+              {/* Feature 2: Intention Score */}
+              <div className="bg-white rounded-[2rem] p-10 border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between relative overflow-hidden group">
+                 <div className="absolute inset-0 bg-gradient-to-br from-transparent to-brand-50/50 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                 <div className="relative z-10">
+                   <div className="h-14 w-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6">
+                      <TrendingUp className="h-7 w-7" />
+                   </div>
+                   <h3 className="font-display text-2xl font-bold text-gray-900 mb-3 tracking-tight">Intention Score</h3>
+                   <p className="text-gray-600 leading-relaxed">
+                       Atribuímos uma nota de 0 a 100 ao lead baseada na jornada de repetição e comportamento. Saiba se o contato é <strong className="text-gray-900">Frio, Curioso ou Quente</strong>.
+                   </p>
                  </div>
-                 <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Heatmap 24/7</h3>
-                 <p className="text-gray-600 leading-relaxed font-medium">
-                     Visualize em tempo real os dias e horários exatos em que seu público está mais propenso a converter. Direcione o tráfego pago com precisão cirúrgica e aumente seu ROI.
-                 </p>
               </div>
 
-              {/* Card 3: Segurança */}
-              <div className="group bg-gray-50 rounded-[2.5rem] p-10 border border-transparent hover:border-brand-200 transition-all duration-500 shadow-sm hover:shadow-2xl">
-                 <div className="h-16 w-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all">
-                    <Shield className="h-8 w-8" />
+              {/* Feature 3: Micro CRM B2B2B */}
+              <div className="bg-gray-900 text-white rounded-[2rem] p-10 border border-gray-800 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+                 <div className="absolute top-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                 <div className="relative z-10">
+                   <div className="h-14 w-14 bg-gray-800 text-white rounded-2xl flex items-center justify-center mb-6 border border-gray-700">
+                      <BarChart2 className="h-7 w-7" />
+                   </div>
+                   <h3 className="font-display text-2xl font-bold mb-3 tracking-tight">Micro CRM Nativo</h3>
+                   <p className="text-gray-400 leading-relaxed">
+                       Esqueça planilhas. Oferecemos um painel de visualização cronológica por cliente (White-label), revelando a exata timeline de ações que o lead tomou.
+                   </p>
                  </div>
-                 <h3 className="text-2xl font-black text-gray-900 mb-4 uppercase tracking-tight">Privacidade Hardened</h3>
-                 <p className="text-gray-600 leading-relaxed font-medium">
-                     Segurança enterprise-grade. Todos os dados de leads e relatórios são criptografados e isolados, garantindo total privacidade para sua base de clientes.
-                 </p>
               </div>
+
+              {/* Feature 4: Atualizações (Largo) */}
+              <div className="md:col-span-2 bg-gray-50 rounded-[2rem] p-10 border border-gray-100 flex flex-col justify-between relative overflow-hidden group hover:bg-white hover:border-gray-200 transition-all">
+                 <div className="relative z-10">
+                   <div className="flex items-center gap-4 mb-6">
+                     <div className="h-14 w-14 bg-white shadow-sm border border-gray-100 text-blue-600 rounded-2xl flex items-center justify-center">
+                        <Repeat className="h-7 w-7" />
+                     </div>
+                     <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-bold tracking-wide uppercase">Roadmap Ativo</span>
+                   </div>
+                   <h3 className="font-display text-3xl font-bold text-gray-900 mb-3 tracking-tight">Constante Evolução</h3>
+                   <p className="text-gray-600 text-lg leading-relaxed max-w-xl">
+                       A ferramenta que se atualiza com o mercado. Novas features como Webhooks para automação e Rotação de Vendedores (Split test) são constantemente adicionadas, garantindo que você nunca fique para trás.
+                   </p>
+                 </div>
+              </div>
+
             </div>
           </div>
         </section>
 
         {/* === PLANOS === */}
-        <section id="planos" className="py-32 bg-brand-50/30 relative overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="text-center mb-20 animate-slide-up opacity-0 fill-mode-forwards">
-              <h2 className="text-4xl md:text-6xl font-black text-gray-900 mb-6 tracking-tighter">Investimento Inteligente</h2>
+        <section id="planos" className="py-32 bg-gray-50 border-t border-gray-200">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-20">
+              <h2 className="font-display text-4xl md:text-5xl font-bold text-gray-900 mb-4 tracking-tight">Investimento Transparente</h2>
               <p className="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
-                 Todas as ferramentas de Business Intelligence incluídas. Escolha o plano que acompanha o crescimento da sua agência.
+                 Preços que acompanham o crescimento da sua operação B2B. <br/> Comece grátis por 14 dias.
                </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
               {/* STARTER */}
-              <div className="rounded-[3rem] border border-gray-200 bg-white p-10 relative shadow-lg transform hover:scale-[1.02] transition-all flex flex-col">
-                <div className="mb-8 text-center">
-                  <h3 className="text-3xl font-black text-gray-900 mb-2 uppercase">Starter</h3>
-                  <p className="text-gray-500 font-semibold">Até 5 Clientes Gerenciados</p>
+              <div className="rounded-[2rem] border border-gray-200 bg-white p-8 hover:shadow-xl transition-shadow flex flex-col">
+                <div className="mb-6">
+                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Starter</h3>
+                  <p className="text-gray-500 text-sm">Perfeito para começar</p>
                 </div>
-                <div className="text-center mb-8">
-                 <div className="text-5xl font-black text-gray-900 tracking-tighter">
-                   R$ 97<span className="text-xl font-bold text-gray-400">/mês</span>
+                <div className="mb-8">
+                 <div className="text-4xl font-bold text-gray-900 tracking-tight">
+                   R$ 97<span className="text-lg text-gray-400 font-medium">/mês</span>
                  </div>
-                 <p className="text-sm text-gray-500 mt-2">Teste grátis por 14 dias – sem cartão.</p>
                </div>
-                <ul className="space-y-4 mb-8 flex-1">
-                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
-                    <li key={f} className="flex items-center gap-3 text-gray-900">
-                      <div className="h-5 w-5 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle className="h-3 w-3 text-brand-600" />
-                      </div>
-                      <span className="font-bold text-sm leading-tight">{f}</span>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {['Até 5 Clientes Gerenciados', 'Micro CRM Completo', 'Intention Score', 'Integração CAPI'].map(f => (
+                    <li key={f} className="flex items-center gap-3 text-gray-600">
+                      <CheckCircle className="h-5 w-5 text-brand-500 shrink-0" />
+                      <span className="text-sm font-medium">{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block mt-auto">
-                  <Button variant="secondary" className="w-full h-14 text-lg font-black border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">
+                  <Button variant="secondary" className="w-full h-12 rounded-xl font-bold border-gray-200 hover:bg-gray-50">
                     Começar Trial
                   </Button>
                 </Link>
               </div>
 
               {/* PRO */}
-              <div className="rounded-[3rem] border-4 border-brand-500 bg-white p-10 relative shadow-2xl shadow-brand-500/20 transform hover:scale-[1.05] transition-all flex flex-col z-10">
-                <div className="absolute -top-5 left-1/2 -translate-x-1/2">
-                  <span className="inline-flex items-center rounded-full bg-brand-500 px-6 py-1.5 text-xs font-black uppercase tracking-widest text-white shadow-xl">
-                    MAIS POPULAR
+              <div className="rounded-[2rem] border-2 border-brand-500 bg-white p-8 shadow-2xl shadow-brand-500/10 flex flex-col relative scale-100 md:scale-105 z-10">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                  <span className="bg-brand-500 text-white px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest">
+                    Agência Pro
                   </span>
                 </div>
-                <div className="mb-8 text-center">
-                  <h3 className="text-4xl font-black text-gray-900 mb-2 uppercase">Agência PRO</h3>
-                  <p className="text-brand-600 font-bold">Até 20 Clientes Gerenciados</p>
+                <div className="mb-6 mt-2">
+                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Scale</h3>
+                  <p className="text-brand-600 text-sm font-semibold">O poder da Inteligência</p>
                 </div>
-                <div className="text-center mb-8">
-                  <div className="text-6xl font-black text-gray-900 tracking-tighter">R$ 197<span className="text-xl font-bold text-gray-400">/mês</span></div>
+                <div className="mb-8">
+                  <div className="text-5xl font-bold text-gray-900 tracking-tight">R$ 197<span className="text-lg text-gray-400 font-medium">/mês</span></div>
                 </div>
-                <ul className="space-y-4 mb-8 flex-1">
-                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
+                <ul className="space-y-3 mb-8 flex-1">
+                  {['Até 20 Clientes Gerenciados', 'Insights por Inteligência Artificial', 'Domínios White-label', 'Atualizações Prioritárias', 'Micro CRM Completo', 'Integração CAPI'].map(f => (
                     <li key={f} className="flex items-center gap-3 text-gray-900">
-                      <div className="h-6 w-6 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-brand-500/30">
-                        <CheckCircle className="h-4 w-4 text-white" />
-                      </div>
-                      <span className="font-bold text-base leading-tight">{f}</span>
+                      <CheckCircle className="h-5 w-5 text-brand-500 shrink-0" />
+                      <span className="text-sm font-semibold">{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block mt-auto">
-                  <Button className="w-full h-16 text-xl font-black shadow-xl shadow-brand-500/30">
-                    Começar Trial
+                  <Button className="w-full h-14 rounded-xl font-bold bg-brand-600 hover:bg-brand-700 text-white text-lg">
+                    Começar Trial Grátis
                   </Button>
                 </Link>
               </div>
 
-              {/* SCALE */}
-              <div className="rounded-[3rem] border border-gray-200 bg-white p-10 relative shadow-lg transform hover:scale-[1.02] transition-all flex flex-col">
-                <div className="mb-8 text-center">
-                  <h3 className="text-3xl font-black text-gray-900 mb-2 uppercase">Scale</h3>
-                  <p className="text-gray-500 font-semibold">Até 50 Clientes Gerenciados</p>
+              {/* ENTERPRISE */}
+              <div className="rounded-[2rem] border border-gray-200 bg-white p-8 hover:shadow-xl transition-shadow flex flex-col">
+                <div className="mb-6">
+                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Enterprise</h3>
+                  <p className="text-gray-500 text-sm">Volume massivo</p>
                 </div>
-                <div className="text-center mb-8">
-                  <div className="text-5xl font-black text-gray-900 tracking-tighter">R$ 497<span className="text-xl font-bold text-gray-400">/mês</span></div>
+                <div className="mb-8">
+                  <div className="text-4xl font-bold text-gray-900 tracking-tight">R$ 497<span className="text-lg text-gray-400 font-medium">/mês</span></div>
                 </div>
-                <ul className="space-y-4 mb-8 flex-1">
-                  {['Intention Score Ilimitado', 'Métricas de Origem Real', 'Heatmap de Vendas', 'Domínios Próprios', 'Relatórios p/ Clientes', 'Pixels CAPI'].map(f => (
-                    <li key={f} className="flex items-center gap-3 text-gray-900">
-                      <div className="h-5 w-5 rounded-full bg-brand-500/20 flex items-center justify-center flex-shrink-0">
-                        <CheckCircle className="h-3 w-3 text-brand-600" />
-                      </div>
-                      <span className="font-bold text-sm leading-tight">{f}</span>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {['Até 50 Clientes Gerenciados', 'Tudo do plano PRO', 'Suporte VIP Integrado'].map(f => (
+                    <li key={f} className="flex items-center gap-3 text-gray-600">
+                      <CheckCircle className="h-5 w-5 text-gray-400 shrink-0" />
+                      <span className="text-sm font-medium">{f}</span>
                     </li>
                   ))}
                 </ul>
                 <Link href="/cadastro" className="block mt-auto">
-                  <Button variant="secondary" className="w-full h-14 text-lg font-black border-2 border-brand-500 bg-transparent text-brand-600 hover:bg-brand-50 hover:text-brand-700">
-                    Começar Trial
+                  <Button variant="secondary" className="w-full h-12 rounded-xl font-bold border-gray-200 hover:bg-gray-50">
+                    Falar com Vendas
                   </Button>
                 </Link>
               </div>
@@ -271,26 +271,20 @@ export default function HomePage() {
         </section>
 
         {/* === CTA FINAL === */}
-        <section className="py-32 bg-gray-900 relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10">
-             <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-500 via-transparent to-transparent"></div>
-          </div>
-          <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center text-white">
-            <h2 className="text-5xl md:text-7xl font-black mb-8 tracking-tighter leading-[0.95]">
-              Pronto para dominar <br className="hidden md:block"/> seu tráfego?
+        <section className="py-24 bg-brand-600 text-white relative overflow-hidden">
+          <div className="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')] bg-[length:24px_24px]"></div>
+          <div className="relative mx-auto max-w-4xl px-4 text-center">
+            <h2 className="font-display text-4xl md:text-6xl font-bold mb-6 tracking-tight">
+              A inteligência artificial que faltava nas suas conversões.
             </h2>
-            <p className="text-gray-400 text-xl md:text-2xl mb-16 leading-relaxed max-w-2xl mx-auto font-medium">
-              Não perca mais nenhum lead qualificado por falta de dados. Tenha o IntelLead no seu projeto hoje mesmo.
+            <p className="text-brand-100 text-xl md:text-2xl mb-12 font-medium">
+              Agências perdem milhares de reais toda semana enviando leads sem dados para o WhatsApp. Seja a solução.
             </p>
             <Link href="/cadastro">
-              <Button variant="secondary" size="lg" className="h-20 px-12 text-2xl font-black shadow-2xl bg-white text-gray-900 hover:bg-brand-50 border-0">
-                Iniciar Teste Grátis
-                <ArrowRight className="h-6 w-6 ml-4" />
+              <Button size="lg" className="h-16 px-12 text-xl font-bold rounded-2xl bg-white text-brand-700 hover:bg-gray-50 hover:scale-105 transition-all shadow-xl shadow-brand-900/20">
+                Iniciar Trial - Setup Instantâneo
               </Button>
             </Link>
-            <p className="mt-8 text-brand-400 text-sm font-black uppercase tracking-widest">
-               Setup em menos de 2 minutos. Sem complicação.
-            </p>
           </div>
         </section>
       </main>
