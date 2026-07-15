@@ -21,12 +21,27 @@ Para utilizar o sistema com a sua própria marca, você precisa conectar o seu d
 4. Após configurar no seu provedor, aguarde alguns minutos e o status mudará para "Verificado".
 
 ### 3. Como configurar o apontamento DNS do meu domínio?
-Para que o sistema reconheça seu domínio, é **obrigatório** configurar dois apontamentos no painel da sua hospedagem (Registro.br, HostGator, Cloudflare, etc.):
-1. Acesse a seção "Zonas de DNS" ou "Gerenciar DNS".
-2. **Apontamento Tipo A:** Crie um novo registro do tipo **A**, coloque "@" (ou deixe em branco) no Nome/Host, e no valor/destino insira "76.76.21.21".
-3. **Apontamento Tipo CNAME:** Crie um registro do tipo **CNAME**, coloque "*" no Nome/Host, e no valor/destino insira "cname.vercel-dns.com".
-4. Salve as alterações. A propagação completa pode levar de alguns minutos a algumas horas.
-*(Nota: Certifique-se de apagar outros registros do tipo A ou CNAME conflitantes para evitar erros na validação).*
+Para que o sistema reconheça seu domínio existem **duas formas** de configurar. Você precisa usar obrigatoriamente a primeira opção:
+
+**Opção 1 — Apontamento via Registros A e CNAME (domínio continua no seu provedor):**
+1. Acesse a seção "Zonas de DNS" ou "Gerenciar DNS" no seu provedor (Registro.br, Hostinger, Cloudflare, etc.).
+2. **Registro Tipo A:** Crie um registro do tipo **A**, coloque "@" (ou deixe em branco) no Nome/Host, e no valor insira **76.76.21.21**.
+3. **Registro Tipo CNAME:** Crie um registro do tipo **CNAME**, coloque "*" no Nome/Host, e no valor insira **cname.vercel-dns.com**.
+4. Salve. A propagação pode levar de minutos a algumas horas.
+
+> ⚠️ **ATENÇÃO IMPORTANTE:** Ao criar um registro do tipo A com o valor 76.76.21.21 no domínio raiz (@), qualquer outro serviço vinculado a esse domínio (site, e-mail, sistema anterior) **será afetado ou ficará fora do ar**. Isso é normal: é o processo de migração do domínio. Oriente seu cliente a fazer isso com ciência desse impacto.
+
+**Opção 2 — Troca de Nameservers (NS) para a Vercel (recomendado para quem vai usar o domínio exclusivamente aqui):**
+1. No painel onde o domínio foi **registrado** (Registro.br, GoDaddy, etc.), encontre a opção "Nameservers" ou "Servidores DNS".
+2. Substitua os nameservers atuais pelos dois abaixo:
+   - **ns1.vercel-dns.com**
+   - **ns2.vercel-dns.com**
+3. Salve e aguarde a propagação (pode levar até 24h).
+4. Após isso, todos os registros DNS do domínio passam a ser gerenciados aqui.
+
+> ⚠️ **ATENÇÃO:** Trocar os nameservers faz com que **todos** os registros DNS anteriores (e-mail, outros sistemas, etc.) parem de funcionar até que sejam recriados na Vercel. Certifique-se de que seu cliente está ciente disso antes de prosseguir.
+
+*(Nota: Apague outros registros do tipo A conflitantes para evitar erros na validação).*
 
 ### 4. Como funciona o score?
 O **Intention Score** (Score de Intenção) é uma inteligência exclusiva da nossa plataforma que mede o quão "quente" está o visitante.
