@@ -16,6 +16,7 @@
     "@supabase/supabase-js": "^2.47.0",
     "@tailwindcss/typography": "^0.5.19",
     "@types/qrcode": "^1.5.5",
+    "@vercel/analytics": "^2.0.1",
     "ai": "^6.0.226",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

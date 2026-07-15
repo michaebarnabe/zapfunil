@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Analytics } from '@vercel/analytics/react'
 import GoogleAnalytics from '../components/analytics/GoogleAnalytics'
 import { Outfit, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
@@ -93,6 +94,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-gray-50 text-gray-900 antialiased font-sans selection:bg-brand-500/30">
         {children}
+        <Analytics />
         <Toaster position="top-right" richColors />
       </body>
     </html>
