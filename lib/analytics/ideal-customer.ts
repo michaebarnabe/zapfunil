@@ -106,27 +106,47 @@ export async function gerarPerfil(
     ? Math.round((altaIntencao.length / data.length) * 100)
     : 0
 
-  // ─── Insights automáticos ───────────────────────────────────────
-  const insights: string[] = []
+  // ─── Insights gerados por Inteligência Artificial ─────────────────
+  let insights: string[] = []
 
-  if (principal_canal) {
-    insights.push(`Seu canal de maior qualidade é "${principal_canal}" — priorize investimentos ali.`)
-  }
-  if (device_mais_comum === 'mobile') {
-    insights.push('A maioria dos visitantes de alta intenção usa celular — certifique-se de que sua página seja mobile-friendly.')
-  } else if (device_mais_comum === 'desktop') {
-    insights.push('Visitantes de alto valor acessam principalmente no computador — bom indicativo de decisão B2B ou profissional.')
-  }
-  if (horario_pico_intencao) {
-    insights.push(`Concentre anúncios e publicações em "${horario_pico_intencao}" para maximizar cliques quentes.`)
-  }
-  if (percentual_alta_intencao >= 40) {
-    insights.push(`${percentual_alta_intencao}% dos seus cliques são de alta intenção — excelente qualidade de tráfego!`)
-  } else if (percentual_alta_intencao < 20) {
-    insights.push(`Apenas ${percentual_alta_intencao}% dos cliques têm alta intenção. Considere segmentar melhor sua audiência.`)
-  }
-  if (altaIntencao.length === 0) {
-    insights.push('Nenhum clique com score alto detectado ainda. Tente compartilhar seu link em canais mais segmentados.')
+  if (data.length > 0) {
+    try {
+      const { generateObject } = await import('ai')
+      const { z } = await import('zod')
+      const { deepseek } = await import('@/lib/ai')
+
+      const promptData = {
+        principal_canal,
+        device_mais_comum,
+        horario_pico_intencao,
+        score_medio,
+        total_cliques_analisados: data.length,
+        total_alta_intencao: altaIntencao.length,
+        percentual_alta_intencao,
+      }
+
+      const result = await generateObject({
+        model: deepseek('deepseek-chat'),
+        schema: z.object({
+          insights: z.array(z.string()).min(1).max(3)
+        }),
+        prompt: `Você é um Cientista de Dados de Marketing. 
+        Analise os dados abaixo referentes aos cliques de um link de WhatsApp de uma campanha:
+        ${JSON.stringify(promptData, null, 2)}
+        
+        Gere exatamente 3 insights acionáveis, curtos e diretos ao ponto, focados em ajudar o cliente a melhorar sua conversão ou otimizar seus anúncios.
+        Responda em português (BR). Seja prático (ex: "Sua taxa de intenção de 85% às sextas sugere que você deve escalar seus anúncios nesse dia").
+        Se não houver muitos dados, dê conselhos genéricos sobre como começar a rastrear melhor.`,
+      })
+
+      insights = result.object.insights
+    } catch (err) {
+      console.error('Erro ao gerar insights com IA:', err)
+      // Fallback estático
+      insights = ['Os dados ainda estão sendo processados pela IA para gerar insights.']
+    }
+  } else {
+    insights = ['Sem dados suficientes no período selecionado.']
   }
 
   return {

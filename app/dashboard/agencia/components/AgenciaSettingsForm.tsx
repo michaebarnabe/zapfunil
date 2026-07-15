@@ -5,6 +5,7 @@ import { Card, CardBody } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { Settings, Globe, Palette, Image as ImageIcon } from 'lucide-react'
+import { DomainSetupTutorial } from './DomainSetupTutorial'
 
 export function AgenciaSettingsForm() {
   const [loading, setLoading] = useState(true)
@@ -73,15 +74,18 @@ export function AgenciaSettingsForm() {
   if (loading) return <div className="animate-pulse h-64 bg-gray-100 rounded-xl"></div>
 
   return (
-    <Card>
-      <CardBody className="p-8">
-        <form onSubmit={handleSubmit} className="space-y-8">
-          
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold flex items-center gap-2">
-              <Settings className="h-5 w-5 text-primary" />
-              Identidade Básica
-            </h3>
+    <div className="space-y-6">
+      <DomainSetupTutorial slugDominio={formData.slug_dominio} />
+
+      <Card>
+        <CardBody className="p-8">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold flex items-center gap-2">
+                <Settings className="h-5 w-5 text-primary" />
+                Identidade Básica
+              </h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -245,5 +249,6 @@ export function AgenciaSettingsForm() {
         </form>
       </CardBody>
     </Card>
+    </div>
   )
 }
