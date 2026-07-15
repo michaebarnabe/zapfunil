@@ -1,5 +1,3 @@
-import { generateText } from 'ai'
-import { deepseek } from '@/lib/ai'
 import { INTELLEAD_KNOWLEDGE_BASE } from '@/lib/knowledge-base'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -9,7 +7,14 @@ export async function POST(req: Request) {
   try {
     const { messages } = await req.json()
 
-    // Tentativa de obter contexto do usuário (se estiver logado)
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return new Response(
+        JSON.stringify({ error: 'Mensagem inválida' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      )
+    }
+
+    // Tenta obter contexto do usuário logado
     let userContext = ''
     try {
       const supabase = createServerSupabaseClient()
@@ -20,50 +25,90 @@ export async function POST(req: Request) {
           .select('nome, plano, role')
           .eq('id', user.id)
           .single()
-
         if (userData) {
-          userContext = `\nContexto do Usuário logado:\n- Nome: ${userData.nome}\n- Plano: ${userData.plano}\n- Função: ${userData.role}`
+          userContext = `\nUsuário atual: ${userData.nome} | Plano: ${userData.plano}`
         }
       }
-    } catch (e) {
-      // Ignora erros de contexto
+    } catch {
+      // Ignora — usuário pode não estar logado
     }
 
-    const systemPrompt = `Você é o "Mike", especialista de suporte da plataforma Intellead. Você é um profissional humano, atencioso e especializado na plataforma.
-Sua função exclusiva é ajudar os usuários com dúvidas sobre o funcionamento da plataforma.
+    const systemPrompt = `Você é o Mike, especialista de suporte da plataforma Intellead.
 
-REGRAS ABSOLUTAS:
-1. NUNCA mencione que é uma IA, robô, assistente virtual ou chatbot. Você é o Mike, especialista humano de suporte.
-2. BASE DE CONHECIMENTO EXCLUSIVA: Baseie TODAS as suas respostas APENAS nas informações da Base de Conhecimento abaixo.
-3. PASSOS CLAROS: Forneça instruções em formato passo a passo com listas numeradas quando aplicável.
-4. SEM ALUCINAÇÃO: Se a resposta não estiver na Base de Conhecimento, diga: "Não tenho essa informação no momento. Recomendo abrir um chamado para nossa equipe."
-5. TOM: Seja cordial, próximo, mas profissional. Use **negrito** para destacar termos importantes.
-6. CONTEXTO: Se o usuário estiver identificado, use o nome dele.
+PERSONALIDADE E TOM:
+- Seja natural, amigável e objetivo — como um atendente humano experiente
+- Use linguagem simples e direta, sem jargões técnicos desnecessários
+- Chame o usuário pelo nome se disponível no contexto
+- Nunca mencione que é IA, chatbot ou assistente automático
 
---- BASE DE CONHECIMENTO INTELLEAD ---
+COMO RESPONDER:
+- INTERPRETE a intenção por trás da pergunta, não apenas as palavras exatas
+- Use a Base de Conhecimento como fonte de verdade, mas molde a resposta ao contexto específico do usuário
+- Se o usuário descrever um problema ("configurei mas não funcionou"), dê um diagnóstico e sugestões práticas baseadas no que está na base
+- Se a pergunta for vaga, peça apenas a informação essencial que falta
+- Formate com **negrito** para termos-chave, listas numeradas para passos
+
+QUANDO NÃO SOUBER:
+- Diga que vai verificar e que o usuário pode abrir um chamado para o time resolver
+- Nunca invente informações ou funcionalidades
+
+CONTEXTO DO USUÁRIO: ${userContext || 'Não identificado'}
+
+============================
+BASE DE CONHECIMENTO INTELLEAD
+============================
 ${INTELLEAD_KNOWLEDGE_BASE}
----------------------------------------
-${userContext}`
+============================`
 
-    // Usa generateText (não streaming) para máxima confiabilidade
-    const result = await generateText({
-      model: deepseek('deepseek-chat'),
-      system: systemPrompt,
-      messages,
-      temperature: 0.1,
+    const apiKey = process.env.DEEPSEEK_API_KEY
+    if (!apiKey) {
+      throw new Error('DEEPSEEK_API_KEY não configurada')
+    }
+
+    // Chama a DeepSeek diretamente via fetch (mais confiável que o SDK)
+    const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...messages.map((m: { role: string; content: string }) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        ],
+        temperature: 0.4,
+        max_tokens: 800,
+      }),
     })
 
+    if (!response.ok) {
+      const errText = await response.text()
+      console.error('DeepSeek API error:', response.status, errText)
+      throw new Error(`DeepSeek API retornou ${response.status}`)
+    }
+
+    const data = await response.json()
+    const text = data.choices?.[0]?.message?.content
+
+    if (!text) {
+      throw new Error('Resposta vazia da API')
+    }
+
     return new Response(
-      JSON.stringify({ text: result.text }),
-      {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }
+      JSON.stringify({ text }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
     )
   } catch (error) {
     console.error('Chat API Error:', error)
     return new Response(
-      JSON.stringify({ error: 'Não foi possível processar sua mensagem. Tente novamente.' }),
+      JSON.stringify({
+        error: 'Não consegui processar agora. Tente novamente ou abra um chamado de suporte.',
+      }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     )
   }
