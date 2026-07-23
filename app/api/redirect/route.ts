@@ -3,7 +3,7 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp } from '@/lib/utils'
 import { calcularScore as calcularIntentionScore, detectarDevice } from '@/lib/analytics/intention-score'
 import { getCurrentDateBRT } from '@/lib/auth'
-import { getVisitorData, trackVisitorEvent, generateClickToken } from '@/lib/analytics/visitor'
+import { getVisitorData, trackVisitorEvent, generateClickToken, isBot } from '@/lib/analytics/visitor'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
 import { gerarUrlIntelLead } from '@/lib/utils'
 
@@ -110,6 +110,9 @@ export async function GET(request: NextRequest) {
       console.error('[REDIRECT] Erro ao calcular score:', e)
     }
 
+    const isUserAgentBot = isBot(userAgent)
+
+    if (!isUserAgentBot) {
     // 4. Tracking do Lead Inteligente (Agrupamento por Fingerprint)
     try {
       let targetSessionId = vId
@@ -228,6 +231,7 @@ export async function GET(request: NextRequest) {
         })
     } catch (err) {
       console.error('[REDIRECT] Erro ao registrar clique legado:', err)
+    }
     }
 
     // 6. Verificação de Captura de Leads

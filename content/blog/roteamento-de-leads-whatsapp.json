@@ -1,0 +1,90 @@
+{
+  "seo": {
+    "title": "Roteamento de Leads no WhatsApp: Como Organizar sua Equipe",
+    "slug": "roteamento-de-leads-whatsapp",
+    "meta_description": "Aprenda a criar um link de WhatsApp único que distribui leads automaticamente entre múltiplos vendedores e otimiza a conversão comercial.",
+    "primary_keyword": "link whatsapp varios atendentes",
+    "secondary_keywords": [
+      "roteamento de leads whatsapp",
+      "dividir clientes whatsapp",
+      "distribuir leads whatsapp",
+      "link de whatsapp multi-vendedor",
+      "rodizio de leads comercial"
+    ],
+    "search_intent": "Informacional",
+    "funnel_stage": "TOFU",
+    "category": "Vendas por WhatsApp",
+    "subcategory": "Gestão de Equipes"
+  },
+  "publish": {
+    "h1": "Roteamento de Leads no WhatsApp: Como Dividir Cliques de Forma Justa e Rastreável",
+    "introduction": "Quando uma operação de tráfego pago começa a tracionar, o volume de contatos no WhatsApp cresce rapidamente. O que antes era gerenciado por apenas um atendente passa a exigir uma equipe de vendas estruturada. Nesse momento, surge o desafio operacional: como direcionar os novos leads para diferentes vendedores utilizando um único link de anúncio, sem gerar gargalos ou favorecimentos injustos?",
+    "sections": [
+      {
+        "h2": "O problema do link único tradicional",
+        "content": "A maioria das empresas inicia suas campanhas enviando todo o tráfego para um único número de WhatsApp de suporte ou recepção. Esse atendente inicial atua como um 'triador', encaminhando contatos manualmente para outros vendedores. Essa abordagem manual gera demora no atendimento (o que reduz a conversão de leads rápidos) e satura o profissional responsável pelo redirecionamento."
+      },
+      {
+        "h2": "O que é o roteamento inteligente de leads?",
+        "content": "O roteamento inteligente (ou rodízio de leads) é um sistema automatizado que recebe o clique do visitante no anúncio e o direciona diretamente para o WhatsApp de um vendedor específico da equipe, seguindo regras pré-estabelecidas (como distribuição igualitária ou baseada em dias e horários)."
+      },
+      {
+        "h2": "Como funciona a distribuição Round-Robin?",
+        "content": "O modelo Round-Robin (fila circular) garante que cada novo lead que chega seja distribuído sequencialmente para o próximo vendedor ativo na lista. Se você tem os vendedores A, B e C, o lead 1 vai para A, o lead 2 para B, o lead 3 para C, o lead 4 volta para A, e assim sucessivamente. Isso garante total imparcialidade no comercial."
+      },
+      {
+        "h2": "O perigo de perder o rastreamento individual",
+        "content": "Algumas ferramentas simples de rota de links apenas redirecionam o tráfego de forma aleatória, mas perdem a conexão com os dados de tráfego (UTMs). Quando isso acontece, o gestor de tráfego não consegue saber qual anúncio trouxe o lead que fechou a venda com o Vendedor B. Sem o rastreamento das UTMs associado ao vendedor, a otimização de campanhas morre."
+      },
+      {
+        "h2": "Como o IntelLead resolve o roteamento de vendedores",
+        "content": "A plataforma IntelLead permite criar links inteligentes com múltiplos destinatários de WhatsApp. O sistema realiza o rodízio sequencial rápido entre os números cadastrados e, ao mesmo tempo, associa individualmente as UTMs de origem e os dados de comportamento ao vendedor que recebeu aquele contato específico. Toda a jornada é mapeada de ponta a ponta."
+      },
+      {
+        "h2": "Reduzindo o Tempo de Primeira Resposta (SLA)",
+        "content": "No atendimento comercial online, o tempo de resposta é o fator mais crítico para a conversão. Leads atendidos nos primeiros 5 minutos têm uma taxa de conversão drasticamente maior. Ao automatizar a distribuição diretamente para os celulares da equipe, elimina-se o intermediário e o lead inicia a conversa imediatamente."
+      },
+      {
+        "h2": "Conclusão",
+        "content": "Organizar o fluxo de entrada de leads é fundamental para profissionalizar o comercial da sua empresa. Um sistema de roteamento inteligente garante um ambiente de trabalho justo para a equipe de vendas, acelera o atendimento ao cliente e mantém o rastreamento de marketing intacto."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "question": "Como criar um link de WhatsApp para vários atendentes?",
+      "answer": "Você pode utilizar o IntelLead para criar um único link configurado com múltiplos números de WhatsApp. O sistema se encarrega de dividir os cliques igualmente."
+    },
+    {
+      "question": "O que é rodízio de leads (Round-Robin)?",
+      "answer": "É uma regra de distribuição de leads em fila circular, onde cada vendedor recebe um contato de forma consecutiva e ordenada."
+    },
+    {
+      "question": "Consigo rastrear a origem do lead se ele for para vendedores diferentes?",
+      "answer": "Sim. Usando o IntelLead, as UTMs originais do anúncio acompanham o lead e são registradas no relatório do vendedor correspondente."
+    },
+    {
+      "question": "Posso definir horários específicos para cada vendedor?",
+      "answer": "Sim, é possível programar o sistema de links para encaminhar contatos apenas para os vendedores que estão em seu horário de expediente ativo."
+    },
+    {
+      "question": "Como o roteamento ajuda a aumentar as vendas?",
+      "answer": "Ao direcionar o lead diretamente para um atendente disponível, você elimina o tempo de triagem manual e responde ao lead muito mais rápido, elevando a conversão."
+    }
+  ],
+  "cta": {
+    "title": "Organize seu time comercial no WhatsApp hoje mesmo",
+    "description": "Crie um link de distribuição inteligente, divida os leads de forma automatizada entre sua equipe e não perca nenhuma UTM de rastreamento.",
+    "button_text": "Criar Meu Link de Rodízio",
+    "button_url": "/cadastro"
+  },
+  "internal": {
+    "image_prompt": "Conceito visual de distribuição e roteamento de tráfego. Um fluxo luminoso de dados central se dividindo em caminhos organizados para diferentes ícones de atendentes de vendas. Estética limpa, tecnologia moderna, proporção 16:9.",
+    "schema_type": "FAQPage",
+    "interlinks": [
+      "/blog/utm-para-whatsapp",
+      "/blog/por-que-voce-perde-vendas-usando-apenas-link-wa-me",
+      "/blog/atribuicao-de-vendas-whatsapp-agencias"
+    ]
+  }
+}

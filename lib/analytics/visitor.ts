@@ -34,6 +34,15 @@ export function getVisitorData(request: NextRequest) {
 }
 
 /**
+ * Detecta se o user agent pertence a um bot/crawler
+ */
+export function isBot(userAgent: string | null): boolean {
+  if (!userAgent) return false
+  const ua = userAgent.toLowerCase()
+  return /bot|crawler|spider|google|baidu|bing|msn|teoma|slurp|yandex|chrome-lighthouse|facebookexternalhit|whatsapp|telegram|slack|discord|twitterbot|linkedinbot|embed/i.test(ua)
+}
+
+/**
  * Registra um evento na timeline do visitante.
  */
 export async function trackVisitorEvent(params: {

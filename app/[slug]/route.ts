@@ -3,7 +3,7 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp } from '@/lib/utils'
 import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
-import { getVisitorData, trackVisitorEvent, generateClickToken } from '@/lib/analytics/visitor'
+import { getVisitorData, trackVisitorEvent, generateClickToken, isBot } from '@/lib/analytics/visitor'
 import { sendCAPIEvent } from '@/lib/analytics/capi'
 
 export const dynamic = 'force-dynamic'
@@ -24,7 +24,7 @@ export async function GET(
   const { slug } = await params
 
   // Ignora slugs de sistema/Next.js
-  const slugsReservados = ['favicon.ico', 'robots.txt', 'sitemap.xml', '_next', 'api', 'login', 'cadastro', 'dashboard']
+  const slugsReservados = ['favicon.ico', 'robots.txt', 'sitemap.xml', '_next', 'api', 'login', 'cadastro', 'dashboard', 'llms.txt']
   if (slugsReservados.some((r) => slug.startsWith(r))) {
     return NextResponse.next()
   }
@@ -88,9 +88,12 @@ export async function GET(
     return { cidade: null, estado: null }
   }
 
-  // Fire-and-forget: registra o clique e a localização
-  (async () => {
-    const loc = await buscarLocalizacao(ip)
+  const isUserAgentBot = isBot(userAgent)
+
+  // Fire-and-forget: registra o clique e a localização (apenas se não for bot)
+  if (!isUserAgentBot) {
+    (async () => {
+      const loc = await buscarLocalizacao(ip)
     
     const { error: err } = await supabase
       .from('cliques')
@@ -209,13 +212,14 @@ export async function GET(
       console.error('[SLUG] Erro no tracking CRM:', e)
     }
   })()
+  }
 
   // ─── Redirect ─────────────────────────────────────────────────────
   // Se o link tem pixel configurado, passa pela página intersticial
   // que dispara os eventos de conversão antes de abrir o WhatsApp
   const linkAny = link as any
   const temPixel = linkAny.pixel_meta_id || linkAny.pixel_google_id
-  if (temPixel) {
+  if (temPixel && !isUserAgentBot) {
     const intersticialUrl = new URL(`/r/${slug}`, request.url)
     return NextResponse.redirect(intersticialUrl, { status: 302 })
   }
@@ -224,7 +228,7 @@ export async function GET(
   let mensagemFinal = link.mensagem
   if ((link as any).mensagem_contexto) {
     // Para o redirect direto, tentamos pegar a localização de forma rápida ou apenas Score/Origem
-    const loc = await buscarLocalizacao(ip)
+    const loc = isUserAgentBot ? { cidade: null, estado: null } : await buscarLocalizacao(ip)
     mensagemFinal = enriquecerMensagemWhatsApp(link.mensagem, {
       score: intention_score,
       origem: identificarOrigem(referrer),

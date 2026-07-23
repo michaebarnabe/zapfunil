@@ -42,7 +42,12 @@ export async function generateMetadata(): Promise<Metadata> {
     }
   }
 
+  const canonicalUrl = host && !host.includes('vercel.app') && !host.includes('localhost')
+    ? `https://${host}`
+    : 'https://intellead.com.br'
+
   return {
+    metadataBase: new URL('https://intellead.com.br'),
     title: {
       default: title,
       template: `%s | ${title.split('—')[0].trim()}`,
@@ -50,6 +55,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: ['WhatsApp', 'link WhatsApp', 'rastreamento', 'funil de vendas', 'leads', 'marketing digital'],
     robots: { index: true, follow: true },
+    alternates: {
+      canonical: canonicalUrl,
+    },
   }
 }
 

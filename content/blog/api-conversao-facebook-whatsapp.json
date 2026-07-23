@@ -1,0 +1,90 @@
+{
+  "seo": {
+    "title": "Como Configurar a API de Conversão do Facebook no WhatsApp",
+    "slug": "api-conversao-facebook-whatsapp",
+    "meta_description": "Aprenda a configurar a API de Conversão (CAPI) do Facebook no WhatsApp para evitar perda de dados por AdBlockers e otimizar suas campanhas.",
+    "primary_keyword": "API de Conversão Facebook WhatsApp",
+    "secondary_keywords": [
+      "pixel facebook whatsapp",
+      "conversão facebook whatsapp",
+      "capi facebook whatsapp",
+      "rastreamento facebook ads",
+      "adblocker facebook ads"
+    ],
+    "search_intent": "Comercial",
+    "funnel_stage": "MOFU",
+    "category": "Tráfego Pago",
+    "subcategory": "Facebook Ads"
+  },
+  "publish": {
+    "h1": "Como Configurar a API de Conversão do Facebook no WhatsApp e Evitar Perda de Dados",
+    "introduction": "Anunciar no Facebook e Instagram Ads direcionando tráfego para o WhatsApp é uma das estratégias de vendas mais utilizadas no Brasil. Porém, a maioria das empresas enfrenta um grande problema silencioso: a perda de dados de conversão. Com a popularização de AdBlockers e as restrições de navegadores (como o iOS 14+), contar apenas com o Pixel convencional baseado no navegador do cliente significa perder até 40% das informações de cliques. A solução definitiva para isso é a API de Conversão (CAPI) do Facebook.",
+    "sections": [
+      {
+        "h2": "Por que o Pixel convencional falha no WhatsApp?",
+        "content": "O Pixel do Facebook tradicional é executado diretamente no navegador do usuário (Client-Side). Quando um visitante clica no seu anúncio e é redirecionado para o link padrão do WhatsApp (wa.me), o navegador perde o rastro da navegação. Se esse usuário tiver um AdBlocker ativo, ou se estiver utilizando um dispositivo Apple com políticas rígidas de privacidade, o Pixel simplesmente não consegue registrar a conversão de 'Lead'. Isso resulta em campanhas otimizadas de forma incorreta e custos por lead (CPL) inflacionados."
+      },
+      {
+        "h2": "O que é a API de Conversão (CAPI)?",
+        "content": "A API de Conversão (CAPI) permite enviar eventos de conversão diretamente do seu servidor para os servidores do Meta (Server-Side), sem depender exclusivamente do navegador do visitante. Dessa forma, mesmo que o usuário bloqueie rastreadores em seu navegador, a informação da conversão é enviada de forma segura e garantida por trás dos panos, garantindo 100% de precisão nos dados de conversão."
+      },
+      {
+        "h2": "Como a CAPI otimiza suas campanhas de tráfego pago?",
+        "content": "Ao enviar conversões limpas e sem perdas, a inteligência de anúncios do Facebook Ads (Meta) recebe mais dados. Com mais dados sobre quem realmente clica e inicia conversas, o algoritmo consegue otimizar a veiculação dos seus anúncios de forma muito mais rápida. Na prática, isso se traduz em campanhas que encontram compradores reais mais facilmente, reduzindo significativamente o seu Custo por Aquisição (CAC)."
+      },
+      {
+        "h2": "O abismo técnico da configuração manual",
+        "content": "Configurar a API de Conversão manualmente exige conhecimento de desenvolvimento, configuração de servidores em nuvem, manipulação de tokens e, muitas vezes, o uso complexo do Google Tag Manager Server-Side. Para agências e pequenas empresas, essa barreira técnica costuma inviabilizar o uso do recurso, fazendo com que continuem perdendo dados preciosos diariamente."
+      },
+      {
+        "h2": "Como o IntelLead resolve o disparo da CAPI do Facebook",
+        "content": "O IntelLead atua como a primeira camada de inteligência do seu link. Quando o visitante acessa o seu link inteligente, a plataforma captura todos os parâmetros de UTM e dados do visitante no lado do servidor (edge network). Em seguida, ela realiza o disparo da API de Conversão (CAPI) do Facebook diretamente de servidor para servidor, garantindo a marcação correta do evento de 'Lead' antes mesmo de abrir o aplicativo do WhatsApp. Tudo isso sem que você precise digitar uma única linha de código."
+      },
+      {
+        "h2": "Passo a passo para ativar a CAPI no IntelLead",
+        "content": "O processo é extremamente simples: basta criar o seu link inteligente na plataforma, inserir o ID do seu Pixel do Facebook e colar o Token de Acesso da API de Conversões (gerado facilmente nas configurações do seu Gerenciador de Negócios do Meta). Pronto! A partir desse momento, todas as conversões de leads são enviadas de forma Server-Side para os seus anúncios de WhatsApp de forma automática."
+      },
+      {
+        "h2": "Conclusão",
+        "content": "Ignorar a API de Conversão em campanhas de WhatsApp é o mesmo que queimar orçamento de tráfego pago. Proteger seus dados comerciais contra o bloqueio de navegadores e AdBlockers não é mais um diferencial, mas sim um requisito essencial de sobrevivência no marketing digital moderno."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "question": "O que é API de Conversão (CAPI) no WhatsApp?",
+      "answer": "É o envio do evento de conversão do lead diretamente do servidor para o Facebook, eliminando dependências do navegador do visitante para rastrear resultados."
+    },
+    {
+      "question": "A CAPI do Facebook substitui o Pixel comum?",
+      "answer": "Não, elas trabalham de forma redundante. O Facebook cruza os dados de ambos para obter a máxima precisão de atribuição possível."
+    },
+    {
+      "question": "Preciso saber programar para instalar a CAPI?",
+      "answer": "Não. Ao utilizar o IntelLead, você só precisa colar o ID do Pixel e o Token da API nas configurações do link para ativar o rastreamento Server-Side."
+    },
+    {
+      "question": "Usar CAPI diminui o custo por lead (CPL)?",
+      "answer": "Sim. Como o algoritmo do Facebook recebe mais dados sobre os leads convertidos, ele consegue otimizar as campanhas de forma mais inteligente, o que reduz custos."
+    },
+    {
+      "question": "Posso usar a CAPI em campanhas de WhatsApp direto?",
+      "answer": "Sim. O IntelLead captura as informações e faz o disparo da CAPI antes do redirecionamento final para o aplicativo do WhatsApp."
+    }
+  ],
+  "cta": {
+    "title": "Pare de perder dados nas suas campanhas de WhatsApp",
+    "description": "Ative a API de Conversão Server-Side em menos de 2 minutos com o IntelLead e otimize a inteligência dos seus anúncios de forma definitiva.",
+    "button_text": "Começar Teste Gratuito",
+    "button_url": "/cadastro"
+  },
+  "internal": {
+    "image_prompt": "Ilustração 3D conceitual de dados fluindo de forma segura de um ícone de celular com logo do WhatsApp para um servidor com a logo do Facebook Meta. Tons de azul escuro, verde vibrante e detalhes em neon, conceito de API de Conversão Server-Side, proporção 16:9.",
+    "schema_type": "FAQPage",
+    "interlinks": [
+      "/blog/utm-para-whatsapp",
+      "/blog/por-que-voce-perde-vendas-usando-apenas-link-wa-me",
+      "/blog/o-que-e-intention-score"
+    ]
+  }
+}

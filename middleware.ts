@@ -6,7 +6,7 @@ const ROTAS_AUTH = ['/login', '/cadastro']
 const SESSION_COOKIE = 'intellead_session'
 const VISITOR_COOKIE = 'intellead_v_id'
 
-const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil', 'blog']
+const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil', 'blog', 'llms.txt']
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl

@@ -1,0 +1,90 @@
+{
+  "seo": {
+    "title": "Qualificação de Leads no WhatsApp: Como Filtrar Curiosos",
+    "slug": "qualificacao-de-leads-whatsapp",
+    "meta_description": "Saiba como estruturar um processo de qualificação de leads no WhatsApp usando lead scoring e dados comportamentais para focar nos contatos mais quentes.",
+    "primary_keyword": "como qualificar leads whatsapp",
+    "secondary_keywords": [
+      "lead scoring whatsapp",
+      "filtrar curiosos whatsapp",
+      "qualificar contatos comercial",
+      "leads de alta intenção",
+      "crm de intenção"
+    ],
+    "search_intent": "Informacional",
+    "funnel_stage": "MOFU",
+    "category": "Vendas por WhatsApp",
+    "subcategory": "Qualificação de Leads"
+  },
+  "publish": {
+    "h1": "Qualificação de Leads no WhatsApp: Como Filtrar Curiosos e Focar nos Leads Quentes",
+    "introduction": "No tráfego pago, um dos maiores desafios não é necessariamente gerar mensagens no WhatsApp, mas sim lidar com a qualidade dessas mensagens. Muitas empresas sofrem com a enxurrada de contatos 'frios' — pessoas que clicaram por engano, robôs ou curiosos que nunca respondem à primeira mensagem do vendedor. Sem um mecanismo de qualificação, sua equipe comercial desperdiça horas preciosas que deveriam ser dedicadas a clientes com real intenção de compra.",
+    "sections": [
+      {
+        "h2": "Por que o WhatsApp atrai tantos leads frios?",
+        "content": "A facilidade de iniciar uma conversa no WhatsApp (especialmente com botões de clique único como o 'wa.me') atrai cliques acidentais e impulsivos. Como não há barreiras ou etapas intermediárias, o usuário clica e abre o chat sem sequer entender o que está comprando. Isso gera volume para os relatórios de marketing, mas sobrecarrega o comercial com leads improdutivos."
+      },
+      {
+        "h2": "O que é qualificação de leads (Lead Scoring)?",
+        "content": "Lead Scoring é uma metodologia usada para classificar os contatos com base em sua intenção e perfil de compra. No ambiente de WhatsApp, a qualificação ajuda a identificar quais leads demonstraram um comportamento ativo de interesse antes mesmo de iniciar o diálogo com o vendedor."
+      },
+      {
+        "h2": "Sinais comportamentais que revelam intenção de compra",
+        "content": "Para avaliar a qualidade de um lead antes do primeiro contato, podemos monitorar dados comportamentais como: se o lead visitou o site mais de uma vez (recorrência), quanto tempo permaneceu analisando as informações, qual dispositivo utilizou, e o horário em que o clique foi realizado. Um clique feito em horário comercial no desktop costuma indicar um perfil mais corporativo/decidido do que um clique acidental de madrugada no celular."
+      },
+      {
+        "h2": "Como a página de captura intersticial ajuda na qualificação",
+        "content": "Uma barreira sutil de qualificação, como uma tela de carregamento informativa (página intersticial) ou um formulário rápido de captação de dados (nome/e-mail) antes de liberar o botão do WhatsApp, serve como um filtro natural de intenção. Curiosos e robôs costumam desistir nessa etapa, enquanto leads com real interesse avançam sem hesitar."
+      },
+      {
+        "h2": "A abordagem do Intention Score no IntelLead",
+        "content": "O IntelLead possui um algoritmo proprietário que calcula a pontuação de intenção de cada visitante. Ele analisa instantaneamente o comportamento do usuário no site, a geolocalização e as UTMs de origem, atribuindo uma nota de 0 a 100 ao lead. O comercial recebe o lead no WhatsApp já enriquecido com a informação do score, permitindo abordar primeiro os contatos classificados como 'Alta Intenção'."
+      },
+      {
+        "h2": "Integrando a qualificação à mensagem de saudação",
+        "content": "Uma prática muito eficiente é incluir a pontuação comportamental do lead de forma sutil no próprio texto padrão que ele envia ao iniciar a conversa. Exemplo: '[Ref: Google Ads | Score: 85 | São Paulo - SP]'. Isso fornece contexto instantâneo para o vendedor adaptar seu roteiro de abordagem e priorizar a resposta."
+      },
+      {
+        "h2": "Conclusão",
+        "content": "Focar apenas no volume de leads é uma armadilha para o crescimento da sua empresa. Implementar filtros e ferramentas de inteligência comportamental para qualificar os leads no WhatsApp melhora o aproveitamento comercial, reduz o desperdício de tempo e otimiza o custo de aquisição de clientes."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "question": "Como filtrar curiosos no WhatsApp?",
+      "answer": "Você pode inserir uma página intersticial de transição ou solicitar dados mínimos de contato antes de liberar o redirecionamento para o WhatsApp."
+    },
+    {
+      "question": "O que é o Intention Score?",
+      "answer": "É uma pontuação que mede o comportamento e contexto do clique (dispositivo, horário, recorrência) para inferir o nível de interesse do lead."
+    },
+    {
+      "question": "Vendedores devem priorizar quais leads?",
+      "answer": "Devem priorizar leads de 'Alta Intenção' (score elevado) e contatos que vieram de canais de conversão direta, como campanhas de busca do Google."
+    },
+    {
+      "question": "Exigir nome e e-mail antes do WhatsApp reduz o volume de leads?",
+      "answer": "Sim, o volume total diminui, mas a qualidade das oportunidades que chegam ao comercial aumenta drasticamente, elevando a eficiência e o lucro final."
+    },
+    {
+      "question": "Como o IntelLead ajuda na qualificação?",
+      "answer": "A plataforma rastreia a jornada comportamental do lead na edge network e entrega um score de intenção acionável para a equipe comercial."
+    }
+  ],
+  "cta": {
+    "title": "Aumente as vendas qualificando seus leads no WhatsApp",
+    "description": "Utilize o algoritmo de Intention Score do IntelLead e direcione o esforço da sua equipe de vendas para as melhores oportunidades comerciais.",
+    "button_text": "Cadastrar Gratuitamente",
+    "button_url": "/cadastro"
+  },
+  "internal": {
+    "image_prompt": "Ilustração moderna estilo infográfico mostrando um funil de vendas onde leads cinzas (frios) são filtrados, restando leads dourados brilhantes (quentes) que são direcionados para um atendente de vendas no celular. Tons de verde, azul escuro e dourado, proporção 16:9.",
+    "schema_type": "FAQPage",
+    "interlinks": [
+      "/blog/o-que-e-intention-score",
+      "/blog/por-que-voce-perde-vendas-usando-apenas-link-wa-me",
+      "/blog/roteamento-de-leads-whatsapp"
+    ]
+  }
+}
