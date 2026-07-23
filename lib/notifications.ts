@@ -8,6 +8,10 @@ const apiKey = process.env.BREVO_API_KEY || ''
 const senderEmail = process.env.BREVO_SENDER_EMAIL || 'no-replay@intellead.com.br'
 const adminPhone = process.env.ADMIN_PHONE || '+5511949216688'
 
+if (!apiKey) {
+  console.warn('[Brevo Init] AVISO: A variável de ambiente BREVO_API_KEY está vazia ou não configurada! O envio de e-mails/SMS será ignorado.')
+}
+
 const brevo = new BrevoClient({ apiKey })
 const brandColor = '#22c55e'
 const fontFamily = "'Poppins', sans-serif"
@@ -252,7 +256,10 @@ export async function enviarEmailAdminNovoPlano(nome: string, email: string, val
 }
 
 export async function enviarEmailRecuperacaoSenha(email: string, nome: string, link: string) {
-  if (!apiKey) return
+  if (!apiKey) {
+    console.error(`[Brevo Email] Erro ao tentar enviar recuperação de senha para ${email}: a variável de ambiente BREVO_API_KEY não foi configurada no servidor.`)
+    return
+  }
 
   try {
     console.log(`[Brevo Email] Tentando enviar recuperação para: ${email} via ${senderEmail}`)
