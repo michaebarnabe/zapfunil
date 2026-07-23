@@ -45,10 +45,21 @@ export async function POST(req: Request) {
 
         console.log(`[Stripe Webhook] Domínio extra adicionado para o usuário: ${userId}`)
       } else {
-        // Assinatura PRO normal
+        // Assinatura PRO normal (Starter, Pro, Scale)
+        const selectedPlano = session.metadata?.plano || 'pro'
+        
+        // Mapeamento de planos para UUIDs no banco de dados (tabela planos)
+        const planIds: Record<string, string> = {
+          starter: '39010205-6a43-4841-83a5-44b36aa9d7f4',
+          pro: 'd17acbca-38e8-4c9e-8788-f594679dd3c3',
+          scale: 'b087b2c1-dc19-49bb-96ec-efe3665fa29d'
+        }
+
+        const planUuid = planIds[selectedPlano] || planIds.pro
         const proExpiresAt = new Date()
         proExpiresAt.setDate(proExpiresAt.getDate() + 30)
 
+        // 1. Atualiza o plano e expiração do usuário
         await supabase
           .from('usuarios')
           .update({ 
@@ -58,6 +69,21 @@ export async function POST(req: Request) {
             cancela_ao_final: false
           })
           .eq('id', userId)
+
+        // 2. Atualiza o plano_id na agência do usuário para atualizar os limites
+        const { data: userData } = await supabase
+          .from('usuarios')
+          .select('agencia_id')
+          .eq('id', userId)
+          .single() as any
+
+        if (userData?.agencia_id) {
+          await supabase
+            .from('agencias')
+            .update({ plano_id: planUuid })
+            .eq('id', userData.agencia_id)
+          console.log(`[Stripe Webhook] Plano da agência ${userData.agencia_id} atualizado para ${selectedPlano} (${planUuid})`)
+        }
 
         console.log(`[Stripe Webhook] Plano atualizado para o usuário: ${userId}`)
         

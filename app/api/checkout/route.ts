@@ -10,7 +10,16 @@ export async function GET(req: Request) {
     }
 
     const { searchParams } = new URL(req.url)
-    const preco = searchParams.get('preco') === '29.90' ? 2990 : 4990
+    const plano = searchParams.get('plano') || 'pro'
+
+    // Dados reais de planos mapeados para centavos de real BRL
+    const planosData: Record<string, { nome: string; preco: number }> = {
+      starter: { nome: 'INTEL LEAD - Plano Starter', preco: 3990 },
+      pro: { nome: 'INTEL LEAD - Plano Pro', preco: 6990 },
+      scale: { nome: 'INTEL LEAD - Plano Scale', preco: 19790 }
+    }
+
+    const planoInfo = planosData[plano] || planosData.pro
     
     // Detecta URL dinamicamente se não houver env
     const host = req.headers.get('host') || ''
@@ -24,10 +33,10 @@ export async function GET(req: Request) {
           price_data: {
             currency: 'brl',
             product_data: {
-              name: 'INTEL LEAD - Plano Mensal',
-              description: preco === 2990 ? 'Oferta especial: Primeiro mês com desconto' : 'Acesso completo ilimitado',
+              name: planoInfo.nome,
+              description: `Acesso completo ilimitado — ${planoInfo.nome}`,
             },
-            unit_amount: preco,
+            unit_amount: planoInfo.preco,
           },
           quantity: 1,
         },
@@ -38,6 +47,7 @@ export async function GET(req: Request) {
       customer_email: sessao.email,
       metadata: {
         userId: sessao.userId,
+        plano: plano
       },
     })
 

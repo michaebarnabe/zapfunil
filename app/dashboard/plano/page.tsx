@@ -98,7 +98,7 @@ export default async function PlanoPage() {
               <p className="text-gray-500 text-sm font-semibold">Até 5 Clientes</p>
             </div>
             <div className="text-center mb-8">
-              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 97<span className="text-lg font-bold text-gray-400">/mês</span></div>
+              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 39,90<span className="text-lg font-bold text-gray-400">/mês</span></div>
             </div>
             <ul className="space-y-3 mb-8 flex-1 text-sm font-medium">
               {['Todas as ferramentas de BI', 'Relatórios White-Label', 'Pixels CAPI Inclusos'].map(f => (
@@ -122,7 +122,7 @@ export default async function PlanoPage() {
               <p className="text-gray-500 text-sm font-semibold">Até 20 Clientes</p>
             </div>
             <div className="text-center mb-8">
-              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 197<span className="text-lg font-bold text-gray-400">/mês</span></div>
+              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 69,90<span className="text-lg font-bold text-gray-400">/mês</span></div>
             </div>
             <ul className="space-y-3 mb-8 flex-1 text-sm font-medium">
               {['Todas as ferramentas de BI', 'Relatórios White-Label', 'Pixels CAPI Inclusos'].map(f => (
@@ -143,7 +143,7 @@ export default async function PlanoPage() {
               <p className="text-gray-500 text-sm font-semibold">Até 50 Clientes</p>
             </div>
             <div className="text-center mb-8">
-              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 497<span className="text-lg font-bold text-gray-400">/mês</span></div>
+              <div className="text-4xl font-black text-gray-900 tracking-tighter">R$ 197,90<span className="text-lg font-bold text-gray-400">/mês</span></div>
             </div>
             <ul className="space-y-3 mb-8 flex-1 text-sm font-medium">
               {['Todas as ferramentas de BI', 'Relatórios White-Label', 'Pixels CAPI Inclusos'].map(f => (

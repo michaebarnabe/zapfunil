@@ -9,15 +9,23 @@ import { ShieldCheck, ArrowRight, CreditCard, Lock } from 'lucide-react'
 export default function CheckoutPage() {
    const router = useRouter()
    const searchParams = useSearchParams()
-   const precoStr = searchParams.get('preco')
-   const preco = precoStr ? parseFloat(precoStr) : 59.90
+   const plano = searchParams.get('plano') || 'pro'
+
+   // Mapeamento dos planos locais para exibição e segurança
+   const planosData: Record<string, { nome: string; preco: number }> = {
+      starter: { nome: 'Plano Starter', preco: 39.90 },
+      pro: { nome: 'Plano Pro', preco: 69.90 },
+      scale: { nome: 'Plano Scale', preco: 197.90 }
+   }
+
+   const planoInfo = planosData[plano] || planosData.pro
    const [loading, setLoading] = useState(false)
 
    async function handleConfirmarPagamento() {
       setLoading(true)
 
       try {
-         const resp = await fetch(`/api/checkout?preco=${preco.toFixed(2)}`)
+         const resp = await fetch(`/api/checkout?plano=${plano}`)
          const data = await resp.json()
 
          if (data.url) {
@@ -44,8 +52,8 @@ export default function CheckoutPage() {
          <Card className="overflow-hidden border-2 border-brand-500/20">
             <div className="bg-brand-500 p-6 text-white text-center">
                <p className="text-sm font-medium opacity-80 uppercase tracking-widest">Plano Selecionado</p>
-               <h2 className="text-3xl font-black">INTEL LEAD</h2>
-               <p className="mt-2 font-bold italic">R$ {preco.toFixed(2).replace('.', ',')} / {(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
+               <h2 className="text-3xl font-black">{planoInfo.nome}</h2>
+               <p className="mt-2 font-bold italic">R$ {planoInfo.preco.toFixed(2).replace('.', ',')} / {(process.env.NEXT_PUBLIC_APP_URL || 'intellead.com.br').replace(/^https?:\/\//, '').replace(/\/$/, '')}</p>
             </div>
 
             <CardBody className="p-8 space-y-6">
