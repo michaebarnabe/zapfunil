@@ -52,10 +52,21 @@ export async function GET() {
       return expDate > hoje && expDate <= tresDias
     }).length
 
-    // Contagem de domínios personalizados (Vercel tem limite de 100 no PRO)
-    const { count: dominios } = await supabase
+    // Contagem consolidada de domínios personalizados (Vercel tem limite de 100 no PRO)
+    // Soma os domínios de redirecionamento (tabela domains) + domínios de white-label das agências (tabela agencias)
+    const { count: dominiosCustomCount } = await supabase
       .from('domains')
       .select('*', { count: 'exact', head: true })
+
+    const { data: agenciasDominios } = await supabase
+      .from('agencias')
+      .select('slug_dominio')
+
+    const dominiosAgenciasCount = agenciasDominios
+      ? agenciasDominios.filter((a: any) => a.slug_dominio && a.slug_dominio.trim() !== '').length
+      : 0
+
+    const totalDominios = (dominiosCustomCount || 0) + dominiosAgenciasCount
 
     return NextResponse.json({
       usuarios,
@@ -64,7 +75,7 @@ export async function GET() {
         trials,
         pros,
         expirando,
-        dominios: dominios || 0
+        dominios: totalDominios
       }
     })
   } catch (error) {

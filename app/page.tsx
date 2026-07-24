@@ -196,7 +196,7 @@ export default function HomePage() {
                 </div>
                 <div className="mb-8">
                  <div className="text-4xl font-bold text-gray-900 tracking-tight">
-                   R$ 97<span className="text-lg text-gray-400 font-medium">/mês</span>
+                   R$ 39,90<span className="text-lg text-gray-400 font-medium">/mês</span>
                  </div>
                </div>
                 <ul className="space-y-3 mb-8 flex-1">
@@ -222,11 +222,11 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="mb-6 mt-2">
-                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Scale</h3>
+                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Pro</h3>
                   <p className="text-brand-600 text-sm font-semibold">O poder da Inteligência</p>
                 </div>
                 <div className="mb-8">
-                  <div className="text-5xl font-bold text-gray-900 tracking-tight">R$ 197<span className="text-lg text-gray-400 font-medium">/mês</span></div>
+                  <div className="text-5xl font-bold text-gray-900 tracking-tight">R$ 69,90<span className="text-lg text-gray-400 font-medium">/mês</span></div>
                 </div>
                 <ul className="space-y-3 mb-8 flex-1">
                   {['Até 20 Clientes Gerenciados', 'Insights por Inteligência Artificial', 'Domínios White-label', 'Atualizações Prioritárias', 'Micro CRM Completo', 'Integração CAPI'].map(f => (
@@ -243,14 +243,14 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {/* ENTERPRISE */}
+              {/* SCALE */}
               <div className="rounded-[2rem] border border-gray-200 bg-white p-8 hover:shadow-xl transition-shadow flex flex-col">
                 <div className="mb-6">
-                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Enterprise</h3>
+                  <h3 className="text-2xl font-display font-bold text-gray-900 mb-1">Scale</h3>
                   <p className="text-gray-500 text-sm">Volume massivo</p>
                 </div>
                 <div className="mb-8">
-                  <div className="text-4xl font-bold text-gray-900 tracking-tight">R$ 497<span className="text-lg text-gray-400 font-medium">/mês</span></div>
+                  <div className="text-4xl font-bold text-gray-900 tracking-tight">R$ 197,90<span className="text-lg text-gray-400 font-medium">/mês</span></div>
                 </div>
                 <ul className="space-y-3 mb-8 flex-1">
                   {['Até 50 Clientes Gerenciados', 'Tudo do plano PRO', 'Suporte VIP Integrado'].map(f => (
