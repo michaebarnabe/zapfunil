@@ -162,3 +162,35 @@ export function gerarUrlIntelLead(slug: string, cliente_slug?: string | null, ag
 
   return `${protocol}${baseHost}/${slug}`
 }
+
+/**
+ * Valida se uma URL é segura para redirecionamento.
+ * Permite apenas caminhos relativos (mesma origem) ou domínios explicitamente autorizados (como WhatsApp).
+ */
+export function validarUrlRedirecionamento(urlAlvo: string, requestUrl: string): string {
+  const fallbackUrl = new URL('/?link=invalido', requestUrl).toString()
+  try {
+    const url = new URL(urlAlvo, requestUrl)
+    const allowedHosts = [
+      'wa.me',
+      'api.whatsapp.com',
+      new URL(requestUrl).host
+    ]
+    if (process.env.NEXT_PUBLIC_APP_URL) {
+      try {
+        const appHost = new URL(process.env.NEXT_PUBLIC_APP_URL).host
+        allowedHosts.push(appHost)
+      } catch {}
+    }
+    
+    // Se o host de destino está na lista permitida, a URL é segura
+    if (allowedHosts.some(h => url.host === h || url.host.endsWith(`.${h}`))) {
+      return urlAlvo
+    }
+    
+    return fallbackUrl
+  } catch {
+    return fallbackUrl
+  }
+}
+

@@ -26,7 +26,7 @@ export function ToggleAtivoButton({ linkId, ativo: ativoInicial }: ToggleAtivoBu
       // Revalida a página para atualizar badges e outros componentes server
       startTransition(() => router.refresh())
     } catch (err) {
-      console.error(err)
+      console.error(`[ToggleAtivoButton] Erro ao atualizar status: ${err}`)
       alert('Erro ao atualizar o status do link. Tente novamente.')
     } finally {
       setIsLoading(false)

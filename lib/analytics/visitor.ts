@@ -71,5 +71,11 @@ export async function trackVisitorEvent(params: {
  * Gera um token curto e único para identificar o clique/sessão de transição para o WhatsApp.
  */
 export function generateClickToken(): string {
-  return Math.random().toString(36).substring(2, 10).toUpperCase()
+  const array = new Uint8Array(4)
+  crypto.getRandomValues(array)
+  return Array.from(array)
+    .map(b => b.toString(36).padStart(2, '0'))
+    .join('')
+    .substring(0, 8)
+    .toUpperCase()
 }

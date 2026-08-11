@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCurrentDateBRT } from '@/lib/auth'
+import { getCurrentDateBRT, desestruturarSessao } from '@/lib/auth'
 
 const ROTAS_PROTEGIDAS = ['/dashboard', '/gestao']
 const ROTAS_AUTH = ['/login', '/cadastro']
@@ -8,10 +8,15 @@ const VISITOR_COOKIE = 'intellead_v_id'
 
 const RESERVED_PATHS = ['dashboard', 'gestao', 'login', 'cadastro', 'api', '_next', 'static', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'perfil', 'blog', 'llms.txt']
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const sessaoCookie = request.cookies.get(SESSION_COOKIE)
-  const estaAutenticado = !!sessaoCookie?.value
+  
+  let sessao = null
+  if (sessaoCookie?.value) {
+    sessao = await desestruturarSessao(sessaoCookie.value)
+  }
+  const estaAutenticado = !!sessao
 
   // 1. Identificação do Visitante (Anônimo)
   let visitorId = request.cookies.get(VISITOR_COOKIE)?.value
@@ -66,16 +71,13 @@ export function middleware(request: NextRequest) {
 
   const rotaProtegida = ROTAS_PROTEGIDAS.some((r) => pathname.startsWith(r))
   if (rotaProtegida) {
-    if (!estaAutenticado) {
+    if (!estaAutenticado || !sessao) {
       const url = new URL('/login', request.url)
       url.searchParams.set('redirect', pathname)
       return NextResponse.redirect(url)
     }
 
     try {
-      const decoded = Buffer.from(sessaoCookie.value, 'base64').toString('utf-8')
-      const sessao = JSON.parse(decoded)
-
       if (pathname.startsWith('/gestao') && sessao.role !== 'admin') {
         return NextResponse.redirect(new URL('/dashboard', request.url))
       }

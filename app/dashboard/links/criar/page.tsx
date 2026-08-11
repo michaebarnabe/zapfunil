@@ -10,6 +10,18 @@ import { normalizarSlug, gerarUrlWhatsApp, cn, gerarUrlIntelLead } from '@/lib/u
 import { Link2, MessageSquare, Phone, Sparkles, TrendingUp, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
+function gerarPrefixoAleatorio(): string {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const array = new Uint8Array(2)
+    crypto.getRandomValues(array)
+    return Array.from(array)
+      .map(b => b.toString(36).padStart(2, '0'))
+      .join('')
+      .substring(0, 3)
+  }
+  return Math.random().toString(36).substring(2, 5)
+}
+
 export default function CriarLinkPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -76,7 +88,7 @@ export default function CriarLinkPage() {
   function gerarSlugAutomatico() {
     if (form.nome_link && !form.slug) {
       const slugNormal = normalizarSlug(form.nome_link)
-      const prefix = Math.random().toString(36).substring(2, 5)
+      const prefix = gerarPrefixoAleatorio()
       atualizar('slug', `${slugNormal}-${prefix}`)
     }
   }
@@ -284,7 +296,7 @@ export default function CriarLinkPage() {
                     variant="ghost"
                     className="mb-6 h-10 px-3 text-xs flex gap-1 border-gray-200 hover:bg-brand-50"
                     onClick={() => {
-                      const prefix = Math.random().toString(36).substring(2, 5)
+                      const prefix = gerarPrefixoAleatorio()
                       const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
                       atualizar('slug', `${slugSemPrefixo || 'link'}-${prefix}`)
                     }}

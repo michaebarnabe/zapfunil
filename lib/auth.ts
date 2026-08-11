@@ -33,19 +33,9 @@ export function addDaysBRT(date: Date, days: number): Date {
   return result
 }
 
-export interface SessionData {
-  userId: string
-  agencia_id?: string | null
-  email: string
-  nome: string
-  plano: string
-  role: 'user' | 'admin' | 'influencer'
-  telefone?: string | null
-  trial_expires_at?: string | null
-  pro_expires_at?: string | null
-  cancela_ao_final?: boolean
-  isTrialActive?: boolean
-}
+import { SessionData, gerarAssinatura, desestruturarSessao } from './auth-crypto'
+
+export { type SessionData, desestruturarSessao }
 
 export function isTrialValido(trialExpiresAt: string | null | undefined): boolean {
   if (!trialExpiresAt) return false
@@ -70,13 +60,16 @@ export function getTrialExpirationDate(): string {
 }
 
 /**
- * Cria uma sessão simples baseada em cookie (sem JWT externo)
- * Para produção real, use NextAuth.js ou Supabase Auth
+ * Cria uma sessão simples baseada em cookie assinada digitalmente
  */
 export async function criarSessao(data: SessionData): Promise<void> {
   const cookieStore = await cookies()
-  const payload = Buffer.from(JSON.stringify(data)).toString('base64')
-  cookieStore.set(SESSION_COOKIE, payload, {
+  const rawPayload = JSON.stringify(data)
+  const payloadB64 = Buffer.from(rawPayload).toString('base64')
+  const signature = await gerarAssinatura(payloadB64)
+  const cookieValue = `${payloadB64}.${signature}`
+  
+  cookieStore.set(SESSION_COOKIE, cookieValue, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -86,7 +79,7 @@ export async function criarSessao(data: SessionData): Promise<void> {
 }
 
 /**
- * Obtém dados da sessão atual
+ * Obtém dados da sessão atual validando a assinatura digital
  */
 export async function obterSessao(): Promise<SessionData | null> {
   try {
@@ -94,8 +87,7 @@ export async function obterSessao(): Promise<SessionData | null> {
     const cookie = cookieStore.get(SESSION_COOKIE)
     if (!cookie) return null
     
-    const decoded = Buffer.from(cookie.value, 'base64').toString('utf-8')
-    return JSON.parse(decoded) as SessionData
+    return await desestruturarSessao(cookie.value)
   } catch {
     return null
   }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
+import { randomInt } from 'crypto'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,7 +19,7 @@ export async function GET() {
   const fixed = []
   
   for (const usuario of usuarios) {
-    const slug = usuario.nome.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Math.floor(Math.random() * 1000)
+    const slug = usuario.nome.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + randomInt(1000)
     
     // Criar agência
     const { data: agencia, error: errAgencia } = await supabase

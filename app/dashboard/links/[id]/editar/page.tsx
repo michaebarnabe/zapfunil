@@ -11,6 +11,18 @@ import { normalizarSlug, gerarUrlIntelLead } from '@/lib/utils'
 import { Link2, Phone, Save, ArrowLeft, Trash2, Sparkles, AlertTriangle, TrendingUp } from 'lucide-react'
 import { PixelHelper } from '@/components/analytics/PixelHelper'
 
+function gerarPrefixoAleatorio(): string {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const array = new Uint8Array(2)
+    crypto.getRandomValues(array)
+    return Array.from(array)
+      .map(b => b.toString(36).padStart(2, '0'))
+      .join('')
+      .substring(0, 3)
+  }
+  return Math.random().toString(36).substring(2, 5)
+}
+
 interface PageProps {
   params: Promise<{ id: string }>
 }
@@ -246,7 +258,7 @@ export default function EditarLinkPage({ params }: PageProps) {
                   variant="secondary" 
                   className="mb-6 h-10 px-3 text-xs flex gap-1 border-gray-200 hover:bg-brand-50"
                   onClick={() => {
-                    const prefix = Math.random().toString(36).substring(2, 5)
+                    const prefix = gerarPrefixoAleatorio()
                     const slugSemPrefixo = form.slug.replace(/-[a-z0-9]{3}$/, '')
                     atualizar('slug', `${slugSemPrefixo || 'link'}-${prefix}`)
                   }}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { criarSessao, getTrialExpirationDate } from '@/lib/auth'
 import { schemaCadastro } from '@/lib/validations'
-import { createHash } from 'crypto'
+import { createHash, randomInt } from 'crypto'
 import { addDomainToVercel } from '@/lib/vercel'
 
 function hashSenha(senha: string): string {
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Cria agência
-    let urlSlug = nomeAgencia.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + Math.floor(Math.random() * 1000)
+    let urlSlug = nomeAgencia.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + randomInt(1000)
     if (siteUrl) {
       try {
         const hostname = new URL(siteUrl).hostname

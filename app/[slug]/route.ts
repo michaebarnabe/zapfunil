@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp } from '@/lib/utils'
+import { gerarUrlWhatsApp, identificarOrigem, enriquecerMensagemWhatsApp, validarUrlRedirecionamento } from '@/lib/utils'
 import { calcularScore, detectarDevice } from '@/lib/analytics/intention-score'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
 import { getVisitorData, trackVisitorEvent, generateClickToken, isBot } from '@/lib/analytics/visitor'
@@ -40,7 +40,9 @@ export async function GET(
     .single()
 
   if (error || !link) {
-    return NextResponse.redirect(new URL('/?link=nao-encontrado', request.url))
+    const targetUrl = new URL('/?link=nao-encontrado', request.url)
+    const safeUrl = new URL(validarUrlRedirecionamento(targetUrl.toString(), request.url), request.url)
+    return NextResponse.redirect(safeUrl)
   }
 
   // ─── Dados do clique ─────────────────────────────────────────────
@@ -221,7 +223,8 @@ export async function GET(
   const temPixel = linkAny.pixel_meta_id || linkAny.pixel_google_id
   if (temPixel && !isUserAgentBot) {
     const intersticialUrl = new URL(`/r/${slug}`, request.url)
-    return NextResponse.redirect(intersticialUrl, { status: 302 })
+    const safeIntersticialUrl = new URL(validarUrlRedirecionamento(intersticialUrl.toString(), request.url), request.url)
+    return NextResponse.redirect(safeIntersticialUrl, { status: 302 })
   }
 
   // Sem pixel: redirecionamento direto para máxima velocidade
@@ -238,5 +241,6 @@ export async function GET(
   }
 
   const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, mensagemFinal)
-  return NextResponse.redirect(whatsappUrl, { status: 302 })
+  const safeWhatsappUrl = new URL(validarUrlRedirecionamento(whatsappUrl, request.url), request.url)
+  return NextResponse.redirect(safeWhatsappUrl, { status: 302 })
 }

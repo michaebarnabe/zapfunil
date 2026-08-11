@@ -27,6 +27,8 @@ interface Lead {
   source: string | null
   device: string | null
   whatsapp_opened: boolean
+  city?: string | null
+  state?: string | null
 }
 
 export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
@@ -176,7 +178,10 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                         ) : (
                           <p className="text-sm font-bold text-gray-900 capitalize">Visitante Anônimo ({lead.classification})</p>
                         )}
-                        <p className="text-[10px] text-gray-400 font-medium">Origem: {lead.source || 'Direto'}</p>
+                        <p className="text-[10px] text-gray-400 font-medium">
+                          Origem: {lead.source || 'Direto'}
+                          {lead.city && ` • ${lead.city}${lead.state ? `, ${lead.state}` : ''}`}
+                        </p>
                         {lead.slugs && lead.slugs.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-1">
                             {lead.slugs.map((slug: string) => (
@@ -343,6 +348,12 @@ export function LeadsClient({ initialLeads }: { initialLeads: any[] }) {
                       <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
                       <span>Usa <strong className="text-brand-700">{selectedLead.device || 'Dispositivo Desconhecido'}</strong></span>
                     </li>
+                    {selectedLead.city && (
+                      <li className="flex items-center gap-2 text-xs text-gray-700">
+                        <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
+                        <span>Localização: <strong className="text-brand-700">{selectedLead.city}{selectedLead.state ? `, ${selectedLead.state}` : ''}</strong></span>
+                      </li>
+                    )}
                     <li className="flex items-center gap-2 text-xs text-gray-700">
                       <div className="h-1.5 w-1.5 rounded-full bg-brand-500" />
                       <span>Voltou <strong className="text-brand-700">{selectedLead.visits} vezes</strong> ao seu site</span>

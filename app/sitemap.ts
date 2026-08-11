@@ -12,6 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
+    alternates: {
+      languages: {
+        'pt-BR': `${baseUrl}/blog/${slug}`,
+      },
+    },
   }))
 
   return [
@@ -20,12 +25,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 1.0,
+      alternates: {
+        languages: {
+          'pt-BR': `${baseUrl}`,
+        },
+      },
     },
     {
       url: `${baseUrl}/blog`,
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9,
+      alternates: {
+        languages: {
+          'pt-BR': `${baseUrl}/blog`,
+        },
+      },
     },
     ...blogPosts,
   ]

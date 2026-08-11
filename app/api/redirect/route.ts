@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { gerarUrlWhatsApp } from '@/lib/utils'
+import { gerarUrlWhatsApp, gerarUrlIntelLead, validarUrlRedirecionamento } from '@/lib/utils'
 import { calcularScore as calcularIntentionScore, detectarDevice } from '@/lib/analytics/intention-score'
 import { getCurrentDateBRT } from '@/lib/auth'
 import { getVisitorData, trackVisitorEvent, generateClickToken, isBot } from '@/lib/analytics/visitor'
 import { calculateBehaviorScore } from '@/lib/analytics/behavior-score'
-import { gerarUrlIntelLead } from '@/lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,7 +22,9 @@ export async function GET(request: NextRequest) {
     const vId = searchParams.get('v_id')
 
     if (!slug) {
-      return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+      const targetUrl = new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url)
+      const safeUrl = new URL(validarUrlRedirecionamento(targetUrl.toString(), request.url), request.url)
+      return NextResponse.redirect(safeUrl)
     }
 
     const hostRaw = searchParams.get('host') || request.headers.get('x-intellead-host') || request.headers.get('host') || ''
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest) {
 
     if (linkError || !possibleLinks || possibleLinks.length === 0) {
       console.error('[REDIRECT] Erro ao buscar link ou não encontrado:', linkError)
-      return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+      const targetUrl = new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url)
+      const safeUrl = new URL(validarUrlRedirecionamento(targetUrl.toString(), request.url), request.url)
+      return NextResponse.redirect(safeUrl)
     }
 
     // Isolar links baseados no host acessado
@@ -79,7 +82,9 @@ export async function GET(request: NextRequest) {
 
     if (!link || !link.usuarios) {
       console.warn(`[REDIRECT] Nenhum link encontrado para o host ${host} com o slug ${slug}`)
-      return NextResponse.redirect(new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+      const targetUrl = new URL('/?link=nao-encontrado', process.env.NEXT_PUBLIC_APP_URL || request.url)
+      const safeUrl = new URL(validarUrlRedirecionamento(targetUrl.toString(), request.url), request.url)
+      return NextResponse.redirect(safeUrl)
     }
 
     // Verifica acesso do dono do link
@@ -89,7 +94,9 @@ export async function GET(request: NextRequest) {
     const temAcesso = isPro || isTrialValido
 
     if (!temAcesso) {
-      return NextResponse.redirect(new URL('/?link=bloqueado', process.env.NEXT_PUBLIC_APP_URL || request.url))
+      const targetUrl = new URL('/?link=bloqueado', process.env.NEXT_PUBLIC_APP_URL || request.url)
+      const safeUrl = new URL(validarUrlRedirecionamento(targetUrl.toString(), request.url), request.url)
+      return NextResponse.redirect(safeUrl)
     }
 
     // Analytics
@@ -243,7 +250,8 @@ export async function GET(request: NextRequest) {
       if (vId) {
         capturaUrl.searchParams.set('v_id', vId)
       }
-      return NextResponse.redirect(capturaUrl, { status: 302 })
+      const safeCapturaUrl = new URL(validarUrlRedirecionamento(capturaUrl.toString(), request.url), request.url)
+      return NextResponse.redirect(safeCapturaUrl, { status: 302 })
     }
 
     // 7. Preparar Mensagem e Redirecionar
@@ -254,7 +262,8 @@ export async function GET(request: NextRequest) {
     }
 
     const whatsappUrl = gerarUrlWhatsApp(link.numero_whatsapp, mensagemFinal)
-    return NextResponse.redirect(whatsappUrl, { status: 302 })
+    const safeWhatsappUrl = new URL(validarUrlRedirecionamento(whatsappUrl, request.url), request.url)
+    return NextResponse.redirect(safeWhatsappUrl, { status: 302 })
   } catch (error: any) {
     console.error('[REDIRECT] Erro Crítico:', error)
     return new NextResponse(JSON.stringify({ 
